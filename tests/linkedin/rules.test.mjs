@@ -393,7 +393,10 @@ describe("R-LI-05 conexão de 60 dias, sem renovar sozinha", () => {
         : new Response(JSON.stringify({ sub: "xyz", name: "Autor" }), { status: 200 })
     );
     await linkedin.connectWithCode("codigo");
-    expect(await linkedin.getStatus()).toMatchObject({ connected: true, daysLeft: 59 });
+    // daysLeft arredonda para baixo: 60 se conectar e ler caem no mesmo milissegundo, 59 depois
+    const status = await linkedin.getStatus();
+    expect(status).toMatchObject({ connected: true });
+    expect([59, 60]).toContain(status.daysLeft);
     expect((await LinkedInAccount.findOne().lean()).personUrn).toBe("urn:li:person:xyz");
   });
 
