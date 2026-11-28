@@ -106,7 +106,117 @@ públicas filtram por `published: true` e `deletedAt: null`.
   (`linkedin.status`) vindos do navegador são descartados. Campos de texto com outro tipo
   respondem 422. Quem garante é o esquema da rota (`app/validation/posts.schemas.js`, VAL-01).
 - **R-POST-07** Slug (endereço) é gerado do título no primeiro salvamento (`slugify`,
-  minúsculas, sem acento). Se já existir, ganha sufixo `-1`, `-2`…
+  minúsculas, sem acento). Se já existir, ganha sufixo `-1`, `-2`… Símbolos viram palavras em
+  português: `&` → "e", `R# Documentação do sistema — Blog marck0101
+
+> Estado do código em **02/11/2026**. Documento vivo: toda mudança de regra de negócio
+> atualiza a seção correspondente **no mesmo commit**.
+>
+> Cada regra tem um código (`R-POST-03`, `R-EMAIL-02`…). Antes de refatorar ou otimizar
+> performance, confira a lista de regras da área: se o comportamento descrito mudar, a
+> mudança tem que ser intencional.
+
+## Sumário
+
+1. [Visão geral e arquitetura](#1-visão-geral-e-arquitetura)
+2. [Post: ciclo de vida](#2-post-ciclo-de-vida)
+3. [Calendário editorial](#3-calendário-editorial)
+4. [Seasons (séries)](#4-seasons-séries)
+5. [Email: avisos de post e envios](#5-email-avisos-de-post-e-envios)
+6. [Assinantes e públicos](#6-assinantes-e-públicos)
+7. [LinkedIn](#7-linkedin)
+8. [Vitrine, destaques e engajamento do leitor](#8-vitrine-destaques-e-engajamento-do-leitor)
+9. [Comentários](#9-comentários)
+10. [Histórico de versões e lixeira](#10-histórico-de-versões-e-lixeira)
+11. [Rotina diária (cron)](#11-rotina-diária-cron)
+12. [Dashboards: como ler](#12-dashboards-como-ler)
+13. [Como identificar erros e acertos](#13-como-identificar-erros-e-acertos)
+14. [Segurança: o que existe](#14-segurança-o-que-existe)
+15. [Feedback ao usuário no painel](#15-feedback-ao-usuário-no-painel)
+16. [Brechas e oportunidades de melhoria](#16-brechas-e-oportunidades-de-melhoria)
+17. [Checklist para refatorar sem perder regra](#17-checklist-para-refatorar-sem-perder-regra)
+18. [Convenções do código (manutenção e suporte)](#18-convenções-do-código-manutenção-e-suporte)
+19. [Caixinha de sugestões](#19-caixinha-de-sugestões)
+20. [Mapa de conteúdo](#20-mapa-de-conteúdo)
+21. [Cockpit](#21-cockpit)
+
+---
+
+## 1. Visão geral e arquitetura
+
+O blog é um sistema editorial completo de uma pessoa só: escrever, agendar, publicar,
+avisar assinantes por email, divulgar no LinkedIn e medir o resultado.
+
+| Parte | Tecnologia | Onde roda |
+|---|---|---|
+| `blog-backend` | Node 22, Express, Mongoose (MongoDB) | Vercel (função serverless, limite ~10 s por requisição) |
+| `blog-front` | React 19, Vite, Tailwind, TipTap (editor) | Vercel (estático + função `api/prerender.js`) |
+| Imagens | Firebase Storage (convertidas para WebP com `sharp`) | Google Cloud |
+| Email | Gmail via Nodemailer (`GMAIL_USER` / `GMAIL_APP_PASSWORD`) | — |
+| Análise | GA4, Microsoft Clarity, Meta Pixel (só no domínio de produção, fora do `/admin`) | — |
+
+**Áreas do painel** (`/admin/...`): Dashboard, Posts, Calendário, Seasons, Vitrine, Envios
+(campaigns), Assinantes, Públicos (audiences), Comentários, Métricas, Lixeira, Segurança.
+
+**Consequência importante da Vercel serverless:** nada roda "em segundo plano". Tudo que é
+demorado (envio de email em massa, publicação agendada) ou cabe dentro de uma requisição,
+ou é feito em lotes que o painel/cron chamam de novo.
+
+**Quem acessa o painel:** um único perfil, `admin`. O modelo `User` tem os papéis
+`editor` e `user`, mas o middleware de autenticação recusa qualquer papel que não seja
+`admin` (`app/middlewares/auth.middleware.js`). Hoje não existe multiusuário de verdade.
+
+---
+
+## 2. Post: ciclo de vida
+
+Arquivos: `app/models/blogpost.model.js`, `app/controllers/posts/` (regras em
+`post.rules.js`; rotas do leitor em `post.public.controller.js`, do painel em
+`post.admin.controller.js`, histórico em `post.revisions.controller.js`, vitrine em
+`post.showcase.controller.js`), `blog-front/src/components/PostEditor`,
+`blog-front/src/utils/postStatus.js`.
+
+### 2.1 Status
+
+| Status | Significado | No ar? | Data usada |
+|---|---|---|---|
+| `draft` (Rascunho) | Ideia ou texto em andamento. Nunca vai ao ar sozinho. | Não | `plannedAt` opcional = data no calendário |
+| `planned` (Agendado) | Pronto. A rotina diária publica na data. | Não (até a data) | `plannedAt` obrigatório = data de publicação |
+| `published` (Publicado) | No ar. | Sim | `publishedAt` |
+| *Na lixeira* | `deletedAt` preenchido, **independente do status** | Não | `deletedAt` |
+
+Existe também o booleano legado `published`, mantido em sincronia com `status`. As rotas
+públicas filtram por `published: true` e `deletedAt: null`.
+
+### 2.2 Regras
+
+- **R-POST-01** Título obrigatório, mínimo 3 caracteres.
+- **R-POST-02** Categoria obrigatória e de uma lista fechada: `tecnologia, design, carreira,
+  negocios, marketing, trafego, growth`. Um post tem **uma** categoria.
+  A lista fica só em `app/config/categories.js`: model, validações e `/api/categories`
+  leem dali (o front busca de `/api/categories`). Categoria nova = uma linha nesse arquivo.
+- **R-POST-03** Rascunho pode ter conteúdo vazio. Agendar ou publicar exige conteúdo com
+  pelo menos 10 caracteres.
+- **R-POST-04** Agendado exige `plannedAt` válido.
+- **R-POST-16** Ao agendar (ou mudar a data de um agendado), a data precisa ser **amanhã ou
+  depois — ou hoje, se ainda não for 9h** (a rotina diária, que publica os agendados, roda às
+  9h; depois disso o post ficaria parado até o dia seguinte). O editor só oferece datas
+  válidas e explica; a API recusa (422) o resto. Editar um agendado sem mudar a data continua
+  livre, mesmo atrasado. Rascunho com data no calendário não segue esta regra. O horário fica
+  em `app/config/schedule.js` e um teste confere que bate com o `vercel.json`.
+- **R-POST-05** Data vinda do formulário (`YYYY-MM-DD`) é gravada às **12:00 UTC** (9h em
+  Brasília): cai no mesmo dia em todos os fusos do Brasil e fica antes da rotina diária.
+- **R-POST-06** Ao publicar, `publishedAt` = agora — **exceto** se o post já tinha
+  `publishedAt` (republicação mantém a data original). Quem decide é o servidor: o
+  `publishedAt` enviado pelo painel é ignorado.
+- **R-POST-15** O editor só grava campos editáveis. Métricas (`views`, `favorites`,
+  `shares`, `commentsCount`), lixeira (`deletedAt`), vitrine (`pinnedOrder`, `highlight`),
+  datas do sistema, operadores do MongoDB (`$inc`…) e caminhos com ponto
+  (`linkedin.status`) vindos do navegador são descartados. Campos de texto com outro tipo
+  respondem 422. Quem garante é o esquema da rota (`app/validation/posts.schemas.js`, VAL-01).
+- **R-POST-07** Slug (endereço) é gerado do título no primeiro salvamento (`slugify`,
+ → "reais", `%` → "por cento" ("Ação & Reação" → `acao-e-reacao`;
+  desde 28/11/2026, antes saía `acao-and-reacao`). Slugs já gravados não mudam.
 - **R-POST-08** Mudar o título **não** muda o slug se o slug foi enviado (o editor sempre
   envia). Slug digitado à mão é normalizado com a mesma regra do gerado ("Meu Post!" →
   `meu-post`).

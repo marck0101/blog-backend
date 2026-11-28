@@ -17,7 +17,7 @@ const regrasCases = load("regras-cases.json");
 // Estes arquivos são IDÊNTICOS em src/utils/contracts/ do blog-front (mesmo hash). Mudou um
 // caso: copie o arquivo para o outro repositório e atualize os dois hashes.
 // (O hash é do JSON normalizado: não muda com CRLF/LF do Git no Windows.)
-export const SLUG_CASES_HASH = "205d208e2e8971c8bdb2ea16f7ade2c53ee86f729e01b2a70f5e24c1d0919554";
+export const SLUG_CASES_HASH = "36573880188d0f1ac7a145ca70c3c6aff0242d30f371ede7d231e25f052cd64b";
 export const REGRAS_CASES_HASH = "a25c46d65c0ae7b2dff5131bfc4c36107f50deda3fd264e09dd47f18048d7219";
 const hashOf = (obj) => createHash("sha256").update(JSON.stringify(obj)).digest("hex");
 
