@@ -2,6 +2,11 @@
 
 Formato livre, mais recente primeiro. Mudança de regra de negócio também vai em `docs/SISTEMA.md`.
 
+## 28/11/2026 · P-15 · Rascunhos de Meta Ads e LinkedIn Ads expandidos
+
+- Conteúdo: os 11 rascunhos da season `midia-paga-na-pratica` (08 a 18) passam de 128-326 para 1.010-1.611 palavras, com FAQ (4), tags, resposta direta e link para o pilar de tráfego.
+- `scripts/import-season.js --update` deixa de apagar a data do calendário (`plannedAt`) do rascunho que já existe; rascunho novo continua entrando sem data. Teste: `tests/scripts/import-season.test.mjs` (também confere que a season carrega, com FAQ e `directAnswer` de até 400 caracteres).
+
 ## 28/11/2026 · DUP-05 · Regras repetidas: a API calcula, o front exibe
 
 - Novo nas respostas (campos antigos continuam): `statusKey` e `audienceLabel` no envio (lista, detalhe, criar, editar, enviar; `statusKey` também no calendário), `linkedinArticleUrl` no post do painel (GET, POST e PUT). `readingMinutes` já vinha nas rotas públicas.
