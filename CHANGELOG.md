@@ -2,13 +2,14 @@
 
 Formato livre, mais recente primeiro. Mudança de regra de negócio também vai em `docs/SISTEMA.md`.
 
+## 28/11/2026 · P-15 · Rascunhos de Meta Ads e LinkedIn Ads expandidos
+
+- Conteúdo: os 11 rascunhos da season `midia-paga-na-pratica` (08 a 18) passam de 128-326 para 1.010-1.611 palavras, com FAQ (4), tags, resposta direta e link para o pilar de tráfego.
+- `scripts/import-season.js --update` deixa de apagar a data do calendário (`plannedAt`) do rascunho que já existe; rascunho novo continua entrando sem data. Teste: `tests/scripts/import-season.test.mjs` (também confere que a season carrega, com FAQ e `directAnswer` de até 400 caracteres).
+
 ## 28/11/2026 · Slug em português (R-POST-07)
 
-- Só para slugs novos: `&` vira "e", `R# Changelog
-
-Formato livre, mais recente primeiro. Mudança de regra de negócio também vai em `docs/SISTEMA.md`.
-
- vira "reais" e `%` vira "por cento" (antes o `slugify` usava "and", "dollar" e "percent"). Os já gravados só têm `a-z`, `0-9` e hífen, então não mudam, nem quando o editor reenvia o slug. Contrato `slug-cases.json` atualizado (mesmo hash no blog-front). Decisão do Marcos em 28/11/2026.
+- Só para slugs novos: `&` vira "e", `R$` vira "reais" e `%` vira "por cento" (antes o `slugify` usava "and", "dollar" e "percent"). Os já gravados só têm `a-z`, `0-9` e hífen, então não mudam, nem quando o editor reenvia o slug. Contrato `slug-cases.json` atualizado (mesmo hash no blog-front). Decisão do Marcos em 28/11/2026.
 
 ## 28/11/2026 · DUP-05 · Regras repetidas: a API calcula, o front exibe
 

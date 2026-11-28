@@ -246,7 +246,32 @@
       "slug": "objetivos-meta-ads-qual-escolher",
       "excerpt": "Os seis objetivos do Gerenciador de Anúncios da Meta, quando usar cada um e como a estrutura campanha, conjunto e anúncio funciona.",
       "category": "trafego",
-      "cluster": "trafego-pago-medido"
+      "cluster": "trafego-pago-medido",
+      "tags": [
+        "meta ads",
+        "objetivos de campanha",
+        "gerenciador de anúncios",
+        "negócios locais"
+      ],
+      "directAnswer": "O Meta Ads tem seis objetivos: Reconhecimento, Tráfego, Engajamento, Cadastros, Promoção do app e Vendas. Escolha pelo resultado que você quer depois do anúncio (contato, mensagem ou compra), porque o objetivo diz à Meta que tipo de pessoa procurar. Para negócio local, os mais usados costumam ser Cadastros, Engajamento com mensagens e Vendas.",
+      "faq": [
+        {
+          "question": "Qual objetivo do Meta Ads escolher para conseguir clientes?",
+          "answer": "Se o cliente fecha pelo WhatsApp, use Engajamento com mensagens ou Cadastros. Se vende online e mede a compra, use Vendas. Tráfego só traz visitas e Reconhecimento só mostra a marca."
+        },
+        {
+          "question": "Quais são os objetivos de campanha do Meta Ads?",
+          "answer": "Reconhecimento, Tráfego, Engajamento, Cadastros, Promoção do app e Vendas. Os nomes e a ordem na tela podem variar conforme a conta e a época."
+        },
+        {
+          "question": "Qual a diferença entre campanha, conjunto de anúncios e anúncio?",
+          "answer": "A campanha guarda o objetivo, o conjunto define público, posicionamentos e otimização, e o anúncio é a peça que a pessoa vê, com imagem ou vídeo, texto e botão."
+        },
+        {
+          "question": "O que é a fase de aprendizado do Meta Ads?",
+          "answer": "É o período em que a Meta ainda descobre quem responde melhor ao conjunto. A referência oficial é de cerca de 50 eventos de otimização em 7 dias, e edições grandes podem reiniciá-la."
+        }
+      ]
     },
     {
       "seasonOrder": 9,
@@ -255,7 +280,32 @@
       "slug": "campanha-leads-whatsapp-meta-ads",
       "excerpt": "Passo a passo para gerar cadastros e conversas no WhatsApp com o Meta Ads: formulário instantâneo, mensagens e o que revisar antes de publicar.",
       "category": "trafego",
-      "cluster": "trafego-pago-medido"
+      "cluster": "trafego-pago-medido",
+      "tags": [
+        "meta ads",
+        "leads",
+        "whatsapp",
+        "formulário instantâneo"
+      ],
+      "directAnswer": "Para gerar contatos no Meta Ads, use o objetivo Cadastros (formulário instantâneo ou site) ou Engajamento com mensagens (conversa no WhatsApp). Defina primeiro o local de conversão, depois o público e por último o texto. Teste o formulário ou o número antes de publicar e tenha alguém para responder em minutos.",
+      "faq": [
+        {
+          "question": "Como anunciar no Facebook e Instagram para receber mensagens no WhatsApp?",
+          "answer": "Crie uma campanha com objetivo de Engajamento com mensagens, escolha o WhatsApp como local de conversão, conecte o número ao portfólio empresarial e personalize a mensagem inicial para identificar a origem do contato."
+        },
+        {
+          "question": "Formulário instantâneo ou WhatsApp: qual gera mais leads?",
+          "answer": "O formulário costuma gerar mais contatos e o WhatsApp, conversas mais diretas. Quanto menos etapas, mais contatos; quanto mais perguntas, menos volume e mais qualidade. Escolha pela sua capacidade de atender."
+        },
+        {
+          "question": "Por que os leads do Meta Ads não atendem o telefone?",
+          "answer": "Em geral o formulário é curto demais, o público é amplo demais ou a resposta demora. Adicione uma pergunta de qualificação, restrinja a localização e responda em minutos."
+        },
+        {
+          "question": "Quanto investir por dia em uma campanha de leads?",
+          "answer": "Uma referência é uma verba diária de cerca de 10 vezes o CPA desejado por conjunto, para a Meta ter exemplos suficientes e sair do aprendizado."
+        }
+      ]
     },
     {
       "seasonOrder": 10,
@@ -264,7 +314,32 @@
       "slug": "campanha-vendas-meta-ads",
       "excerpt": "Como criar campanhas de Vendas no Meta Ads, manuais ou Advantage+, com Pixel, API de Conversões e catálogo bem configurados.",
       "category": "trafego",
-      "cluster": "trafego-pago-medido"
+      "cluster": "trafego-pago-medido",
+      "tags": [
+        "meta ads",
+        "campanha de vendas",
+        "pixel",
+        "api de conversões"
+      ],
+      "directAnswer": "Para vender pelo Meta Ads, use o objetivo Vendas com o Pixel e a API de Conversões enviando o evento de compra, com valor e sem duplicidade. Comece por uma configuração que você entende e teste Advantage+ depois de ter histórico. Meça por ROAS e CPA, e confira os números da Meta com o caixa.",
+      "faq": [
+        {
+          "question": "Como criar uma campanha de vendas no Meta Ads?",
+          "answer": "No Gerenciador de Anúncios, clique em Criar, escolha Vendas, defina o evento de Compra, configure público, posicionamentos e orçamento e publique com Pixel e API de Conversões enviando o evento."
+        },
+        {
+          "question": "Qual a diferença entre campanha de vendas manual e Advantage+?",
+          "answer": "Na manual você decide público e posicionamentos. Na Advantage+ a Meta automatiza essas decisões e o orçamento, o que costuma exigir mais volume de conversões para funcionar bem."
+        },
+        {
+          "question": "Para que serve a API de Conversões?",
+          "answer": "Ela envia os eventos, como a compra, direto do servidor para a Meta, sem depender do navegador. Junto com o Pixel, deixa a medição mais completa, desde que o evento não seja contado duas vezes."
+        },
+        {
+          "question": "Por que as vendas do Meta Ads não batem com as do meu caixa?",
+          "answer": "Costuma ser evento duplicado, janela de atribuição diferente ou evento sem valor. Confira o que chega à Meta, a janela usada e compare com pedidos reais antes de aumentar a verba."
+        }
+      ]
     },
     {
       "seasonOrder": 11,
@@ -273,7 +348,32 @@
       "slug": "campanha-trafego-meta-ads",
       "excerpt": "Quando usar o objetivo Tráfego no Meta Ads, como configurar visualização da página de destino e o que esperar dele.",
       "category": "trafego",
-      "cluster": "trafego-pago-medido"
+      "cluster": "trafego-pago-medido",
+      "tags": [
+        "meta ads",
+        "campanha de tráfego",
+        "pixel",
+        "página de destino"
+      ],
+      "directAnswer": "Use o objetivo Tráfego no Meta Ads quando a meta é levar pessoas a uma página e você ainda não mede cadastro ou venda. Com o Pixel instalado, otimize para visualizações da página de destino em vez de cliques no link. Se você já mede conversões, Cadastros ou Vendas costumam render mais.",
+      "faq": [
+        {
+          "question": "Qual a diferença entre cliques no link e visualizações da página de destino?",
+          "answer": "Cliques no link contam todo clique, inclusive quem fecha antes de a página abrir. Visualizações da página de destino buscam quem espera a página carregar e exigem o Pixel instalado."
+        },
+        {
+          "question": "Quando vale a pena usar o objetivo Tráfego no Meta Ads?",
+          "answer": "Para divulgar conteúdo, testar uma página nova, alimentar um público de remarketing ou levar pessoas a um evento. Para contato ou venda, use um objetivo de conversão."
+        },
+        {
+          "question": "Por que tenho muitos cliques e nenhum cliente?",
+          "answer": "O objetivo Tráfego busca quem clica, não quem compra. Verifique a velocidade da página, a clareza do caminho até o contato e considere migrar para Cadastros ou Vendas."
+        },
+        {
+          "question": "Preciso do Pixel para fazer campanha de Tráfego?",
+          "answer": "Para otimizar por visualizações da página de destino, sim. O Pixel avisa a Meta que a pessoa chegou à página. Sem ele, só é possível otimizar por cliques."
+        }
+      ]
     },
     {
       "seasonOrder": 12,
@@ -282,7 +382,32 @@
       "slug": "campanha-reconhecimento-meta-ads",
       "excerpt": "Como criar uma campanha de Reconhecimento no Meta Ads: alcance, frequência e como medir se a marca está sendo vista.",
       "category": "trafego",
-      "cluster": "trafego-pago-medido"
+      "cluster": "trafego-pago-medido",
+      "tags": [
+        "meta ads",
+        "campanha de reconhecimento",
+        "alcance e frequência",
+        "negócios locais"
+      ],
+      "directAnswer": "Uma campanha de Reconhecimento no Meta Ads otimiza para alcance, o número de pessoas diferentes que viram o anúncio, e não para clique ou venda. Crie com o objetivo Reconhecimento, defina o raio que o negócio atende, revise os padrões Advantage+ e acompanhe frequência e custo por mil pessoas alcançadas. Funciona melhor quando há uma campanha de resultado para aproveitar a atenção gerada.",
+      "faq": [
+        {
+          "question": "Quando vale usar a campanha de Reconhecimento no Meta Ads?",
+          "answer": "Quando o objetivo é ser lembrado: abertura de loja, lançamento, evento ou marca ainda desconhecida na região. Se a empresa precisa de lead ou venda neste mês e não tem nenhuma campanha de resultado rodando, comece por outro objetivo."
+        },
+        {
+          "question": "O que é frequência no Meta Ads?",
+          "answer": "É a média de vezes que cada pessoa alcançada viu o anúncio, calculada dividindo as exibições pelo alcance. Se ela sobe enquanto o desempenho cai, o anúncio pode estar cansando o público."
+        },
+        {
+          "question": "Campanha de alcance gera venda?",
+          "answer": "Não diretamente. Ela prepara o terreno ao fazer a marca ser vista. Para medir efeito em venda, é preciso ligá-la a uma campanha de resultado e à medição no Analytics."
+        },
+        {
+          "question": "Como saber se a campanha de Reconhecimento funcionou?",
+          "answer": "Olhe o alcance, o custo por mil pessoas alcançadas e a frequência, e compare com a meta escrita antes de criar. Cliques e conversas não são o critério dessa campanha."
+        }
+      ]
     },
     {
       "seasonOrder": 13,
@@ -291,7 +416,32 @@
       "slug": "otimizar-criativos-publicos-meta-ads",
       "excerpt": "Fadiga de criativo, frequência, CTR, CPM e públicos: o que olho para otimizar campanhas no Meta Ads e o que mudar em cada caso.",
       "category": "trafego",
-      "cluster": "trafego-pago-medido"
+      "cluster": "trafego-pago-medido",
+      "tags": [
+        "meta ads",
+        "fadiga de criativo",
+        "otimização de campanhas",
+        "públicos"
+      ],
+      "directAnswer": "Para otimizar criativos e públicos no Meta Ads, monte uma visão de colunas com resultados, custo por resultado, frequência, CTR do link e CPM e revise uma vez por semana. Frequência alta, CTR em queda e CPM subindo ao mesmo tempo indicam fadiga de criativo: suba um criativo realmente diferente ao lado do antigo. Mude uma coisa por vez e registre na planilha.",
+      "faq": [
+        {
+          "question": "Como saber se o criativo do Meta Ads está cansado?",
+          "answer": "Pela combinação de três sinais: frequência subindo, CTR do link caindo e CPM subindo. Um indicador sozinho engana; juntos, mostram que o público já viu o anúncio vezes demais."
+        },
+        {
+          "question": "Devo desligar o anúncio quando o CPM está alto?",
+          "answer": "Não antes de olhar o custo por resultado. Um CPM caro pode vir com bom resultado, e um CPM barato pode vir de um público que não converte."
+        },
+        {
+          "question": "O que é sobreposição de públicos?",
+          "answer": "É quando dois conjuntos de anúncios miram as mesmas pessoas e competem entre si, o que pode encarecer a entrega. Quando possível, junte os conjuntos em um só."
+        },
+        {
+          "question": "Com que frequência otimizar uma campanha no Meta Ads?",
+          "answer": "Uma revisão por semana costuma bastar. Mexer todo dia reage a ruído e pode reiniciar a fase de aprendizado, quando o sistema ainda calibra a entrega."
+        }
+      ]
     },
     {
       "seasonOrder": 14,
@@ -300,7 +450,32 @@
       "slug": "checklist-meta-ads",
       "excerpt": "O checklist que uso antes de publicar qualquer campanha no Meta Ads, por objetivo, para não depender da memória.",
       "category": "trafego",
-      "cluster": "trafego-pago-medido"
+      "cluster": "trafego-pago-medido",
+      "tags": [
+        "meta ads",
+        "checklist",
+        "revisão de campanha",
+        "negócios locais"
+      ],
+      "directAnswer": "Antes de publicar no Meta Ads, confira objetivo, medição (Pixel e API de Conversões), público e local, posicionamentos, criativos, link com UTM, nome no padrão e orçamento aprovado, e peça revisão de uma segunda pessoa. Na primeira semana, observe sem mexer. Depois, revise toda semana resultado, custo por resultado, frequência, CTR e CPM e registre cada alteração.",
+      "faq": [
+        {
+          "question": "O que revisar antes de publicar uma campanha no Meta Ads?",
+          "answer": "Objetivo coerente com a meta, evento de conversão testado de ponta a ponta, link aberto no celular com UTM, local e público, posicionamentos, melhorias automáticas de criativo, nome no padrão e orçamento aprovado."
+        },
+        {
+          "question": "Como testar se o Pixel está funcionando?",
+          "answer": "No Gerenciador de Eventos, veja se o evento aparece como ativo e recente, e faça uma ação real de teste, como um cadastro seu. Depois compare o resultado do Gerenciador com o que chegou no CRM ou na loja."
+        },
+        {
+          "question": "Posso mexer na campanha na primeira semana?",
+          "answer": "Só se houver um erro claro. Nos primeiros dias o sistema ainda aprende, e mudanças de público, orçamento ou criativo atrapalham a leitura do resultado."
+        },
+        {
+          "question": "Quem deve revisar a campanha antes de publicar?",
+          "answer": "Uma segunda pessoa, de preferência mais sênior e que não criou a campanha, porque quem criou raramente enxerga o próprio erro. Registre a revisão na planilha de alterações."
+        }
+      ]
     },
     {
       "seasonOrder": 15,
@@ -309,7 +484,32 @@
       "slug": "objetivos-linkedin-ads",
       "excerpt": "Os objetivos de campanha do LinkedIn Ads, quando usar cada um e como segmentar por cargo, função, senioridade, empresa e setor.",
       "category": "trafego",
-      "cluster": "trafego-pago-medido"
+      "cluster": "trafego-pago-medido",
+      "tags": [
+        "linkedin ads",
+        "objetivos de campanha",
+        "segmentação b2b",
+        "campaign manager"
+      ],
+      "directAnswer": "Para escolher o objetivo no LinkedIn Ads, parta da ação que você quer: para serviço vendido a empresas, o mais comum é Geração de leads. Depois defina o público por local, função, senioridade, setor e tamanho de empresa, e revise a expansão de público e a Rede de Audiência. O LinkedIn tende a custar mais por clique, então só compensa se o CPA real ficar abaixo do CPA tolerável do contrato.",
+      "faq": [
+        {
+          "question": "Qual objetivo do LinkedIn Ads escolher para vender serviço B2B?",
+          "answer": "Na maioria dos casos, Geração de leads, que abre um formulário dentro do LinkedIn já preenchido com dados do perfil. Se o seu site já mede o formulário de orçamento com a Insight Tag, Conversões no site é a alternativa."
+        },
+        {
+          "question": "O LinkedIn Ads é mais caro que o Google Ads e o Meta Ads?",
+          "answer": "Em geral o custo por clique e por lead é mais alto. Em troca, você escolhe cargo, função e setor. Para saber se vale, compare o CPA real (CPL dividido pela taxa de fechamento) com o CPA tolerável: ticket do contrato vezes margem vezes tempo de permanência do cliente."
+        },
+        {
+          "question": "Qual o tamanho mínimo de público no LinkedIn Ads?",
+          "answer": "A ajuda do LinkedIn indica um mínimo de 300 contas de membros para rodar. Público amplo demais gasta verba com quem não decide, e estreito demais não entrega."
+        },
+        {
+          "question": "O que é a Insight Tag do LinkedIn e preciso dela?",
+          "answer": "É um código instalado no seu site que permite ao LinkedIn medir quem veio do anúncio. Para medir conversões no site, sim. Confira se o status aparece como ativo no Signals manager."
+        }
+      ]
     },
     {
       "seasonOrder": 16,
@@ -318,7 +518,32 @@
       "slug": "document-ads-linkedin",
       "excerpt": "Como criar anúncios de documento no LinkedIn Ads, com ou sem formulário de leads, e o que olhar para otimizar.",
       "category": "trafego",
-      "cluster": "trafego-pago-medido"
+      "cluster": "trafego-pago-medido",
+      "tags": [
+        "document ads",
+        "linkedin ads",
+        "geração de leads b2b",
+        "anúncio de documento"
+      ],
+      "directAnswer": "Document Ads são anúncios do LinkedIn em que um PDF, como um guia ou estudo de caso, é lido dentro do feed. Para captar contatos, ligue um formulário de leads, decida quantas páginas ficam livres e acompanhe a porcentagem lida, os downloads e o custo por lead. O resultado se julga pelo CPA real, não pelo CPL isolado.",
+      "faq": [
+        {
+          "question": "O que é um Document Ad no LinkedIn?",
+          "answer": "É um anúncio que mostra um documento, como e-book, estudo de caso ou guia, direto no feed, onde o membro pode ler e baixar. Pode ser aberto ou trancado por um formulário de leads."
+        },
+        {
+          "question": "Document Ad com formulário ou sem formulário?",
+          "answer": "Sem formulário constrói confiança e leitura, mas não gera contato. Com formulário capta leads, e a plataforma o indica como caminho para leads de melhor qualidade. Para serviço B2B, costuma-se usar com formulário."
+        },
+        {
+          "question": "Quantas páginas do documento devo deixar livres?",
+          "answer": "Não há número único. Mais páginas livres geram mais leitura e menos cadastros; menos páginas geram mais cadastros, porém mais abandono. Decida de propósito e teste outra faixa depois de juntar dados."
+        },
+        {
+          "question": "Como saber se o Document Ad está funcionando?",
+          "answer": "Olhe a porcentagem do documento lida, os downloads, a taxa de conclusão do formulário e o CPL. Depois compare o CPA real, que leva em conta quantos contatos viram cliente, com o CPA tolerável."
+        }
+      ]
     },
     {
       "seasonOrder": 17,
@@ -327,7 +552,32 @@
       "slug": "formulario-geracao-leads-linkedin-ads",
       "excerpt": "Como configurar o formulário de geração de leads do LinkedIn Ads: campos, perguntas, integração e o que revisar antes de publicar.",
       "category": "trafego",
-      "cluster": "trafego-pago-medido"
+      "cluster": "trafego-pago-medido",
+      "tags": [
+        "lead gen form",
+        "linkedin ads",
+        "formulário de leads",
+        "captação de leads b2b"
+      ],
+      "directAnswer": "Para configurar o formulário de geração de leads do LinkedIn Ads, crie o formulário em Content & Assets, mantenha só os campos de que o comercial precisa, informe a URL da política de privacidade, escreva uma mensagem de agradecimento com a entrega e envie um lead de teste antes de publicar. Defina quem baixa ou sincroniza os contatos e em quanto tempo.",
+      "faq": [
+        {
+          "question": "Quantos campos o formulário do LinkedIn aceita?",
+          "answer": "Até 12 campos de informação, incluindo até 3 perguntas personalizadas obrigatórias. Nome, sobrenome e e-mail vêm pré-selecionados. O limite é um teto: quanto menos campos, mais gente termina."
+        },
+        {
+          "question": "O formulário de leads do LinkedIn tem custo extra?",
+          "answer": "Não. Segundo a ajuda do LinkedIn, não há custo adicional além dos custos dos anúncios associados."
+        },
+        {
+          "question": "Como baixar os leads do LinkedIn Ads?",
+          "answer": "No Campaign Manager, vá em Content & Assets, Lead generation forms, escolha o formulário e o período e baixe o CSV. Também dá para exportar por conjunto de anúncios. É preciso ter as permissões na conta de anúncios e na Página."
+        },
+        {
+          "question": "Por quanto tempo o LinkedIn guarda os leads?",
+          "answer": "Os dados de perfil coletados ficam disponíveis por um ano, por causa da política de privacidade dos membros. Copie os contatos para o seu CRM ou planilha."
+        }
+      ]
     },
     {
       "seasonOrder": 18,
@@ -336,7 +586,32 @@
       "slug": "checklist-linkedin-ads",
       "excerpt": "O checklist que uso antes de publicar campanhas no LinkedIn Ads, com foco em Document Ads e geração de leads.",
       "category": "trafego",
-      "cluster": "trafego-pago-medido"
+      "cluster": "trafego-pago-medido",
+      "tags": [
+        "checklist linkedin ads",
+        "linkedin ads",
+        "revisão de campanha",
+        "b2b"
+      ],
+      "directAnswer": "Antes de publicar uma campanha no LinkedIn Ads, revise em três etapas: conta e medição (CPA tolerável, Insight Tag ativa, acessos), público e anúncio (objetivo, função e senioridade, Document Ad, formulário com lead de teste) e a rotina semanal de entrega, demografia, leitura, leads respondidos e CPA real. O canal só compensa se o CPA real ficar abaixo do tolerável.",
+      "faq": [
+        {
+          "question": "O que revisar antes de publicar uma campanha no LinkedIn Ads?",
+          "answer": "Insight Tag ativa, Página vinculada, um objetivo claro, público por função e senioridade acima do mínimo de 300 contas, expansão de público e Rede de Audiência decididas, formulário com privacidade e lead de teste, e alguém responsável por responder os contatos."
+        },
+        {
+          "question": "Com que frequência devo olhar uma campanha de LinkedIn Ads?",
+          "answer": "Uma vez por semana, no mesmo dia: entrega, status da tag, demografia do público, leitura e conclusão, leads respondidos, qualidade segundo o comercial e CPA real. Evite mudar tudo por causa de um único dia."
+        },
+        {
+          "question": "Quando o LinkedIn Ads vale a pena para negócios locais?",
+          "answer": "Quando você vende serviço a empresas e o contrato fechado vale muito mais que o custo de conquistá-lo. Se o CPA real (CPL dividido pela taxa de fechamento) fica abaixo do CPA tolerável, compensa; se não, o Google Ads costuma ser melhor."
+        },
+        {
+          "question": "Como saber se os leads do LinkedIn são bons?",
+          "answer": "Pergunte ao comercial quantos contatos viraram conversa e depois cliente. CPL baixo com contatos que não compram é desperdício; o que decide é o CPA real."
+        }
+      ]
     }
   ]
 }

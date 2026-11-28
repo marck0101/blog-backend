@@ -6,6 +6,7 @@
  *   node scripts/import-season.js content/midia-paga-na-pratica --apply    # grava no banco DEV
  *   node scripts/import-season.js content/midia-paga-na-pratica --apply --prod
  *   ... --update   atualiza rascunhos que já existem com o mesmo slug
+ *                  (a data do calendário, plannedAt, nunca muda no --update: é gerida no painel)
  *
  * Regras de segurança:
  * - Sempre grava status "draft" (published false, sem plannedAt) — nunca publica nem dispara e-mail.
@@ -31,10 +32,6 @@ const APPLY = args.includes("--apply");
 const PROD = args.includes("--prod");
 const UPDATE = args.includes("--update");
 
-if (!dir) {
-  console.error("Informe a pasta da season. Ex.: node scripts/import-season.js content/midia-paga-na-pratica");
-  process.exit(1);
-}
 
 const MONGO_URI = PROD ? process.env.MONGO_URI_PROD : process.env.MONGO_URI_DEV;
 
@@ -62,7 +59,19 @@ function loadSeason(seasonDir) {
   });
 }
 
+// Campos gravados no banco. Rascunho novo entra sem data; no --update a data que o
+// Cowork ou o Marcos já deram no painel fica como está (P-20261128-15).
+function draftFields(data, existing) {
+  const draft = { ...data, status: "draft", published: false };
+  if (!existing) draft.plannedAt = null;
+  return draft;
+}
+
 async function main() {
+  if (!dir) {
+    console.error("Informe a pasta da season. Ex.: node scripts/import-season.js content/midia-paga-na-pratica");
+    process.exit(1);
+  }
   const posts = loadSeason(path.resolve(dir));
   console.log(`[season] ${posts.length} posts · banco ${PROD ? "PROD" : "DEV"} · ${APPLY ? "GRAVANDO" : "simulação"}${UPDATE ? " · --update" : ""}`);
 
@@ -87,7 +96,7 @@ async function main() {
       continue;
     }
 
-    const draft = { ...data, status: "draft", published: false, plannedAt: null };
+    const draft = draftFields(data, existing);
 
     if (!APPLY) {
       console.log(`  ${existing ? "atualiz." : "criar  "} ${data.slug}`);
@@ -106,8 +115,12 @@ async function main() {
   await mongoose.disconnect();
 }
 
-main().catch(async (err) => {
-  console.error("[season] erro:", err.message);
-  await mongoose.disconnect().catch(() => {});
-  process.exit(1);
-});
+if (require.main === module) {
+  main().catch(async (err) => {
+    console.error("[season] erro:", err.message);
+    await mongoose.disconnect().catch(() => {});
+    process.exit(1);
+  });
+}
+
+module.exports = { loadSeason, draftFields };
