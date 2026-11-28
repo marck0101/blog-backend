@@ -67,8 +67,9 @@ describe("datas e endereço (R-POST-05 a 08)", () => {
     const admin = await asAdmin();
     const a = await admin.post("/api/posts").send(newPost({ title: "Ação & Reação" }));
     const b = await admin.post("/api/posts").send(newPost({ title: "Ação & Reação" }));
-    expect(a.body.slug).toBe("acao-and-reacao");
-    expect(b.body.slug).toBe("acao-and-reacao-1");
+    // "&" vira "e" (símbolos em português, decisão de 28/11/2026)
+    expect(a.body.slug).toBe("acao-e-reacao");
+    expect(b.body.slug).toBe("acao-e-reacao-1");
   });
 
   it("R-POST-08 mudar o título mantém o slug enviado pelo editor", async () => {
