@@ -13,7 +13,7 @@ const { calendarRange } = require("../../utils/calendarRange");
 const { dayKey, startOfDay, endOfDay, yearRange, dayRangeFilter } = require("../../utils/dates");
 const {
   RELATED_EDITOR_FIELDS, sanitizeContent, pickLinkedIn, normalizeSlug, normalizeSeason, normalizeCluster, keepSinglePillar, normalizeLinks,
-  normalizePlannedAt, validatePost, syncPublished, announcePost, withRelatedForEditor, revisionAuthor,
+  normalizePlannedAt, validatePost, syncPublished, announcePost, withRelatedForEditor, withLinkedinUrl, revisionAuthor,
 } = require("./post.rules");
 require("../../models/subscriber.model"); // para o populate de emailAudience.subscribers
 
@@ -154,7 +154,7 @@ exports.findOne = async (req, res, next) => {
       return res.status(404).json({ error: "Post não encontrado" });
     }
 
-    res.json(post);
+    res.json(withLinkedinUrl(post));
   } catch (err) {
     next(err);
   }

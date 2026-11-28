@@ -1,7 +1,7 @@
 const transporter = require("../config/mailer");
 const Subscriber = require("../models/subscriber.model");
 const BlogPost = require("../models/blogpost.model");
-const slugify = require("slugify");
+const { slugFromTitle } = require("../utils/slug");
 const Campaign = require("../models/campaign.model");
 const campaignEmail = require("../templates/campaign.email");
 const escapeHtml = require("../utils/escapeHtml");
@@ -102,7 +102,7 @@ async function resolvePostUrl(campaign) {
 // tráfego "direto" no GA4. Links para outros sites ficam como estão.
 function utmCampaignName(campaign) {
   const prefix = campaign.kind === "post-notification" ? "aviso-post" : "envio";
-  const slug = slugify(campaign.subject || "", { lower: true, strict: true });
+  const slug = slugFromTitle(campaign.subject);
   return `${prefix}-${slug}`.slice(0, 80).replace(/-+$/, "");
 }
 
