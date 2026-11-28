@@ -801,8 +801,8 @@ Ordenadas por impacto. Itens riscados já foram resolvidos (código da tarefa no
     "melhorar performance sem perder regra". *Sugestão:* testes de caracterização das
     regras deste documento antes de qualquer refatoração grande (começar por R-POST,
     R-EMAIL, R-LI e cron).
-16. ~~**Categorias em 3 lugares**~~ (resolvido na DUP-02) e regras repetidas entre front e back
-    (cálculo de slug, URL do LinkedIn, status do envio). *Sugestão:* fonte única.
+16. ~~**Categorias em 3 lugares**~~ (resolvido na DUP-02) e ~~regras repetidas entre front e
+    back~~ (DUP-05: a API calcula e devolve; ver "Regras que o front só exibe" na seção de API).
 17. ~~`blogpost.controller.js` com ~950 linhas~~ — dividido na DUP-07 (`app/controllers/posts/`).
 18. READMEs dos dois repositórios ainda são os do template original.
 
@@ -863,6 +863,15 @@ precisar mudar a regra, mude ali (e o teste correspondente).
 - **Erro para a pessoa:** `res.status(4xx).json({ error: "frase que explica o que fazer" })`.
   Em português, sem detalhe técnico. Erro inesperado: `next(err)` (o tratador global
   responde e registra).
+- **R-API-03 Regras que o front só exibe (DUP-05):** o backend calcula e devolve; o front lê
+  o campo. Campos novos (os antigos continuam): `readingMinutes` (post), `statusKey` e
+  `audienceLabel` (envio: lista, detalhe, criar/editar/enviar, e `statusKey` no calendário) e
+  `linkedinArticleUrl` (post no painel: GET e PUT/POST; link com UTM do slug salvo). O front
+  mantém uma cópia só onde precisa antes de salvar (prévia do slug e do link do LinkedIn no
+  editor) ou como reserva durante o deploy. As duas contas são conferidas por contrato:
+  `tests/contracts/slug-cases.json` e `regras-cases.json` (iguais em `src/utils/contracts/`
+  do front, mesmo hash). Código: `app/utils/slug.js`, `app/utils/campaignRules.js`,
+  `app/utils/readingTime.js`.
 - **R-API-02 Entrada:** toda rota que recebe dados declara o formato num esquema Zod
   (`app/validation/<área>.schemas.js`) e passa por `validate({ body, query })` antes do
   controller. Formato inválido = 422 `{ error }` em português (login: 400 "Dados

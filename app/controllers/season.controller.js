@@ -1,9 +1,9 @@
-const slugify = require("slugify");
 const connectDB = require("../config/db.config");
 const Season = require("../models/season.model");
 const BlogPost = require("../models/blogpost.model");
 const { ensureDefaultSeasons } = require("../services/season.service");
 const { str } = require("../utils/sanitize");
+const { slugFromTitle } = require("../utils/slug");
 const audit = require("../services/audit.service");
 const { readingMinutes, withReadingMinutes } = require("../utils/readingTime");
 
@@ -150,7 +150,7 @@ exports.adminList = async (req, res, next) => {
 /** Corpo já validado (validation/seasons.schemas.js) → dados: slug no formato de endereço */
 function seasonInput(body) {
   const data = { ...body };
-  if (data.slug !== undefined) data.slug = slugify(data.slug, { lower: true, strict: true });
+  if (data.slug !== undefined) data.slug = slugFromTitle(data.slug);
   return data;
 }
 
@@ -170,7 +170,7 @@ exports.create = async (req, res, next) => {
   try {
     await connectDB();
     const data = seasonInput(req.body);
-    if (!data.slug) data.slug = slugify(data.title || "", { lower: true, strict: true });
+    if (!data.slug) data.slug = slugFromTitle(data.title);
     if (reservedSlug(res, data.slug)) return;
     const season = await Season.create(data);
     res.status(201).json(season);

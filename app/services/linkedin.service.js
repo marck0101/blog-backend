@@ -2,6 +2,7 @@ const jwt = require("jsonwebtoken");
 const BlogPost = require("../models/blogpost.model");
 const LinkedInAccount = require("../models/linkedinAccount.model");
 const { SITE_URL, API_URL } = require("../config/urls");
+const { linkedinArticleUrl } = require("../utils/slug");
 
 /**
  * Integração com o LinkedIn (perfil pessoal, produto "Share on LinkedIn").
@@ -183,14 +184,8 @@ function toLittleText(text) {
     .replace(/#(?![\p{L}\p{N}])/gu, "\\#");
 }
 
-function articleUrl(post) {
-  const u = new URL(`${SITE_URL}/blog/${post.slug}`);
-  u.searchParams.set("utm_source", "linkedin");
-  u.searchParams.set("utm_medium", "social");
-  u.searchParams.set("utm_campaign", `post-${post.slug}`.slice(0, 80));
-  u.searchParams.set("utm_content", "comentario");
-  return u.toString();
-}
+// Link com UTM: a conta fica em utils/slug.js (o editor recebe o mesmo valor da API)
+const articleUrl = (post) => linkedinArticleUrl(post.slug);
 
 function commentText(post) {
   const template = (post.linkedin?.comment || "").trim() || DEFAULT_COMMENT;

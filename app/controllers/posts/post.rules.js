@@ -1,4 +1,4 @@
-const slugify = require("slugify");
+const { slugFromTitle, linkedinArticleUrl } = require("../../utils/slug");
 const mongoose = require("mongoose");
 const { notifyNewPost } = require("../../services/campaign.service");
 const { safeShareArticle } = require("../../services/linkedin.service");
@@ -55,7 +55,7 @@ function pickLinkedIn(data) {
  * mesma regra do slug gerado do título. Vazio fica vazio: o model gera do título.
  */
 function normalizeSlug(data) {
-  if (typeof data.slug === "string") data.slug = slugify(data.slug, { lower: true, strict: true });
+  if (typeof data.slug === "string") data.slug = slugFromTitle(data.slug);
 }
 
 // Tags em slug; leituras sugeridas: ids válidos, sem repetir e sem o próprio post
@@ -224,7 +224,14 @@ function announcePost(post) {
 // Editor mostra título e status das leituras sugeridas, não só o id.
 // Chamar só na resposta: revisões e avisos usam os ids.
 const RELATED_EDITOR_FIELDS = "_id title slug status";
-const withRelatedForEditor = (post) => post.populate("relatedPosts", RELATED_EDITOR_FIELDS);
+// Resposta do editor: o post com os relacionados e o link do LinkedIn já calculado (DUP-05)
+const withRelatedForEditor = async (post) => withLinkedinUrl(await post.populate("relatedPosts", RELATED_EDITOR_FIELDS));
+
+/** Acrescenta `linkedinArticleUrl` (link do artigo com UTM) ao post do painel */
+function withLinkedinUrl(post) {
+  const obj = typeof post.toJSON === "function" ? post.toJSON() : { ...post };
+  return { ...obj, linkedinArticleUrl: obj.slug ? linkedinArticleUrl(obj.slug) : "" };
+}
 
 // Quem fez a alteração, para o histórico de versões
 const revisionAuthor = (req) => ({ id: req.userId, name: req.user?.name || req.user?.email || "" });
@@ -247,5 +254,6 @@ module.exports = {
   syncPublished,
   announcePost,
   withRelatedForEditor,
+  withLinkedinUrl,
   revisionAuthor,
 };

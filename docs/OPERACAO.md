@@ -41,6 +41,14 @@ do front ficam em `Front Admin/blog-panel/docs/OPERACAO.md`.
   `src/seo/site.js` do front; 3) atualize `FAQ_HASH` em
   `tests/site/faq.test.mjs` (aqui) e em `src/seo/site.test.js` (front) com o
   mesmo valor. Esquecer qualquer passo derruba um teste. Deploy: API primeiro.
+- **Regras repetidas entre front e back (DUP-05):** o backend calcula e devolve
+  (`readingMinutes`, `statusKey`, `audienceLabel`, `linkedinArticleUrl`); o front tem uma
+  cópia só da prévia do slug/link do LinkedIn e como reserva. Para mudar uma regra:
+  1) mude a função no back (`app/utils/`); 2) mude a cópia do front; 3) ajuste o caso em
+  `tests/contracts/*.json` e copie o MESMO arquivo para `src/utils/contracts/` do front;
+  4) atualize os dois hashes (`SLUG_CASES_HASH` e `REGRAS_CASES_HASH`) em
+  `tests/contracts/regras.test.mjs` (aqui) e `src/utils/contracts/contratos.test.js` (front).
+  O hash é do JSON normalizado (CRLF/LF do Windows não conta). Deploy: API primeiro.
 
 ## Segurança (regras do painel e dos comentários)
 

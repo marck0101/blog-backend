@@ -7,6 +7,7 @@ const Subscriber = require("../models/subscriber.model");
 const campaignService = require("../services/campaign.service");
 const audit = require("../services/audit.service");
 const { SITE_URL } = require("../config/urls");
+const { audienceLabel, campaignStatusKey } = require("../utils/campaignRules");
 const { calendarRange } = require("../utils/calendarRange");
 const { sanitizeHtml } = require("../utils/sanitizeHtml");
 const { categoriesError, isEmail, isIdList } = require("../utils/validators");
@@ -65,18 +66,15 @@ function campaignInput(body) {
 function serialize(campaign, { withRecipients = false } = {}) {
   const obj = campaign.toObject();
   obj.stats = campaign.stats();
+  // O painel só exibe: situação e rótulo do público vêm calculados (DUP-05)
+  obj.statusKey = campaignStatusKey(campaign.status, obj.stats);
+  obj.audienceLabel = audienceLabel(obj.audience);
   if (!withRecipients) delete obj.recipients;
   return obj;
 }
 
-// Mesmo critério do front (utils/campaignAudience.js → campaignStatusKey)
-function statusKey(campaign) {
-  if (campaign.status !== "sent") return campaign.status;
-  const { sent, failed } = campaign.stats();
-  if (failed > 0 && sent === 0) return "failed";
-  if (failed > 0) return "partial";
-  return "sent";
-}
+// Situação como aparece na tela (regra em utils/campaignRules.js)
+const statusKey = (campaign) => campaignStatusKey(campaign.status, campaign.stats());
 
 async function findDraft(id, res) {
   const campaign = await Campaign.findById(id);
@@ -198,6 +196,7 @@ exports.calendar = async (req, res, next) => {
         status: c.status,
         date: c.sentAt || c.startedAt || c.updatedAt,
         stats: c.stats(),
+        statusKey: statusKey(c),
       }))
     );
   } catch (err) {

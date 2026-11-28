@@ -145,7 +145,7 @@ testes** (pequena, sem escrever a suíte inteira). A partir dela, **toda tarefa 
   - **Pronto quando:** `grep "alert(\|confirm("` não acha nada em `src/` e todas as telas
     usam o mesmo aviso.
 
-- [ ] **DUP-05 · Regras repetidas entre front e back** · os dois · M
+- [ ] **DUP-05 · Regras repetidas entre front e back** · os dois · M — 🔎 **PR aberto em 28/11/2026, aguardando revisão:** blog-backend PR #BACKPR, blog-front PR #FRONTPR
   - Duplicadas hoje: geração de slug, URL do artigo com UTM do LinkedIn, situação do envio
     (`statusKey` × `campaignStatusKey`), tempo de leitura, rótulos de público.
   - Regra: **o backend calcula e devolve**; o front só exibe (ex.: API devolve

@@ -1,8 +1,8 @@
 const mongoose = require("mongoose");
-const slugify = require("slugify");
 const { SLUGS: CATEGORY_SLUGS } = require("../config/categories");
 const { SLUGS: CLUSTER_SLUGS } = require("../config/clusters");
 const { readingMinutes } = require("../utils/readingTime");
+const { slugFromTitle } = require("../utils/slug");
 const { normalizeTags } = require("../utils/tags");
 
 // Leituras sugeridas escolhidas à mão (ex.: post-pilar → posts que aprofundam)
@@ -20,7 +20,7 @@ const altField = {
 // Endereço livre: nem o atual nem um antigo de outro post (o link antigo
 // compartilhado abriria o post errado; ver previousSlugs, R-POST-17)
 async function generateUniqueSlug(title, excludeId) {
-  const base = slugify(title, { lower: true, strict: true });
+  const base = slugFromTitle(title);
   let slug = base;
   let counter = 1;
 

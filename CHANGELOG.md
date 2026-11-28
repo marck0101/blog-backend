@@ -2,6 +2,12 @@
 
 Formato livre, mais recente primeiro. Mudança de regra de negócio também vai em `docs/SISTEMA.md`.
 
+## 28/11/2026 · DUP-05 · Regras repetidas: a API calcula, o front exibe
+
+- Novo nas respostas (campos antigos continuam): `statusKey` e `audienceLabel` no envio (lista, detalhe, criar, editar, enviar; `statusKey` também no calendário), `linkedinArticleUrl` no post do painel (GET, POST e PUT). `readingMinutes` já vinha nas rotas públicas.
+- Interno: `app/utils/slug.js` (`slugFromTitle`, `linkedinArticleUrl`) e `app/utils/campaignRules.js` (`campaignStatusKey`, `audienceLabel`) viram a única conta; post, season, envio e LinkedIn usam as mesmas funções (antes o slug era refeito em 4 arquivos).
+- Teste de contrato: `tests/contracts/slug-cases.json` e `regras-cases.json` (iguais aos do front, mesmo hash) mais testes da API. Ver `docs/OPERACAO.md`. **Backend antes do front.**
+
 ## 28/11/2026 · SEC-09 · Registro de ações do admin
 
 - Novo: coleção `adminauditlogs` (expira em 365 dias) e serviço `audit.record` que nunca lança. Registra publicar/tirar do ar, lixeira, restaurar, excluir de vez, envio e reenvio de falhas, plano/status e exclusão de assinante (só o id), exclusão de season, LinkedIn manual e login (sucesso/falha).
