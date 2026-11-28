@@ -2,6 +2,14 @@
 
 Formato livre, mais recente primeiro. Mudança de regra de negócio também vai em `docs/SISTEMA.md`.
 
+## 28/11/2026 · Slug em português (R-POST-07)
+
+- Só para slugs novos: `&` vira "e", `R# Changelog
+
+Formato livre, mais recente primeiro. Mudança de regra de negócio também vai em `docs/SISTEMA.md`.
+
+ vira "reais" e `%` vira "por cento" (antes o `slugify` usava "and", "dollar" e "percent"). Os já gravados só têm `a-z`, `0-9` e hífen, então não mudam, nem quando o editor reenvia o slug. Contrato `slug-cases.json` atualizado (mesmo hash no blog-front). Decisão do Marcos em 28/11/2026.
+
 ## 28/11/2026 · DUP-05 · Regras repetidas: a API calcula, o front exibe
 
 - Novo nas respostas (campos antigos continuam): `statusKey` e `audienceLabel` no envio (lista, detalhe, criar, editar, enviar; `statusKey` também no calendário), `linkedinArticleUrl` no post do painel (GET, POST e PUT). `readingMinutes` já vinha nas rotas públicas.
