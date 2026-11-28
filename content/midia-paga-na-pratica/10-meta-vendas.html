@@ -1,73 +1,110 @@
-<p><strong>[RASCUNHO — ESTRUTURA]</strong> Notas para virar texto final depois do feedback do piloto.</p>
+<p><strong>[A COMPLETAR antes de agendar: os 3 prints da lista no fim e conferir na interface os nomes dos menus, que a Meta muda com frequência. Apagar este aviso.]</strong></p>
 
-<p><em>Episódio de Meta Ads por objetivo. Escopo: Vendas: manual e Advantage+, catálogo, evento de compra.</em></p>
+<p><em>Para quem tem loja online, ou vende produto e serviço com compra registrada, e quer que o Meta Ads otimize para venda de verdade, não para clique.</em></p>
 
-<h2>1. O que é e quando usar</h2>
+<p>A campanha gasta, o painel mostra "compras", mas o caixa não confirma. Ou pior: a campanha para de entregar sem explicação. Nos dois casos, a raiz costuma ser a mesma: a Meta otimiza para o evento que recebe, e se o evento de compra chega duplicado, atrasado ou nem chega, ela aprende com informação errada. Campanha de Vendas não é difícil de criar; é difícil de medir direito.</p>
 
-<ul>
-  <li><strong>[A VALIDAR COM MARCOS]</strong> Quando usar este objetivo e quando não usar.</li>
-  <li><strong>[A VALIDAR COM MARCOS]</strong> Escopo: Vendas: manual e Advantage+, catálogo, evento de compra.</li>
-</ul>
+<p>A resposta direta: para vender pelo Meta Ads, use o objetivo Vendas, com o Pixel e a API de Conversões enviando o evento de compra, e comece pela configuração que você consegue entender. Depois de ter histórico de conversões, teste o formato Advantage+, em que a Meta automatiza público, posicionamentos e orçamento (Meta, 2026a). Meça pelo ROAS (retorno para cada real investido) e pelo CPA, não pelo número de cliques.</p>
 
-<h2>2. Antes de começar</h2>
+<h2>Quando usar Vendas e quando não usar</h2>
 
 <ul>
-  <li><strong>[A VALIDAR COM MARCOS]</strong> Pixel + API de Conversões (ou formulário/WhatsApp conectados).</li>
-  <li><strong>[A VALIDAR COM MARCOS]</strong> Públicos: personalizados, semelhantes, Advantage+.</li>
-  <li><strong>[A VALIDAR COM MARCOS]</strong> Criativos em 1:1, 4:5 e 9:16.</li>
+  <li><strong>Use quando</strong> existe uma ação de valor que você consegue registrar: compra no site, pedido, pagamento ou outro evento que represente dinheiro entrando.</li>
+  <li><strong>Evite quando</strong> o site recebe poucas compras por semana. Sem exemplos suficientes, a Meta não aprende. Nesse caso, comece por Cadastros ou mensagens e depois suba o nível (episódio de <a href="/blog/campanha-leads-whatsapp-meta-ads">Cadastros e WhatsApp</a>).</li>
 </ul>
 
-<h2>3. Passo a passo de criação</h2>
+<h2>Antes de começar</h2>
 
 <ul>
-  <li><strong>[A VALIDAR COM MARCOS]</strong> Campanha: objetivo, Advantage+ ou manual, CBO (orçamento na campanha) ou ABO (orçamento no conjunto).</li>
-  <li><strong>[A VALIDAR COM MARCOS]</strong> Conjunto: local de conversão, evento de otimização, público, posicionamentos (Advantage+ ou manuais), orçamento e programação.</li>
-  <li><strong>[A VALIDAR COM MARCOS]</strong> Anúncio: identidade, formato, texto, CTA, URL com UTM, nome no padrão.</li>
+  <li><strong>Pixel instalado e evento de compra disparando</strong> com valor e moeda corretos. O Pixel é um código no site que avisa a Meta o que a pessoa fez.</li>
+  <li><strong>API de Conversões configurada</strong> (Meta, 2026b). Ela envia os mesmos eventos do servidor da loja, sem depender do navegador. Quando Pixel e API mandam o mesmo evento, a Meta precisa de um identificador comum para não contar duas vezes (essa deduplicação aparece nas orientações da Meta).</li>
+  <li><strong>Domínio verificado</strong> e eventos priorizados no gerenciador de eventos da conta.</li>
+  <li><strong>Catálogo de produtos</strong>, se for e-commerce com muitos itens: uma lista de produtos que a Meta usa para montar anúncios dinâmicos. Confira fotos, preço e estoque.</li>
+  <li><strong>Nome no padrão e UTM</strong> no link, como no <a href="/blog/midia-paga-na-pratica-processo-nomenclatura-utm">episódio 0</a>.</li>
+  <li>Criativos em 1:1, 4:5 e 9:16.</li>
 </ul>
 
-<blockquote><p><strong>[PRINT: tela do conjunto de anúncios com público, posicionamento e otimização]</strong></p></blockquote>
+<h2>Como criar a campanha passo a passo</h2>
 
-<h2>4. O que vem configurado por padrão e você deve revisar</h2>
+<h3>1. Campanha</h3>
+
+<p>No Gerenciador de Anúncios, "Criar" e objetivo Vendas. Aqui aparece a escolha entre configuração manual e Advantage+ para vendas. A manual deixa você decidir público e posicionamentos; a Advantage+ entrega essas decisões à plataforma e costuma exigir mais volume de conversões para funcionar. Defina também o local de conversão (site, app, mensagens, entre outros, conforme a sua conta).</p>
+
+<p><strong>[A COMPLETAR: print 1, escolha do objetivo Vendas e do tipo de configuração.]</strong></p>
+
+<h3>2. Conjunto de anúncios</h3>
 
 <ul>
-  <li><strong>[A VALIDAR COM MARCOS]</strong> Advantage+ público e posicionamentos ligados.</li>
-  <li><strong>[A VALIDAR COM MARCOS]</strong> Melhorias de criativo Advantage+ (aplicadas automaticamente ao criativo) — revisar uma a uma.</li>
+  <li><strong>Evento de conversão:</strong> Compra. Se a conta tem poucas compras, a Meta pode permitir otimizar para um evento anterior no caminho, como "adicionar ao carrinho". Isso dá mais exemplos, mas atrai quem só mexe no carrinho.</li>
+  <li><strong>Público:</strong> localização e, se houver histórico, públicos personalizados (quem já visitou ou comprou) e semelhantes (pessoas parecidas com seus clientes). Exclua quem acabou de comprar, se não faz sentido mostrar de novo.</li>
+  <li><strong>Posicionamentos:</strong> automáticos para começar, com revisão depois.</li>
+  <li><strong>Orçamento e lance:</strong> como referência, uma verba diária de pelo menos 10 vezes o CPA desejado dá espaço para o conjunto aprender. Sem meta de custo, a Meta busca o maior volume de compras dentro do orçamento.</li>
 </ul>
 
-<h2>5. Como otimizar depois de publicada</h2>
+<p><strong>[A COMPLETAR: print 2, conjunto de anúncios com evento Compra e orçamento.]</strong></p>
+
+<h3>3. Anúncio</h3>
 
 <ul>
-  <li><strong>[A VALIDAR COM MARCOS]</strong> Criativos: fadiga (frequência subindo, CTR caindo, CPM subindo).</li>
-  <li><strong>[A VALIDAR COM MARCOS]</strong> Públicos: sobreposição e tamanho.</li>
-  <li><strong>[A VALIDAR COM MARCOS]</strong> Orçamento CBO x ABO; aumentos graduais para não reiniciar aprendizado.</li>
-  <li>Toda alteração: validar com o analista mais sênior e anotar na planilha.</li>
+  <li>Formato: imagem única, carrossel, vídeo ou catálogo (anúncio dinâmico com seus produtos).</li>
+  <li>Texto: benefício, condição clara (frete, prazo, garantia) e uma chamada para a ação.</li>
+  <li>URL de destino direta para o produto ou categoria, com UTM, e página que carrega rápido no celular.</li>
 </ul>
 
-<h2>6. Checklist para copiar</h2>
+<p><strong>[A COMPLETAR: print 3, anúncio com catálogo ou criativo de produto.]</strong></p>
+
+<h2>O que vem ligado por padrão e você deve revisar</h2>
 
 <ul>
-  <li><strong>[A VALIDAR COM MARCOS]</strong> Checklist da agência para este objetivo (Marcos envia).</li>
+  <li><strong>Advantage+ público, posicionamentos e orçamento.</strong> A plataforma trata esses itens como automáticos. Bom com histórico; sem histórico, é caixa-preta.</li>
+  <li><strong>Melhorias de criativo.</strong> Podem alterar texto, música ou enquadramento. Revise e desligue o que não combina com a marca.</li>
+  <li><strong>Janela de atribuição.</strong> O período em que a Meta credita uma venda ao anúncio muda o número de compras que aparece. Anote qual está usando antes de comparar com o caixa.</li>
 </ul>
 
-<h2>7. Erros comuns</h2>
+<h2>Depois de publicada</h2>
+
+<p>Respeite o aprendizado: cerca de 50 eventos de otimização em 7 dias por conjunto, e edições grandes podem reiniciá-lo (Meta, 2026c). Compare o que a Meta registra com o que o caixa confirma. Se os números divergem muito, o problema é de medição, e escalar a verba só amplia o erro. Acompanhe ROAS, CPA e CAC (custo para conquistar um cliente novo, somando tudo o que se gasta para isso), e só aumente a verba quando o resultado se repetir. O raciocínio está em <a href="/blog/trafego-pago-negocios-locais-medir-antes-de-escalar">tráfego pago para negócios locais: medir antes de escalar</a>. Sinais de fadiga do criativo: frequência subindo, taxa de clique caindo e CPM (custo por mil impressões) subindo. Aumente o orçamento em passos pequenos e anote cada mudança.</p>
+
+<h2>Erros comuns</h2>
 
 <ul>
-  <li><strong>[A VALIDAR COM MARCOS]</strong> Otimizar para evento que quase não acontece.</li>
-  <li><strong>[A VALIDAR COM MARCOS]</strong> Mexer no conjunto durante o aprendizado.</li>
+  <li>Evento de compra duplicado, ou sem valor, e a Meta aprendendo errado.</li>
+  <li>Escolher Vendas com pouquíssimas compras por semana e esperar milagre.</li>
+  <li>Comparar o ROAS da Meta com o do Google sem olhar a janela de atribuição.</li>
+  <li>Catálogo com preço ou estoque desatualizado.</li>
+  <li>Mexer no conjunto durante o aprendizado.</li>
 </ul>
 
-<h2>8. Referências oficiais</h2>
+<h2>Checklist para copiar</h2>
 
 <ul>
-  <li><a href="https://www.facebook.com/business/help/1438417719786914">Escolher o objetivo certo</a></li>
-  <li><a href="https://www.facebook.com/business/help/112167992830700">Sobre a fase de aprendizado</a></li>
-  <li><a href="https://www.facebook.com/business/help/2041148702652965">API de Conversões</a></li>
+  <li>Evento de compra com valor, sem duplicidade (teste com uma compra real).</li>
+  <li>Pixel e API de Conversões ativos; domínio verificado.</li>
+  <li>Catálogo conferido, se houver.</li>
+  <li>Manual ou Advantage+ escolhido de propósito.</li>
+  <li>Exclusão de compradores recentes, se fizer sentido.</li>
+  <li>Verba diária coerente com o CPA desejado.</li>
+  <li>Nome no padrão, UTM e revisão sênior.</li>
 </ul>
+
+<p>Próximo episódio: <a href="/blog/campanha-trafego-meta-ads">como criar uma campanha de Tráfego no Meta Ads</a>.</p>
+
+<h2>Referências</h2>
+
+<p>META. Advantage+ Sales Campaigns. <strong>Meta for Business</strong>, [<em>s. l.</em>], 2026a. Disponível em: <a href="https://www.facebook.com/business/ads/meta-advantage-plus/sales-campaigns" target="_blank" rel="noopener noreferrer">https://www.facebook.com/business/ads/meta-advantage-plus/sales-campaigns</a>. Acesso em: 28 nov. 2026.</p>
+
+<p>META. Sobre a API de Conversões. <strong>Central de Ajuda da Meta para Empresas</strong>, [<em>s. l.</em>], 2026b. Disponível em: <a href="https://www.facebook.com/business/help/2041148702652965" target="_blank" rel="noopener noreferrer">https://www.facebook.com/business/help/2041148702652965</a>. Acesso em: 28 nov. 2026.</p>
+
+<p>META. Sobre a fase de aprendizado para conjuntos de anúncios no Gerenciador de Anúncios da Meta. <strong>Central de Ajuda da Meta para Empresas</strong>, [<em>s. l.</em>], 2026c. Disponível em: <a href="https://www.facebook.com/business/help/112167992830700" target="_blank" rel="noopener noreferrer">https://www.facebook.com/business/help/112167992830700</a>. Acesso em: 28 nov. 2026.</p>
+
+<p>META. Como escolher um objetivo do anúncio no Gerenciador de Anúncios da Meta. <strong>Central de Ajuda da Meta para Empresas</strong>, [<em>s. l.</em>], 2026d. Disponível em: <a href="https://www.facebook.com/business/help/1438417719786914" target="_blank" rel="noopener noreferrer">https://www.facebook.com/business/help/1438417719786914</a>. Acesso em: 28 nov. 2026.</p>
 
 <hr>
 
 <p><strong>[INTERNO — REMOVER ANTES DE PUBLICAR] Prints para produzir:</strong></p>
 
 <ol>
-  <li>tela do conjunto de anúncios com público, posicionamento e otimização</li>
+  <li>Escolha do objetivo Vendas e do tipo de configuração (manual ou Advantage+)</li>
+  <li>Conjunto de anúncios com evento Compra e orçamento</li>
+  <li>Anúncio com catálogo ou criativo de produto</li>
 </ol>
