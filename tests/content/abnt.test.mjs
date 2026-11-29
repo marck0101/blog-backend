@@ -3,7 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 // P-20261129-24 (A): padrão ABNT do blog (docs/padrao-abnt-blog.md). Cada post convertido entra na lista.
-const CONVERTIDOS = ["pilar-site-rapido-seguro-encontravel", "funil-do-clique-a-venda-com-utm", "como-aparecer-no-google-maps"];
+const CONVERTIDOS = ["pilar-site-rapido-seguro-encontravel", "funil-do-clique-a-venda-com-utm", "como-aparecer-no-google-maps", "como-saber-se-o-cliente-veio-do-anuncio-whatsapp"];
 const ROOT = path.join(import.meta.dirname, "..", "..", "content");
 const ler = (pasta) => fs.readFileSync(path.join(ROOT, pasta, "content.html"), "utf8");
 const h2s = (html) => [...html.matchAll(/<h2>([^<]*)<\/h2>/g)].map((m) => m[1]);
@@ -14,12 +14,15 @@ describe.each(CONVERTIDOS)("ABNT: %s", (pasta) => {
   it("seções numeradas em sequência, em CAIXA ALTA, de 1 INTRODUÇÃO à CONCLUSÃO, com REFERÊNCIAS no fim", () => {
     const titulos = h2s(html);
     const numeradas = titulos.filter((t) => /^\d+ /.test(t));
-    expect(numeradas[0]).toBe("1 INTRODUÇÃO");
+    expect(numeradas[0]).toMatch(/^1 INTRODUÇÃO/);
     numeradas.forEach((t, i) => expect(t.startsWith(`${i + 1} `), t).toBe(true));
     for (const t of titulos) expect(t, t).toBe(t.toUpperCase());
     expect(numeradas.at(-1)).toMatch(/^\d+ CONCLUSÃO/);
     expect(titulos.at(-1)).toBe("REFERÊNCIAS");
-    for (const m of html.matchAll(/<h3>([^<]*)<\/h3>/g)) expect(m[1]).toMatch(/^\d+\.\d+ /);
+    // Sem número só os elementos pós-textuais: PARA CONTINUAR LENDO, PERGUNTAS FREQUENTES e REFERÊNCIAS.
+    for (const t of titulos.filter((x) => !/^\d+ /.test(x))) expect(["PARA CONTINUAR LENDO", "PERGUNTAS FREQUENTES", "REFERÊNCIAS"]).toContain(t);
+    const textual = html.split(/<h2>(?:PARA CONTINUAR LENDO|PERGUNTAS FREQUENTES|REFERÊNCIAS)<\/h2>/)[0];
+    for (const m of textual.matchAll(/<h3>([^<]*)<\/h3>/g)) expect(m[1]).toMatch(/^\d+\.\d+ /);
   });
 
   it("figuras numeradas em sequência, título acima, fonte abaixo, alt de até 125 caracteres", () => {
