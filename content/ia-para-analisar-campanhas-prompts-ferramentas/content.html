@@ -1,0 +1,246 @@
+<h2>1 INTRODUÇÃO</h2>
+
+<p>Pedir a uma IA para "analisar minhas campanhas" costuma render uma resposta bonita e pouco confiável. O problema raramente é a IA: é o dado que entra. Se o mesmo anúncio aparece com três nomes diferentes em três conjuntos, nenhuma ferramenta consegue afirmar que é o mesmo anúncio. Este texto mostra um prompt pronto para analisar um arquivo CSV exportado do gerenciador, as regras que o prompt precisa carregar, as ferramentas (grátis e pagas) para juntar os dados e os limites que não se contornam com prompt.</p>
+
+<p>Para não ficar abstrato, uso o mesmo exemplo do episódio sobre nomenclatura: uma clínica odontológica fictícia, de uma cidade média, que anuncia no Meta e no Google para encher a agenda de avaliações de implante e de clareamento, com a sigla <code>CLX</code> nos nomes. Todos os números são inventados e aparecem em % ou em índice. A Figura 1 mostra o fluxo inteiro: exportar, normalizar, perguntar e conferir.</p>
+
+<p><strong>Figura 1 – Do CSV exportado à resposta conferida</strong></p>
+<img src="{{FIGURA-1}}" alt="Quatro passos numerados: exportar o CSV, normalizar os nomes, perguntar à IA e conferir o resultado, com os dados da clínica" width="1200" height="{{ALTURA-1}}" loading="lazy" />
+<p><em>Fonte: elaborado pelo autor (2026).</em></p>
+
+
+
+<h2>2 O DESAFIO: O MESMO ANÚNCIO COM NOMES DIFERENTES</h2>
+
+<p>Na minha experiência, esta é a parte que ninguém vê até tentar automatizar. Uma pessoa duplica o anúncio para outro público e renomeia do jeito que lhe convém. Passado um mês, a conta tem o mesmo vídeo de clareamento rodando em vários conjuntos, e cada cópia tem um nome.</p>
+
+<h3>2.1 Um anúncio, três nomes</h3>
+
+<p>Suponha que o vídeo <code>Ad04_Motion_Clareamento_09-03-26</code> rode em três conjuntos. Na exportação, ele aparece assim:</p>
+
+<ul>
+  <li>no conjunto <code>Adset02_Interesses-Implante_Cidade</code>: <code>Ad04_Motion_Clareamento_09-03-26</code>;</li>
+  <li>no conjunto <code>Adset03_Lookalike_Cidade</code>: <code>video clareamento NOVO</code>;</li>
+  <li>no conjunto <code>Adset04_Remarketing_Cidade</code>: <code>Ad04 - copia</code>.</li>
+</ul>
+
+<p>Para uma pessoa que conhece a conta, é óbvio que são o mesmo vídeo. Para um programa ou uma IA, são três textos sem relação. A Figura 2 mostra o problema.</p>
+
+<p><strong>Figura 2 – O mesmo vídeo da clínica com três nomes</strong></p>
+<img src="{{FIGURA-2}}" alt="Três conjuntos da clínica com o mesmo vídeo de clareamento, cada um com um nome diferente, ligados por setas pontilhadas" width="1200" height="{{ALTURA-2}}" loading="lazy" />
+<p><em>Fonte: elaborado pelo autor (2026).</em></p>
+
+<h3>2.2 Por que a IA sozinha não resolve</h3>
+
+<p>Uma IA pode até "chutar" que <code>Ad04 - copia</code> e <code>Ad04_Motion_Clareamento_09-03-26</code> são parentes. Mas chute não é dado. Se ela errar e somar dois criativos diferentes, o relatório mostra um resultado que não existe, e o texto sai convincente do mesmo jeito. Na minha experiência, só existem dois caminhos confiáveis: um identificador que a plataforma gera (ID do criativo, hash do arquivo) ou um nome que segue um padrão. O primeiro cobre o que a plataforma sabe; o segundo cobre o que só a equipe sabe, como o produto, o público e a data. A Figura 3 compara os dois.</p>
+
+<p><strong>Figura 3 – Chute da IA e dado identificado pelo padrão</strong></p>
+<img src="{{FIGURA-3}}" alt="Dois cartões lado a lado: nomes soltos levam a um chute da IA, nomes no padrão CLX levam a uma soma confiável" width="1200" height="{{ALTURA-3}}" loading="lazy" />
+<p><em>Fonte: elaborado pelo autor (2026).</em></p>
+
+<p>Padrão de nomenclatura, no fim, é comportamento humano: a regra só funciona se quem duplica o anúncio a seguir. Nenhum prompt substitui isso. O que o prompt faz é usar o padrão quando ele existe e avisar quando ele não existe.</p>
+
+<h2>3 AS REGRAS DE NORMALIZAÇÃO QUE A IA PRECISA RECEBER</h2>
+
+<p>"Normalizar" quer dizer reduzir os nomes diferentes de um mesmo anúncio a uma identificação única, chamada aqui de chave do criativo. Três regras, em ordem de confiança, como mostra a Figura 4:</p>
+
+<ol>
+  <li><strong>ID do criativo.</strong> A documentação da API de Marketing da Meta descreve o campo <code>id</code> do criativo como o identificador único de cada criativo de anúncio (META, 2026a). Se duas linhas têm o mesmo ID de criativo, é o mesmo criativo. Se o CSV não traz esse campo, a regra não se aplica e a IA deve dizer isso.</li>
+  <li><strong>Hash da imagem ou ID do vídeo.</strong> A mesma documentação traz o <code>image_hash</code>, o hash da imagem usada no criativo, e o <code>video_id</code>, o ID do vídeo (META, 2026a). Dois anúncios com o mesmo hash usam o mesmo arquivo, mesmo com nomes diferentes. Atenção: o mesmo arquivo com texto ou botão diferente pode ser outro teste, então a IA deve agrupar por arquivo, mas listar a variação do texto à parte.</li>
+  <li><strong>Chave do nome.</strong> Quando o nome segue o padrão, a chave é o bloco <code>AdNN_Formato_Produto_data</code>, por exemplo <code>Ad04_Motion_Clareamento_09-03-26</code>. Nomes fora do padrão (<code>video clareamento NOVO</code>) não geram chave: viram "sem chave" e são listados para a pessoa corrigir.</li>
+</ol>
+
+<p><strong>Figura 4 – As três regras, da mais confiável à menos</strong></p>
+<img src="{{FIGURA-4}}" alt="Escada de três degraus: ID do criativo, hash do arquivo e chave do nome, com o nível de confiança de cada um" width="1200" height="{{ALTURA-4}}" loading="lazy" />
+<p><em>Fonte: elaborado pelo autor (2026).</em></p>
+
+<p>Uma regra de ouro vale para as três: se duas regras discordam (mesmo hash, chaves de nome diferentes), a IA não escolhe sozinha. Ela marca o caso como "incerto" e pergunta.</p>
+
+<h2>4 O PROMPT PRONTO PARA ANALISAR UM CSV</h2>
+
+<p>O prompt abaixo serve para uma IA em que você anexa o arquivo exportado do gerenciador. Antes de anexar, apague colunas com dado pessoal (veja a seção 7). A Figura 5 mostra onde cada parte entra.</p>
+
+<p><strong>Figura 5 – As partes do prompt</strong></p>
+<img src="{{FIGURA-5}}" alt="Prompt dividido em blocos coloridos: papel, colunas, regras de normalização, tarefas e regra de incerteza" width="1200" height="{{ALTURA-5}}" loading="lazy" />
+<p><em>Fonte: elaborado pelo autor (2026).</em></p>
+
+<pre><code>Você é um analista de mídia paga. Vou anexar um CSV exportado do
+gerenciador de anúncios de uma clínica odontológica (sigla CLX).
+Use SOMENTE os dados do arquivo. Não use conhecimento externo
+para preencher números.
+
+COLUNAS ESPERADAS (se alguma faltar, diga qual faltou):
+campanha, conjunto, anuncio, id_criativo, hash_imagem, id_video,
+utm_campaign, utm_content, impressoes, cliques, gasto, leads.
+
+PADRÃO DE NOMES DA CONTA:
+- Campanha: CLX_Plataforma-Canal_Etapa-do-Funil_Objetivo_Produto
+- Conjunto: AdsetNN_Publico_Localizacao
+- Anuncio: AdNN_Formato_Produto_dd-mm-aa
+
+REGRAS DE NORMALIZAÇÃO (nesta ordem):
+1. Mesmo id_criativo = mesmo criativo.
+2. Sem id_criativo: mesmo hash_imagem ou mesmo id_video = mesmo arquivo.
+   Se o texto do anúncio for diferente, liste a variação à parte.
+3. Sem os dois: use a chave do nome (AdNN_Formato_Produto_data).
+4. Nome fora do padrão e sem ID nem hash: classifique como
+   "SEM CHAVE" e liste. NÃO adivinhe por semelhança de texto.
+5. Se duas regras discordarem, classifique como "INCERTO" e
+   explique o conflito.
+Confira também se utm_campaign e utm_content batem com os nomes
+da campanha e do anúncio. Liste as divergências.
+
+TAREFAS:
+A. Monte uma tabela por criativo (chave), somando os conjuntos
+   em que ele rodou: impressões, cliques, leads, taxa de lead
+   (leads/cliques) e custo por lead como índice (melhor
+   criativo = 100).
+B. Para cada criativo em 2 ou mais conjuntos, compare o
+   resultado entre os conjuntos e aponte a maior diferença em %.
+C. Liste tudo o que ficou "SEM CHAVE" ou "INCERTO", com a linha
+   do arquivo.
+D. Liste linhas com UTM ausente ou fora do padrão.
+
+REGRAS DE RESPOSTA:
+- Cite sempre a linha ou a chave de onde saiu cada número.
+- Se a amostra for pequena (menos de 30 leads por criativo),
+  avise que a comparação é frágil.
+- Quando você NÃO tiver certeza, escreva "NÃO TENHO CERTEZA" e
+  diga o que faltaria para ter. Prefira isso a uma resposta
+  completa e errada.
+- No fim, liste as 3 conferências que eu devo fazer à mão.</code></pre>
+
+<p>Dois detalhes importam. O primeiro é a frase "NÃO TENHO CERTEZA": ela transforma a dúvida em um marcador que você consegue procurar na resposta. O segundo é a exigência de citar a linha de origem de cada número, que é o que permite conferir depois.</p>
+
+<h2>5 FERRAMENTAS GRÁTIS E PAGAS PARA JUNTAR OS DADOS</h2>
+
+<p>Antes de qualquer IA, os dados de Meta, Google e site precisam estar em um lugar só. A Tabela 1 reúne o que conferi hoje nas páginas oficiais. Não coloco preço: ele muda, e quem decide precisa abrir a página do fornecedor.</p>
+
+<p><strong>Tabela 1 – Ferramentas para juntar e ler os dados de campanha</strong></p>
+
+<table>
+  <thead>
+    <tr><th>Ferramenta</th><th>O que faz, segundo a documentação</th><th>Cuidado</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Exportação do gerenciador (Meta) e download de relatórios (Google Ads)</td>
+      <td>A Ajuda do Google Ads lista os formatos de download de uma tabela de estatísticas: Excel CSV, TSV, PDF, XLSX, XML e Planilhas Google (GOOGLE, 2026a). A Central de Ajuda da Meta tem uma página sobre exportar anúncios do Gerenciador, em CSV (META, 2026b).</td>
+      <td>Conferir se a exportação traz os IDs e o hash. Se não trouxer, adicionar colunas antes de exportar.</td>
+    </tr>
+    <tr>
+      <td>Planilhas (Planilhas Google)</td>
+      <td>Receber o CSV e servir de base para a normalização (colunas de chave). O Looker Studio lê planilhas, desde que os dados estejam em formato tabular, com cabeçalho em uma única linha (GOOGLE, 2026b).</td>
+      <td>Todas as células de uma coluna devem ser do mesmo tipo (GOOGLE, 2026b).</td>
+    </tr>
+    <tr>
+      <td>Explorações do GA4</td>
+      <td>Conjunto de técnicas "que vão além dos relatórios padrão", como formato livre, funil e caminho. Exporta para Planilhas Google, TSV, CSV e PDF (GOOGLE, 2026c).</td>
+      <td>Os dados do conector do GA4 no Looker Studio correspondem aos relatórios do GA, e não às explorações (GOOGLE, 2026d). Exporte a exploração à parte.</td>
+    </tr>
+    <tr>
+      <td>Looker Studio</td>
+      <td>Descrito pela documentação oficial atual como uma ferramenta sem custo que transforma dados em painéis e relatórios, com editor de arrastar e soltar e filtros interativos (GOOGLE, 2026e). A página oficial hoje usa o nome Data Studio.</td>
+      <td>O conector do GA4 está sujeito às cotas da API e não traz segmentos nem comparações do GA4 (GOOGLE, 2026d).</td>
+    </tr>
+    <tr>
+      <td>Data Studio Pro (oferta paga)</td>
+      <td>Citado na mesma página com recursos de colaboração e administração de nível corporativo (GOOGLE, 2026e).</td>
+      <td>Só faz sentido para quem precisa de gestão de equipe. Plano e preço, na página do fornecedor.</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><em>Fonte: elaborado pelo autor (2026), a partir das páginas citadas, acessadas em 29 nov. 2026.</em></p>
+
+<p>Existem também conectores de terceiros, vendidos como serviço, que puxam Meta e Google para uma planilha ou painel sem exportar na mão. Não os listo: não consegui conferir nome e plano na página oficial de cada um hoje, e prefiro não citar de memória. Na minha experiência, para uma conta de clínica local, exportar o CSV uma vez por semana e normalizar na planilha cobre o começo. O conector só compensa quando a exportação manual vira gargalo. A Figura 6 resume a escolha.</p>
+
+<p><strong>Figura 6 – Quando usar cada ferramenta</strong></p>
+<img src="{{FIGURA-6}}" alt="Árvore de decisão da clínica: CSV e planilha no começo, Looker Studio para painel, conector quando a exportação pesar" width="1200" height="{{ALTURA-6}}" loading="lazy" />
+<p><em>Fonte: elaborado pelo autor (2026).</em></p>
+
+<h2>6 PROMPTS PARA A IA AJUDAR A LER OS DADOS</h2>
+
+<p>Com a tabela normalizada, a qualidade da resposta depende da pergunta. Pergunta vaga ("o que está ruim?") devolve opinião. Pergunta que diz o recorte, a métrica e o critério devolve análise. Quatro modelos, com o exemplo da clínica, na Figura 7:</p>
+
+<ul>
+  <li><strong>Comparação:</strong> "Compare o criativo Ad04 nos conjuntos Adset02 e Adset03. Mostre taxa de lead e custo por lead como índice. Diga a diferença em % e se a amostra permite concluir."</li>
+  <li><strong>Mudança no tempo:</strong> "O custo por lead subiu em março. Liste o que entrou ou saiu da conta nas semanas anteriores, usando a planilha de alterações. Não afirme causa: liste hipóteses e o que confirmaria cada uma."</li>
+  <li><strong>Cobertura:</strong> "Quantas linhas estão sem UTM ou fora do padrão? Em quais conjuntos?"</li>
+  <li><strong>Decisão:</strong> "Com os dados acima, dê duas opções de ação para o conjunto Adset03 e o risco de cada uma. Marque o que depende de dado que não está no arquivo."</li>
+</ul>
+
+<p><strong>Figura 7 – Quatro perguntas certas para os dados da clínica</strong></p>
+<img src="{{FIGURA-7}}" alt="Quatro cartões de pergunta da clínica: comparação, mudança no tempo, cobertura de UTM e decisão, cada um com a métrica pedida" width="1200" height="{{ALTURA-7}}" loading="lazy" />
+<p><em>Fonte: elaborado pelo autor (2026).</em></p>
+
+<p>Repare que nenhuma pergunta pede "a causa". Correlação nos dados não prova causa, e a IA tende a fechar a história mesmo quando falta pedaço. Pedir hipóteses e o que as confirmaria mantém a decisão na mão de quem conhece a conta.</p>
+
+<h2>7 OS LIMITES: ALUCINAÇÃO, PRIVACIDADE E CONFERÊNCIA</h2>
+
+<p>A Figura 8 mostra os três limites que nenhuma instrução de prompt elimina.</p>
+
+<p><strong>Figura 8 – Os três limites do uso de IA em campanhas</strong></p>
+<img src="{{FIGURA-8}}" alt="Três cartões de alerta: números inventados, dado pessoal no arquivo e resultado sem conferência, com semáforo de risco" width="1200" height="{{ALTURA-8}}" loading="lazy" />
+<p><em>Fonte: elaborado pelo autor (2026).</em></p>
+
+<h3>7.1 Alucinação</h3>
+
+<p>Uma IA pode devolver um número que não está no arquivo, com tom seguro. Na minha experiência, o risco cresce quando o arquivo é grande e quando a pergunta pede uma conclusão. Duas defesas práticas: exigir a linha de origem de cada número (já no prompt) e recalcular à mão dois ou três valores. Se um deles não bate, descarte a análise inteira.</p>
+
+<h3>7.2 Privacidade e LGPD</h3>
+
+<p>Um CSV de campanha deveria ter só dado agregado: impressões, cliques, gasto, leads. Mas exportações de formulário e de CRM trazem nome, telefone e e-mail. A LGPD define dado pessoal como "informação relacionada a pessoa natural identificada ou identificável" (BRASIL, 2018, art. 5º, I) e pede a "limitação do tratamento ao mínimo necessário para a realização de suas finalidades" (BRASIL, 2018, art. 6º, III). Para analisar campanha, o nome do paciente não é necessário. Como regra de trabalho, antes de colar ou anexar qualquer arquivo em uma IA:</p>
+
+<ul>
+  <li>apague colunas de nome, telefone, e-mail e CPF;</li>
+  <li>no caso de clínica, nada de informação de saúde que identifique paciente;</li>
+  <li>use o ID do lead ou o número da linha, nunca o nome;</li>
+  <li>leia as condições de uso da ferramenta de IA antes de anexar dado de cliente. Na dúvida, não anexe.</li>
+</ul>
+
+<h3>7.3 Conferir antes de agir</h3>
+
+<p>A análise da IA é rascunho. Antes de pausar um anúncio, abra o gerenciador e confira a linha. Antes de mudar verba, registre a mudança na planilha de alterações, com data, motivo e quem validou. Assim, se o resultado piorar, o histórico mostra o que aconteceu.</p>
+
+<h2>8 CONCLUSÃO E CHECKLIST</h2>
+
+<p>IA ajuda a ler os dados de campanha, mas só quando o dado chega identificado. Para a clínica do exemplo, a diferença entre "o vídeo parece cansado" e "o mesmo vídeo rende pior no conjunto Adset03" está em duas coisas: ter o ID ou o hash na exportação e ter nomes no padrão. A Figura 9 traz o checklist.</p>
+
+<ul>
+  <li>Exportação com ID do criativo e hash da imagem ou ID do vídeo, quando disponíveis.</li>
+  <li>Nomes no padrão CLX em campanha, conjunto e anúncio.</li>
+  <li>Prompt com regras de normalização e a instrução de dizer quando não tem certeza.</li>
+  <li>Arquivo sem nome, telefone, e-mail e dado de saúde.</li>
+  <li>Dois ou três números recalculados à mão e alteração registrada.</li>
+</ul>
+
+<p><strong>Figura 9 – Checklist de IA para analisar campanhas</strong></p>
+<img src="{{FIGURA-9}}" alt="Lista de cinco passos numerados com selo de conferido: exportação, nomes, prompt, privacidade e conferência" width="1200" height="{{ALTURA-9}}" loading="lazy" />
+<p><em>Fonte: elaborado pelo autor (2026).</em></p>
+
+<h2>PARA CONTINUAR LENDO</h2>
+
+
+
+<ul>
+  <li><a href="/blog/dashboards-com-ia-checklist-seguranca-ux">Dashboards com IA: checklist de segurança e UX</a></li>
+</ul>
+
+<h2>REFERÊNCIAS</h2>
+
+<p>BRASIL. Lei nº 13.709, de 14 de agosto de 2018. Lei Geral de Proteção de Dados Pessoais (LGPD). <strong>Diário Oficial da União</strong>, Brasília, DF, 2018. Disponível em: <a href="https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm" target="_blank" rel="noopener noreferrer">https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm</a>. Acesso em: 29 nov. 2026.</p>
+
+<p>GOOGLE. Fazer o download de uma tabela de estatísticas. <strong>Ajuda do Google Ads</strong>, [<em>s. l.</em>], 2026a. Disponível em: <a href="https://support.google.com/google-ads/answer/2404176?hl=pt-BR" target="_blank" rel="noopener noreferrer">https://support.google.com/google-ads/answer/2404176?hl=pt-BR</a>. Acesso em: 29 nov. 2026.</p>
+
+<p>GOOGLE. Conectar-se ao Planilhas Google. <strong>Documentação do Looker Studio</strong>, [<em>s. l.</em>], 2026b. Disponível em: <a href="https://docs.cloud.google.com/looker/docs/studio/connect-to-google-sheets?hl=pt-BR" target="_blank" rel="noopener noreferrer">https://docs.cloud.google.com/looker/docs/studio/connect-to-google-sheets?hl=pt-BR</a>. Acesso em: 29 nov. 2026.</p>
+
+<p>GOOGLE. Análises detalhadas (explorações). <strong>Ajuda do Google Analytics</strong>, [<em>s. l.</em>], 2026c. Disponível em: <a href="https://support.google.com/analytics/answer/7579450?hl=pt-BR" target="_blank" rel="noopener noreferrer">https://support.google.com/analytics/answer/7579450?hl=pt-BR</a>. Acesso em: 29 nov. 2026.</p>
+
+<p>GOOGLE. Conectar-se ao Google Analytics. <strong>Documentação do Looker Studio</strong>, [<em>s. l.</em>], 2026d. Disponível em: <a href="https://docs.cloud.google.com/looker/docs/studio/connect-to-google-analytics?hl=pt-BR" target="_blank" rel="noopener noreferrer">https://docs.cloud.google.com/looker/docs/studio/connect-to-google-analytics?hl=pt-BR</a>. Acesso em: 29 nov. 2026.</p>
+
+<p>GOOGLE. Looker Studio (Data Studio). <strong>Documentação do Google Cloud</strong>, [<em>s. l.</em>], 2026e. Disponível em: <a href="https://docs.cloud.google.com/looker/docs/studio?hl=pt-BR" target="_blank" rel="noopener noreferrer">https://docs.cloud.google.com/looker/docs/studio?hl=pt-BR</a>. Acesso em: 29 nov. 2026.</p>
+
+<p>META. Ad Creative. <strong>Meta for Developers: Marketing API</strong>, [<em>s. l.</em>], 2026a. Disponível em: <a href="https://developers.facebook.com/docs/marketing-api/reference/ad-creative" target="_blank" rel="noopener noreferrer">https://developers.facebook.com/docs/marketing-api/reference/ad-creative</a>. Acesso em: 29 nov. 2026.</p>
+
+<p>META. Exportar anúncios no Gerenciador de Anúncios. <strong>Central de Ajuda da Meta para Empresas</strong>, [<em>s. l.</em>], 2026b. Disponível em: <a href="https://pt-br.facebook.com/business/help/849477685213347" target="_blank" rel="noopener noreferrer">https://pt-br.facebook.com/business/help/849477685213347</a>. Acesso em: 29 nov. 2026.</p>
