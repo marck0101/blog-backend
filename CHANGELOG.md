@@ -2,7 +2,10 @@
 
 Formato livre, mais recente primeiro. Mudança de regra de negócio também vai em `docs/SISTEMA.md`.
 
-## 29/11/2026 · P-24 · Lote 1: agendados de 07/12 a 11/01 no padrão ABNT, com fontes revisadas e figuras
+## 29/11/2026 · P-24 · Lote 1: os 8 agendados de 07/12 a 25/01 no padrão ABNT, com fontes revisadas e figuras
+
+- `login-antes-do-dado` (18/01): 6 seções e 2 figuras. Verizon: "credenciais comprometidas" e "violações". O prazo de 3 dias úteis da ANPD foi conferido na página oficial (Resolução CD/ANPD nº 15/2024), que agora tem link e data de acesso. O artigo 18 da LGPD passa a ser citado. `plannedAt` passa a 18/01.
+- `como-aparecer-no-chatgpt-negocio-local` (25/01): 10 seções e 3 figuras, numeradas na ordem em que aparecem. As 24 horas da OpenAI valem só para a busca (OAI-SearchBot). No Search Console, os recursos de IA entram "misturados ao resto". A resposta direta deixa de dizer que menções "reforçam". As fontes sem data passam a [2026?].
 
 - `como-saber-se-o-cliente-veio-do-anuncio-whatsapp` (28/12): 10 seções e 3 figuras.
   - A janela de 7 dias da Meta passa a ser descrita como está na Central de Ajuda.

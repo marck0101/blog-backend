@@ -3,7 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 // P-20261129-24 (A): padrão ABNT do blog (docs/padrao-abnt-blog.md). Cada post convertido entra na lista.
-const CONVERTIDOS = ["pilar-site-rapido-seguro-encontravel", "funil-do-clique-a-venda-com-utm", "como-aparecer-no-google-maps", "como-saber-se-o-cliente-veio-do-anuncio-whatsapp", "painel-de-vendas-para-dono-de-negocio", "pilar-engenharia-no-marketing", "login-antes-do-dado"];
+const CONVERTIDOS = ["pilar-site-rapido-seguro-encontravel", "funil-do-clique-a-venda-com-utm", "como-aparecer-no-google-maps", "como-saber-se-o-cliente-veio-do-anuncio-whatsapp", "painel-de-vendas-para-dono-de-negocio", "pilar-engenharia-no-marketing", "login-antes-do-dado", "como-aparecer-no-chatgpt-negocio-local"];
 const ROOT = path.join(import.meta.dirname, "..", "..", "content");
 const ler = (pasta) => fs.readFileSync(path.join(ROOT, pasta, "content.html"), "utf8");
 const h2s = (html) => [...html.matchAll(/<h2>([^<]*)<\/h2>/g)].map((m) => m[1]);
