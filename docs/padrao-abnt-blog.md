@@ -106,6 +106,19 @@ O título vai acima da imagem e a fonte abaixo. É o mesmo HTML que já está no
 - **Regra de plataforma** (Google Ads, Meta, LinkedIn): a data de acesso precisa ser da revisão atual, porque a regra muda (P-24 B4).
 - **Post do próprio blog** só entra nas REFERÊNCIAS se o texto citar um dado dele. O link de "leia também" fica em "PARA CONTINUAR LENDO".
 
+## 4A Regras editoriais (Marcos, 29/11/2026, P-26)
+
+Valem para todos os posts novos e para os que forem reescritos.
+
+- **Uma figura por tópico:** cada h2 tem a sua figura ilustrativa, e os h3 relevantes também. Elas entram no SPEC do post (`dados\imagens\SPEC-<slug>.md`) para o Cowork desenhar.
+  - **Estilo:** o guia "guia-estilo-figuras" no Figma (cópia em `dados\imagens\guia-estilo-figuras.png`).
+  - **No SPEC,** use os nomes dos componentes: card principal, alerta, neutro ou destaque; selo; passo numerado; seta certa, de problema ou pontilhada; tela ilustrativa (campo, interruptor, botão); tabela; barras antes × depois; semáforo.
+  - **Cores:** ciano é o caminho certo ou o positivo, laranja é alerta ou erro, azul-marinho é neutro.
+- **Um negócio fictício do mesmo nicho do começo ao fim:** todos os exemplos do post usam o mesmo negócio (ex.: uma clínica odontológica), com campanha, conjunto, criativo, UTM e planilha desse negócio. O nicho aparece logo na INTRODUÇÃO.
+- **Caso real:** só com fonte pública ou com dado do Marcos autorizado, e sempre em % (ROAS, CPA, CAC, CPL). Nada de R$ absoluto de faturamento ou verba. Exemplo de conta usa "X" (ex.: "verba diária de 10 × X").
+- **Regras de plataforma:** conferidas na documentação oficial no dia da revisão, com a data de acesso. Afirmação sem fonte vira opinião assumida ("Na minha experiência…").
+- Continua valendo escrever "negócios locais", nunca pequeno, grande ou PME.
+
 ## 5 Ordem do post
 
 1. (Estudo de caso) Resumo e palavras-chave.
