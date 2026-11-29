@@ -1,94 +1,167 @@
-<p><em>Para quem roda campanhas e quer um processo que não dependa da memória de ninguém. Este episódio abre a série Mídia paga na prática e define o padrão de nomes usado em todos os outros.</em></p>
+<h2>1 INTRODUÇÃO</h2>
 
-<p>Um padrão de nomenclatura de campanhas é a regra que diz como escrever o nome de cada campanha, conjunto e anúncio, sempre na mesma ordem. Ele resolve um problema que aparece em toda conta com mais de uma pessoa: o resultado mudou e ninguém sabe dizer qual campanha mudou, nem por quê. Com o nome no padrão, o mesmo texto vira a UTM, e o relatório do Google Analytics passa a mostrar exatamente a campanha e o anúncio que trouxeram cada visita.</p>
+<p>Um padrão de nomenclatura de campanhas é a regra que diz como escrever o nome de cada campanha, conjunto e anúncio, sempre na mesma ordem. Quando esse nome vira a UTM do link, o relatório do Google Analytics mostra exatamente qual campanha e qual anúncio trouxeram cada visita. Sem isso, o resultado muda e ninguém sabe dizer o quê, onde e por quê.</p>
 
-<h2>Por que documentar o processo de mídia paga</h2>
+<p>Para o texto não ficar abstrato, vou usar um único exemplo do começo ao fim: uma clínica odontológica fictícia, de uma cidade média, que anuncia no Meta e no Google para encher a agenda de avaliações de implante e de clareamento. A sigla dela nos nomes é <code>CLX</code>. Os números são inventados, só para ilustrar, e aparecem em % ou em índice. A Figura 1 mostra a diferença entre a conta dessa clínica sem padrão e com padrão.</p>
 
-<p>Esta série nasceu de um plano de desenvolvimento pessoal com três frentes: comunicação, atenção e organização. A entrega da frente de atenção foi transformar o que eu fazia de cabeça em checklists, por canal e por objetivo, para que outra pessoa conseguisse repetir sem me perguntar.</p>
+<p><strong>Figura 1 – A mesma conta da clínica, sem padrão e com padrão</strong></p>
+<img src="{{FIGURA-1}}" alt="Dois relatórios lado a lado: nomes soltos e misturados à esquerda, nomes em blocos com sigla CLX à direita" width="1200" height="{{ALTURA-1}}" loading="lazy" />
+<p><em>Fonte: elaborado pelo autor (2026).</em></p>
 
-<p>São dois tipos de checklist:</p>
+<p>Este episódio abre a série Mídia paga na prática e define o padrão de nomes usado em todos os outros.</p>
 
-<ul>
-  <li><strong>Execução:</strong> como criar a campanha, tela por tela, e o que desmarcar antes de publicar.</li>
-  <li><strong>Otimização:</strong> o que olhar depois que a campanha roda e o que mudar em cada caso.</li>
-</ul>
+<h2>2 POR QUE PADRONIZAR A NOMENCLATURA DE CAMPANHAS</h2>
 
-<p>Uma regra simples separa os dois mundos: o material de processo diz <strong>como fazer</strong>; a tarefa ou a planilha registra <strong>o que foi feito</strong>. Misturar os dois faz o processo virar um diário que ninguém consegue seguir.</p>
+<p>Na minha experiência, ninguém sente falta do padrão no primeiro mês. Sente no quinto, quando a conta tem 30 campanhas, três pessoas mexendo e uma pergunta simples do dono da clínica: "o que está trazendo paciente?". O padrão paga o custo de ser escrito de duas formas: no dashboard e na leitura de público.</p>
 
-<p>Cada episódio da série segue a mesma ordem: onde ver na plataforma, o que é, como configurar, como otimizar e o que observar no print.</p>
+<h3>2.1 Dashboards que se montam sozinhos</h3>
 
-<h2>O padrão de nomenclatura de campanhas</h2>
+<p>Quando todo nome segue a mesma ordem de blocos, qualquer painel pode separar o nome em colunas: plataforma, etapa do funil, objetivo e produto. Com isso, o dono da clínica filtra "tudo o que é implante" ou "tudo o que é fundo de funil" sem que ninguém monte uma tabela de tradução à mão, como mostra a Figura 2. Sem padrão, cada filtro vira uma lista de exceções.</p>
 
-<p>Dois separadores fazem o padrão funcionar: o sublinhado (<code>_</code>) separa os blocos, e o hífen (<code>-</code>) fica dentro de um bloco. Nada de acento, cedilha, espaço ou caractere especial, porque o nome vai parar na URL.</p>
+<p><strong>Figura 2 – O nome separado em colunas alimenta o dashboard</strong></p>
+<img src="{{FIGURA-2}}" alt="Nomes de campanha da clínica divididos em colunas de plataforma, funil, objetivo e produto, ligados a um gráfico de barras" width="1200" height="{{ALTURA-2}}" loading="lazy" />
+<p><em>Fonte: elaborado pelo autor (2026).</em></p>
 
-<h3>Campanha</h3>
+<h3>2.2 Qual público viu qual anúncio</h3>
+
+<p>O segundo ganho é enxergar o público. Se o nome do conjunto diz quem foi alcançado e onde (por exemplo, <code>Adset02_Interesses-Implante_Cidade</code>), dá para comparar públicos sem abrir conjunto por conjunto. E aparece uma coisa que o olho não vê: o mesmo criativo costuma render diferente em públicos diferentes.</p>
+
+<p>Imagine que a clínica rode o mesmo vídeo de clareamento, <code>Ad04_Motion_Clareamento_09-03-26</code>, em dois conjuntos. Com números fictícios, tome o custo por agendamento do primeiro conjunto como 100: no segundo ele fica em 165 e a taxa de agendamento cai 38%. O criativo não mudou, o público sim. Só quem nomeou os dois conjuntos no mesmo padrão consegue ver isso em um relatório só, como mostra a Figura 3, e decidir se tira o vídeo do segundo conjunto ou se muda o público dele, em vez de concluir que "o vídeo é ruim".</p>
+
+<p><strong>Figura 3 – O mesmo criativo em dois públicos (exemplo fictício)</strong></p>
+<img src="{{FIGURA-3}}" alt="Barras antes e depois: o mesmo vídeo no conjunto A com custo por agendamento 100 e no conjunto B com custo 165" width="1200" height="{{ALTURA-3}}" loading="lazy" />
+<p><em>Fonte: elaborado pelo autor (2026). Números fictícios, só para ilustrar.</em></p>
+
+<h2>3 O PADRÃO DE NOMENCLATURA DE CAMPANHAS</h2>
+
+<p>Dois separadores fazem o padrão funcionar: o sublinhado (<code>_</code>) separa os blocos, e o hífen (<code>-</code>) fica dentro de um bloco. Nada de acento, cedilha, espaço ou caractere especial, porque o nome vai parar na URL. A Figura 4 mostra os blocos.</p>
+
+<p><strong>Figura 4 – Os blocos do nome da campanha, do conjunto e do anúncio</strong></p>
+<img src="{{FIGURA-4}}" alt="Três linhas de cartões coloridos: blocos da campanha, do conjunto e do anúncio da clínica, com a função de cada bloco" width="1200" height="{{ALTURA-4}}" loading="lazy" />
+<p><em>Fonte: elaborado pelo autor (2026).</em></p>
+
+<h3>3.1 Campanha</h3>
 
 <p><code>[SIGLA]_Plataforma-Canal_Etapa-do-Funil_Objetivo_Produto</code></p>
 
 <ul>
-  <li><code>[SIGLA]_G-Search_Fundo_Conv_Esteiras</code>: Google, rede de pesquisa, fundo do funil, conversão, linha de esteiras.</li>
-  <li><code>[SIGLA]_G-Ytb_Topo_Alcance_Bikes</code>: Google, YouTube, topo do funil, alcance, linha de bicicletas.</li>
-  <li><code>[SIGLA]_Meta_Meio_Whats_Sandalias</code>: Meta, meio do funil, conversa no WhatsApp, linha de sandálias.</li>
+  <li><code>CLX_G-Search_Fundo_Conv_Implante</code>: Google, rede de pesquisa, fundo do funil, conversão, implante.</li>
+  <li><code>CLX_Meta_Meio_Whats_Clareamento</code>: Meta, meio do funil, conversa no WhatsApp, clareamento.</li>
+  <li><code>CLX_G-Ytb_Topo_Alcance_Ortodontia</code>: Google, YouTube, topo do funil, alcance, ortodontia.</li>
 </ul>
 
 <p>A sigla é a do cliente ou da unidade. Em agência, ela permite filtrar todas as campanhas de um cliente com uma busca só.</p>
 
-<h3>Conjunto de anúncios ou grupo de anúncios</h3>
+<h3>3.2 Conjunto de anúncios e anúncio</h3>
 
-<p><code>Adset01_Publico_Localizacao</code>. Exemplo: <code>Adset03_Interesses-Produtor_RS-SC-PR</code>, o terceiro conjunto, com público de interesses ligados a produtor rural, nos três estados do Sul.</p>
+<p>O conjunto segue <code>Adset01_Publico_Localizacao</code>. Exemplo: <code>Adset02_Interesses-Implante_Cidade</code>, o segundo conjunto, com público de interesse em implante, só na cidade da clínica.</p>
 
-<h3>Anúncio</h3>
+<p>O anúncio segue <code>Ad01_Formato_Produto_dd-mm-aa</code>. Exemplo: <code>Ad04_Motion_Clareamento_09-03-26</code>, o quarto anúncio, em vídeo curto animado, de clareamento, publicado em 09/03/2026. A data no nome mostra a idade do criativo sem abrir o anúncio, o que ajuda a decidir quando trocar.</p>
 
-<p><code>Ad01_Formato_Produto_dd-mm-aa</code>. Exemplo: <code>Ad03_Motion_Bicicleta_24-02-26</code>, o terceiro anúncio, em vídeo curto animado, da bicicleta, publicado em 24/02/2026. A data no nome mostra a idade do criativo sem abrir o anúncio, o que ajuda a decidir quando trocar.</p>
+<h2>4 COMO O NOME VIRA UTM</h2>
 
-<h2>Como o nome vira UTM</h2>
-
-<p>UTM são os parâmetros colocados no fim do link do anúncio para o Google Analytics saber de onde veio a visita. Os principais são cinco (Google, 2026a):</p>
+<p>UTM são os parâmetros colocados no fim do link do anúncio para o Google Analytics saber de onde veio a visita. Segundo a ajuda do Google Analytics (GOOGLE, 2026a), os principais são:</p>
 
 <ul>
-  <li><code>utm_source</code>: a origem, como <code>google</code>, <code>facebook</code> ou <code>newsletter</code>.</li>
-  <li><code>utm_medium</code>: o tipo de mídia, como <code>cpc</code> ou <code>email</code>.</li>
-  <li><code>utm_campaign</code>: a campanha. Aqui entra o nome da campanha no padrão.</li>
-  <li><code>utm_content</code>: diferencia criativos. Aqui entra o nome do anúncio.</li>
+  <li><code>utm_source</code>: o referenciador, como <code>google</code> ou <code>newsletter</code>;</li>
+  <li><code>utm_medium</code>: o meio de marketing, como <code>cpc</code> ou <code>email</code>;</li>
+  <li><code>utm_campaign</code>: a campanha. Aqui entra o nome dela no padrão;</li>
+  <li><code>utm_content</code>: diferencia criativos. Aqui entra o nome do anúncio;</li>
   <li><code>utm_term</code>: a palavra-chave paga.</li>
 </ul>
 
-<p>Com o padrão, o link de um anúncio fica assim:</p>
+<p>A mesma página pede para sempre preencher origem, mídia e campanha (o que fica de fora aparece como "(not set)" no relatório), e avisa que os valores diferenciam maiúsculas de minúsculas: <code>Meta</code> e <code>meta</code> contam como valores diferentes. A recomendação do Google é adotar uma convenção única, com minúsculas como padrão (GOOGLE, 2026a). Neste padrão, os blocos do nome ficam com inicial maiúscula para leitura, e origem e mídia ficam sempre em minúsculas. O importante é que a regra seja uma só.</p>
 
-<p><code>https://site.com.br/sandalias?utm_source=facebook&amp;utm_medium=cpc&amp;utm_campaign=SIGLA_Meta_Meio_Whats_Sandalias&amp;utm_content=Ad03_Motion_Sandalia_24-02-26</code></p>
+<p>O link de um anúncio da clínica fica assim, como mostra a Figura 5:</p>
 
-<p>A própria ajuda do Google Analytics recomenda um valor único de origem por plataforma e de mídia por canal, sempre escritos do mesmo jeito, para o tráfego não se espalhar em linhas diferentes no relatório (Google, 2026a). É o mesmo princípio do padrão de nomes, aplicado à URL.</p>
+<p><code>https://site-da-clinica.com.br/clareamento?utm_source=facebook&amp;utm_medium=cpc&amp;utm_campaign=CLX_Meta_Meio_Whats_Clareamento&amp;utm_content=Ad04_Motion_Clareamento_09-03-26</code></p>
 
-<h3>E no Google Ads?</h3>
+<p><strong>Figura 5 – O nome da campanha e o do anúncio dentro do link</strong></p>
+<img src="{{FIGURA-5}}" alt="Nome da campanha e do anúncio da clínica com setas ligando cada bloco a utm_campaign e utm_content dentro do link" width="1200" height="{{ALTURA-5}}" loading="lazy" />
+<p><em>Fonte: elaborado pelo autor (2026).</em></p>
 
-<p>No Google Ads, a codificação automática (o parâmetro <code>gclid</code>) já leva campanha, grupo e palavra-chave para o Google Analytics 4 quando as duas contas estão vinculadas. Ela vem ativada nas contas novas e, no GA4, tem prioridade sobre a UTM manual (Google, 2026b). Por isso, no Google Ads o padrão de nomes vale pelo próprio nome da campanha, que aparece no relatório; a UTM manual faz diferença na Meta, no LinkedIn, no e-mail e em qualquer link fora do Google.</p>
+<p>Cada plataforma preenche esses parâmetros de um jeito: Meta, Google e LinkedIn têm campos e variáveis próprios. O passo a passo de cada uma fica para outro texto da série.</p>
 
-<h2>O que vem por padrão e você deve trocar</h2>
+
+<h3>4.1 E no Google Ads?</h3>
+
+<p>No Google Ads, a codificação automática adiciona o identificador de clique (GCLID) ao link e fica ativada por padrão nas contas novas. No GA4, a codificação automática é priorizada em relação à manual (GOOGLE, 2026b). Na minha experiência, isso significa que, no Google Ads, o nome da campanha no padrão já aparece no relatório, e a UTM manual faz diferença na Meta, no LinkedIn, no e-mail e em qualquer link fora do Google. A Figura 6 mostra a ideia.</p>
+
+<p><strong>Figura 6 – Quando a UTM manual é necessária</strong></p>
+<img src="{{FIGURA-6}}" alt="Semáforo por canal da clínica: Google Ads com codificação automática, Meta, LinkedIn e e-mail precisando de UTM manual" width="1200" height="{{ALTURA-6}}" loading="lazy" />
+<p><em>Fonte: elaborado pelo autor (2026).</em></p>
+
+<h2>5 UTM COMO FITA MÉTRICA DE CRIATIVOS E CAMPANHAS</h2>
+
+<p>Para mim, a UTM é a fita métrica da conta. Sem ela, o gestor olha uma campanha e "acha" que está boa ou ruim. Com ela, cada visita carrega o nome da campanha e do anúncio que a trouxe, e o relatório passa a medir criativo por criativo e público por público.</p>
+
+<p>Isso serve a dois usos:</p>
 
 <ul>
-  <li>As plataformas sugerem nomes automáticos, como "Pesquisa-1" ou "Nova campanha de Vendas". Troque sempre, antes de publicar.</li>
-  <li>O link final costuma ir sem nenhum parâmetro. Na Meta e no LinkedIn, preencha os parâmetros de URL do anúncio a partir dos nomes.</li>
+  <li><strong>Achar o que melhorar hoje:</strong> ordenar por <code>utm_content</code> e ver qual criativo traz mais agendamento e qual só traz clique.</li>
+  <li><strong>Voltar no passado:</strong> quando algo quebra, o histórico de nomes e de UTMs mostra em que semana, em que conjunto e com qual criativo a curva mudou. Esse registro vira aprendizado: o erro não se repete, porque ficou escrito onde foi.</li>
 </ul>
 
-<h2>Como manter o padrão depois de publicado</h2>
+<p>A Figura 7 mostra a linha do tempo de um criativo da clínica, com a data do nome ajudando a ler a idade dele.</p>
+
+<p><strong>Figura 7 – A UTM como histórico: linha do tempo de um criativo</strong></p>
+<img src="{{FIGURA-7}}" alt="Linha do tempo de um criativo da clínica, com marcos de lançamento, queda de resultado e troca, ligados ao nome do anúncio" width="1200" height="{{ALTURA-7}}" loading="lazy" />
+<p><em>Fonte: elaborado pelo autor (2026).</em></p>
+
+<p>O mesmo raciocínio de medir antes de escalar aparece em <a href="/blog/de-dev-a-gestor-de-trafego-como-o-codigo-virou-minha-maior-vantagem-no-marketing">de dev a gestor de tráfego</a>. Quando o clique vira conversa no WhatsApp e some do site, a UTM sozinha não basta, e isso é assunto de rastreamento no servidor.</p>
+
+
+<h2>6 QUATRO SITUAÇÕES DO DIA A DIA</h2>
+
+<p>Todas com a clínica do exemplo e números fictícios.</p>
+
+<ol>
+  <li><strong>O custo por lead dobrou em março.</strong> O histórico das UTMs mostrou que a alta começou na semana em que o criativo <code>Ad04</code> entrou no conjunto <code>Adset02</code>. Voltou-se ao criativo anterior e o custo recuou. O aprendizado ficou na planilha.</li>
+  <li><strong>"Qual vídeo traz mais agendamento?"</strong> Em vez de opinião, um filtro por <code>utm_content</code> com a data do anúncio no nome.</li>
+  <li><strong>Colaborador novo na conta.</strong> Em vez de perguntar o que cada campanha faz, ele filtra por <code>CLX</code>, lê os blocos do nome e abre a planilha de alterações.</li>
+  <li><strong>Visitas pagas aparecendo como "direto".</strong> Alguém trocou a página de destino e o link novo ficou sem UTM. Com o padrão, a conferência do link faz parte da rotina e o buraco aparece na semana.</li>
+</ol>
+
+<p>A Figura 8 resume as quatro situações em cartões.</p>
+
+<p><strong>Figura 8 – As quatro situações e o que a UTM revelou em cada uma</strong></p>
+<img src="{{FIGURA-8}}" alt="Quatro cartões com situações da clínica: custo por lead dobrou, vídeo campeão, colaborador novo e visitas sem origem" width="1200" height="{{ALTURA-8}}" loading="lazy" />
+<p><em>Fonte: elaborado pelo autor (2026).</em></p>
+
+<p>Esse tipo de pergunta é também onde uma IA ajuda a ler os dados, desde que o nome siga o padrão.</p>
+
+
+<h2>7 COMO MANTER O PADRÃO DEPOIS DE PUBLICADO</h2>
 
 <ul>
   <li>Uma vez por mês, filtre a lista de campanhas pela sigla do cliente e procure nomes fora do padrão.</li>
+  <li>As plataformas sugerem nomes automáticos, como "Nova campanha de Vendas". Troque antes de publicar.</li>
   <li>Toda alteração em campanha ativa é validada com o analista mais sênior da conta e anotada numa planilha com data, campanha, o que mudou, por quê e quem validou.</li>
 </ul>
 
-<p>Essa planilha é o que responde, três semanas depois, por que o custo por lead subiu. Sem ela, a conta depende da memória de quem mexeu. O mesmo raciocínio de medir antes de escalar aparece em <a href="/blog/de-dev-a-gestor-de-trafego-como-o-codigo-virou-minha-maior-vantagem-no-marketing">de dev a gestor de tráfego</a>.</p>
+<p>Essa planilha é o que responde, três semanas depois, por que o custo por lead subiu. A Figura 9 mostra uma linha dela para a clínica. Onde guardar o padrão e a planilha, para que a equipe encontre e seja cobrada por usar, é outro assunto da série.</p>
 
-<h2>Erros comuns</h2>
+
+<p><strong>Figura 9 – A planilha de alterações da clínica</strong></p>
+<img src="{{FIGURA-9}}" alt="Tabela de alterações com colunas data, campanha, o que mudou, por quê e quem validou, preenchida com exemplo da clínica" width="1200" height="{{ALTURA-9}}" loading="lazy" />
+<p><em>Fonte: elaborado pelo autor (2026).</em></p>
+
+<h2>8 ERROS COMUNS</h2>
 
 <ul>
   <li><strong>Cada pessoa nomear de um jeito.</strong> O filtro por sigla para de funcionar e o relatório mistura campanhas.</li>
-  <li><strong>Acento e espaço no nome.</strong> Viram códigos estranhos na URL (<code>%C3%A1</code>, <code>%20</code>) e quebram a leitura no relatório.</li>
-  <li><strong>Origem escrita de dois jeitos</strong> (<code>Facebook</code> e <code>facebook</code>). O GA4 trata como duas origens diferentes.</li>
+  <li><strong>Acento e espaço no nome.</strong> Viram códigos na URL (<code>%C3%A1</code>, <code>%20</code>) e atrapalham a leitura.</li>
+  <li><strong>Origem escrita de dois jeitos.</strong> <code>Facebook</code> e <code>facebook</code> viram duas linhas, porque os valores diferenciam maiúsculas de minúsculas (GOOGLE, 2026a).</li>
   <li><strong>Mudar campanha sem registrar.</strong> O resultado muda e ninguém sabe dizer por quê.</li>
 </ul>
 
-<h2>Checklist para copiar</h2>
+<p><strong>Figura 10 – Quatro erros que quebram o histórico</strong></p>
+<img src="{{FIGURA-10}}" alt="Quatro cartões de alerta com os erros: nome solto, acento e espaço, origem escrita de dois jeitos e mudança sem registro" width="1200" height="{{ALTURA-10}}" loading="lazy" />
+<p><em>Fonte: elaborado pelo autor (2026).</em></p>
+
+<h2>9 CONCLUSÃO E CHECKLIST PARA COPIAR</h2>
+
+<p>Padronizar o nome dá trabalho no começo e devolve dashboard pronto, leitura de público e um histórico que ensina. Para a clínica do exemplo, é a diferença entre "acho que o vídeo cansou" e "o vídeo rende 65% mais caro no conjunto B desde 9 de março". A Figura 11 traz o checklist.</p>
 
 <ul>
   <li>Nome no padrão em campanha, conjunto e anúncio.</li>
@@ -98,10 +171,14 @@
   <li>Alteração registrada com data, motivo e quem validou.</li>
 </ul>
 
+<p><strong>Figura 11 – Checklist da nomenclatura e da UTM</strong></p>
+<img src="{{FIGURA-11}}" alt="Lista de cinco passos numerados com selo de conferido: nome no padrão, sem acento, UTM, codificação automática e registro" width="1200" height="{{ALTURA-11}}" loading="lazy" />
+<p><em>Fonte: elaborado pelo autor (2026).</em></p>
+
 <p>Próximo episódio: como criar uma campanha no Google Ads do zero. Os episódios saem toda segunda e ficam reunidos na página da série <a href="/seasons/midia-paga-na-pratica">Mídia paga na prática</a>.</p>
 
-<h2>Referências</h2>
+<h2>REFERÊNCIAS</h2>
 
-<p>GOOGLE. Criadores de URLs: coletar dados da campanha com URLs personalizados. <strong>Ajuda do Google Analytics</strong>, [<em>s. l.</em>], 2026a. Disponível em: <a href="https://support.google.com/analytics/answer/10917952?hl=pt-BR" target="_blank" rel="noopener noreferrer">https://support.google.com/analytics/answer/10917952?hl=pt-BR</a>. Acesso em: 26 nov. 2026.</p>
+<p>GOOGLE. Criadores de URLs: coletar dados da campanha com URLs personalizados. <strong>Ajuda do Google Analytics</strong>, [<em>s. l.</em>], 2026a. Disponível em: <a href="https://support.google.com/analytics/answer/10917952?hl=pt-BR" target="_blank" rel="noopener noreferrer">https://support.google.com/analytics/answer/10917952?hl=pt-BR</a>. Acesso em: 29 nov. 2026.</p>
 
-<p>GOOGLE. Sobre a codificação automática. <strong>Ajuda do Google Ads</strong>, [<em>s. l.</em>], 2026b. Disponível em: <a href="https://support.google.com/google-ads/answer/3095550?hl=pt-BR" target="_blank" rel="noopener noreferrer">https://support.google.com/google-ads/answer/3095550?hl=pt-BR</a>. Acesso em: 26 nov. 2026.</p>
+<p>GOOGLE. Sobre a codificação automática. <strong>Ajuda do Google Ads</strong>, [<em>s. l.</em>], 2026b. Disponível em: <a href="https://support.google.com/google-ads/answer/3095550?hl=pt-BR" target="_blank" rel="noopener noreferrer">https://support.google.com/google-ads/answer/3095550?hl=pt-BR</a>. Acesso em: 29 nov. 2026.</p>
