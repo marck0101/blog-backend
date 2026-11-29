@@ -3,7 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 // P-20261129-24 (A): padrão ABNT do blog (docs/padrao-abnt-blog.md). Cada post convertido entra na lista.
-const CONVERTIDOS = ["pilar-site-rapido-seguro-encontravel", "funil-do-clique-a-venda-com-utm", "como-aparecer-no-google-maps", "como-saber-se-o-cliente-veio-do-anuncio-whatsapp"];
+const CONVERTIDOS = ["pilar-site-rapido-seguro-encontravel", "funil-do-clique-a-venda-com-utm", "como-aparecer-no-google-maps", "como-saber-se-o-cliente-veio-do-anuncio-whatsapp", "painel-de-vendas-para-dono-de-negocio"];
 const ROOT = path.join(import.meta.dirname, "..", "..", "content");
 const ler = (pasta) => fs.readFileSync(path.join(ROOT, pasta, "content.html"), "utf8");
 const h2s = (html) => [...html.matchAll(/<h2>([^<]*)<\/h2>/g)].map((m) => m[1]);
@@ -41,9 +41,13 @@ describe.each(CONVERTIDOS)("ABNT: %s", (pasta) => {
   it("toda citação (AUTOR, ano) tem referência e vice-versa; sem A COMPLETAR", () => {
     const [corpo, refs] = html.split("<h2>REFERÊNCIAS</h2>");
     const citados = new Set();
-    for (const m of corpo.matchAll(/\(([A-ZÁÉÍÓÚÇ][A-ZÁÉÍÓÚÇ ;]+), (\d{4})[a-z]?\)/g))
-      for (const autor of m[1].split(";")) citados.add(autor.trim().split(" ")[0]);
-    const entradas = [...refs.matchAll(/<p>([A-ZÁÉÍÓÚÇ]+)[ ,.;]/g)].map((m) => m[1]);
+    // (AUTOR, 2026), (AUTOR; AUTOR, 2020), (AUTOR, [2026?]; AUTOR/UF, [2026?]), (...; AUTOR, 2026e)
+    for (const m of corpo.matchAll(/\(([^()]*?(?:\d{4}[a-z]?|\[\d{4}\?\]))\)/g))
+      for (const parte of m[1].split(";")) {
+        const a = parte.trim().match(/^([A-ZÁÉÍÓÚÇ][A-ZÁÉÍÓÚÇ/]+)(?:[ ,]|$)/);
+        if (a && /^[A-ZÁÉÍÓÚÇ/ ]+(,|$)/.test(parte.trim())) citados.add(a[1]);
+      }
+    const entradas = [...refs.matchAll(/<p>([A-ZÁÉÍÓÚÇ][A-ZÁÉÍÓÚÇ/]+)[ ,.;]/g)].map((m) => m[1]);
     for (const a of citados) expect(entradas, a).toContain(a);
     for (const e of new Set(entradas)) expect([...citados], e).toContain(e);
     for (const p of refs.matchAll(/<p>.*?<\/p>/g)) expect(p[0]).toMatch(/Acesso em: \d{1,2} [a-z]{3,4}\.? \d{4}\.<\/p>$/);
