@@ -2,7 +2,7 @@
 
 <p>Pedir a uma IA para "analisar minhas campanhas" costuma render uma resposta bonita e pouco confiável. O problema raramente é a IA: é o dado que entra. Se o mesmo anúncio aparece com três nomes diferentes em três conjuntos, nenhuma ferramenta consegue afirmar que é o mesmo anúncio. Este texto mostra um prompt pronto para analisar um arquivo CSV exportado do gerenciador, as regras que o prompt precisa carregar, as ferramentas (grátis e pagas) para juntar os dados e os limites que não se contornam com prompt.</p>
 
-<p>Para não ficar abstrato, uso o mesmo exemplo do episódio sobre nomenclatura: uma clínica odontológica fictícia, de uma cidade média, que anuncia no Meta e no Google para encher a agenda de avaliações de implante e de clareamento, com a sigla <code>CLX</code> nos nomes. Todos os números são inventados e aparecem em % ou em índice. A Figura 1 mostra o fluxo inteiro: exportar, normalizar, perguntar e conferir.</p>
+<p>Para não ficar abstrato, uso o mesmo exemplo do episódio sobre nomenclatura: uma clínica odontológica fictícia, de uma cidade média, que anuncia no Meta e no Google para encher a agenda de avaliações de implante e de clareamento, com a sigla <code>CLS</code> nos nomes. Todos os números são inventados e aparecem em % ou em índice. A Figura 1 mostra o fluxo inteiro: exportar, normalizar, perguntar e conferir.</p>
 
 <p><strong>Figura 1 – Do CSV exportado à resposta conferida</strong></p>
 <img src="{{FIGURA-1}}" alt="Quatro passos numerados: exportar o CSV, normalizar os nomes, perguntar à IA e conferir o resultado, com os dados da clínica" width="1200" height="{{ALTURA-1}}" loading="lazy" />
@@ -35,7 +35,7 @@
 <p>Uma IA pode até "chutar" que <code>Ad04 - copia</code> e <code>Ad04_Motion_Clareamento_09-03-26</code> são parentes. Mas chute não é dado. Se ela errar e somar dois criativos diferentes, o relatório mostra um resultado que não existe, e o texto sai convincente do mesmo jeito. Na minha experiência, só existem dois caminhos confiáveis: um identificador que a plataforma gera (ID do criativo, hash do arquivo) ou um nome que segue um padrão. O primeiro cobre o que a plataforma sabe; o segundo cobre o que só a equipe sabe, como o produto, o público e a data. A Figura 3 compara os dois.</p>
 
 <p><strong>Figura 3 – Chute da IA e dado identificado pelo padrão</strong></p>
-<img src="{{FIGURA-3}}" alt="Dois cartões lado a lado: nomes soltos levam a um chute da IA, nomes no padrão CLX levam a uma soma confiável" width="1200" height="{{ALTURA-3}}" loading="lazy" />
+<img src="{{FIGURA-3}}" alt="Dois cartões lado a lado: nomes soltos levam a um chute da IA, nomes no padrão CLS levam a uma soma confiável" width="1200" height="{{ALTURA-3}}" loading="lazy" />
 <p><em>Fonte: elaborado pelo autor (2026).</em></p>
 
 <p>Padrão de nomenclatura, no fim, é comportamento humano: a regra só funciona se quem duplica o anúncio a seguir. Nenhum prompt substitui isso. O que o prompt faz é usar o padrão quando ele existe e avisar quando ele não existe.</p>
@@ -50,9 +50,7 @@
   <li><strong>Chave do nome.</strong> Quando o nome segue o padrão, a chave é o bloco <code>AdNN_Formato_Produto_data</code>, por exemplo <code>Ad04_Motion_Clareamento_09-03-26</code>. Nomes fora do padrão (<code>video clareamento NOVO</code>) não geram chave: viram "sem chave" e são listados para a pessoa corrigir.</li>
 </ol>
 
-<p><strong>Figura 4 – As três regras, da mais confiável à menos</strong></p>
-<img src="{{FIGURA-4}}" alt="Escada de três degraus: ID do criativo, hash do arquivo e chave do nome, com o nível de confiança de cada um" width="1200" height="{{ALTURA-4}}" loading="lazy" />
-<p><em>Fonte: elaborado pelo autor (2026).</em></p>
+<p><strong>Figura 4 – Como a IA reconhece o mesmo anúncio em conjuntos diferentes</strong></p><img src="https://storage.googleapis.com/blog-post-storage.firebasestorage.app/covers/1795995319871.webp" alt="Dois anúncios com nomes diferentes e o mesmo ID de criativo agrupados pela IA com regras no prompt." width="1200" height="450" loading="lazy" /><p><em>Fonte: elaborado pelo autor (2026).</em></p>
 
 <p>Uma regra de ouro vale para as três: se duas regras discordam (mesmo hash, chaves de nome diferentes), a IA não escolhe sozinha. Ela marca o caso como "incerto" e pergunta.</p>
 
@@ -65,7 +63,7 @@
 <p><em>Fonte: elaborado pelo autor (2026).</em></p>
 
 <pre><code>Você é um analista de mídia paga. Vou anexar um CSV exportado do
-gerenciador de anúncios de uma clínica odontológica (sigla CLX).
+gerenciador de anúncios de uma clínica odontológica (sigla CLS).
 Use SOMENTE os dados do arquivo. Não use conhecimento externo
 para preencher números.
 
@@ -74,7 +72,7 @@ campanha, conjunto, anuncio, id_criativo, hash_imagem, id_video,
 utm_campaign, utm_content, impressoes, cliques, gasto, leads.
 
 PADRÃO DE NOMES DA CONTA:
-- Campanha: CLX_Plataforma-Canal_Etapa-do-Funil_Objetivo_Produto
+- Campanha: CLS_Plataforma-Canal_Etapa-do-Funil_Objetivo_Produto
 - Conjunto: AdsetNN_Publico_Localizacao
 - Anuncio: AdNN_Formato_Produto_dd-mm-aa
 
@@ -209,7 +207,7 @@ REGRAS DE RESPOSTA:
 
 <ul>
   <li>Exportação com ID do criativo e hash da imagem ou ID do vídeo, quando disponíveis.</li>
-  <li>Nomes no padrão CLX em campanha, conjunto e anúncio.</li>
+  <li>Nomes no padrão CLS em campanha, conjunto e anúncio.</li>
   <li>Prompt com regras de normalização e a instrução de dizer quando não tem certeza.</li>
   <li>Arquivo sem nome, telefone, e-mail e dado de saúde.</li>
   <li>Dois ou três números recalculados à mão e alteração registrada.</li>
