@@ -2,6 +2,10 @@
 
 Formato livre, mais recente primeiro. Mudança de regra de negócio também vai em `docs/SISTEMA.md`.
 
+## 29/11/2026 · P-24 · Padrão ABNT do blog (proposta)
+
+- Novo `docs/padrao-abnt-blog.md`: seções numeradas (NBR 6024), citações (NBR 10520:2023), figuras com título e fonte, REFERÊNCIAS (NBR 6023:2018) e onde as figuras ficam hospedadas (Firebase Storage, pelo painel ou `scripts/upload-image.js`). Só documento: nenhum post foi alterado. A aplicação em massa espera a aprovação do Marcos (2 decisões no próprio doc).
+
 ## 28/11/2026 · P-15 · Rascunhos de Meta Ads e LinkedIn Ads expandidos
 
 - Conteúdo: os 11 rascunhos da season `midia-paga-na-pratica` (08 a 18) passam de 128-326 para 1.010-1.611 palavras, com FAQ (4), tags, resposta direta e link para o pilar de tráfego.
