@@ -2,7 +2,24 @@
 
 Formato livre, mais recente primeiro. Mudança de regra de negócio também vai em `docs/SISTEMA.md`.
 
-## 29/11/2026 · P-24 · Lote 1: posts de 07/12, 14/12 e 21/12 no padrão ABNT, com fontes revisadas e figuras
+## 29/11/2026 · P-24 · Lote 1: agendados de 07/12 a 11/01 no padrão ABNT, com fontes revisadas e figuras
+
+- `como-saber-se-o-cliente-veio-do-anuncio-whatsapp` (28/12): 10 seções e 3 figuras.
+  - A janela de 7 dias da Meta passa a ser descrita como está na Central de Ajuda.
+  - Os prazos ("quatro semanas", "menos de uma hora", "dez minutos") viraram opinião ou foram suavizados, também nos FAQs 2 e 3.
+  - As perguntas frequentes que já estavam no corpo ficaram como seção sem número.
+- `pilar-engenharia-no-marketing` (04/01): 6 seções e 3 figuras.
+  - A codificação automática passa a levar "campanha e custo", sem palavra-chave.
+  - Stack Overflow: "respondentes" e "desenvolvedores profissionais".
+  - METR: a métrica é o tempo das tarefas concluídas com 50% de acerto; dobra a cada ~7 meses entre 2019 e 2025 e a cada ~4 meses desde 2023.
+  - O e-mail de alerta e o horário das 9h foram conferidos no código (`app/services/alerts.service.js`, `app/config/schedule.js`).
+  - `plannedAt` passa a 04/01, que é a data do painel.
+- `painel-de-vendas-para-dono-de-negocio` (11/01): 9 seções e 3 figuras.
+  - Os exemplos em R$ viraram "X".
+  - A faixa do amarelo ficou em 10% em todo o texto.
+  - "eventos-chave" virou "eventos principais", com a referência em português.
+  - As fontes sem data passam a [2026?], conforme a NBR 6023:2018.
+- O teste `tests/content/abnt.test.mjs` passa a cobrir os 6 posts. Ele aceita PERGUNTAS FREQUENTES e PARA CONTINUAR LENDO como seções sem número, livro impresso sem data de acesso e citação com [2026?].
 
 - `como-aparecer-no-google-maps` (14/12): 12 seções e 3 figuras. Das 33 afirmações, 24 ficaram como estavam, 1 teve a fonte corrigida (o desempenho do perfil passa a citar 2026h) e 8 viraram opinião assumida ou foram suavizadas (por exemplo, "três lugares" virou "alguns lugares"). As referências passam a seguir a NBR 6023, com acesso em 29 nov. 2026.
 - `funil-do-clique-a-venda-com-utm` (21/12): 7 seções e 3 figuras. "Evento de conversão" virou "evento principal" (GOOGLE, 2026f, referência nova); o funil passa a usar o detalhamento por uma dimensão, e o WhatsApp é registrado como evento, por exemplo, pelo GTM. A data de referência no `post.json` passou para 21/12, que é a do painel.

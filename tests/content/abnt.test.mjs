@@ -3,7 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 // P-20261129-24 (A): padrão ABNT do blog (docs/padrao-abnt-blog.md). Cada post convertido entra na lista.
-const CONVERTIDOS = ["pilar-site-rapido-seguro-encontravel", "funil-do-clique-a-venda-com-utm", "como-aparecer-no-google-maps", "como-saber-se-o-cliente-veio-do-anuncio-whatsapp", "painel-de-vendas-para-dono-de-negocio"];
+const CONVERTIDOS = ["pilar-site-rapido-seguro-encontravel", "funil-do-clique-a-venda-com-utm", "como-aparecer-no-google-maps", "como-saber-se-o-cliente-veio-do-anuncio-whatsapp", "painel-de-vendas-para-dono-de-negocio", "pilar-engenharia-no-marketing"];
 const ROOT = path.join(import.meta.dirname, "..", "..", "content");
 const ler = (pasta) => fs.readFileSync(path.join(ROOT, pasta, "content.html"), "utf8");
 const h2s = (html) => [...html.matchAll(/<h2>([^<]*)<\/h2>/g)].map((m) => m[1]);
@@ -50,7 +50,9 @@ describe.each(CONVERTIDOS)("ABNT: %s", (pasta) => {
     const entradas = [...refs.matchAll(/<p>([A-ZÁÉÍÓÚÇ][A-ZÁÉÍÓÚÇ/]+)[ ,.;]/g)].map((m) => m[1]);
     for (const a of citados) expect(entradas, a).toContain(a);
     for (const e of new Set(entradas)) expect([...citados], e).toContain(e);
-    for (const p of refs.matchAll(/<p>.*?<\/p>/g)) expect(p[0]).toMatch(/Acesso em: \d{1,2} [a-z]{3,4}\.? \d{4}\.<\/p>$/);
+    // Fonte on-line termina com "Acesso em"; livro impresso não tem data de acesso.
+    for (const p of refs.matchAll(/<p>.*?<\/p>/g))
+      if (p[0].includes("Disponível em:")) expect(p[0]).toMatch(/Acesso em: \d{1,2} [a-z]{3,4}\.? \d{4}\.<\/p>$/);
     expect(html).not.toMatch(/A COMPLETAR/i);
   });
 });
