@@ -1,0 +1,48 @@
+import fs from "node:fs";
+import path from "node:path";
+import { describe, expect, it } from "vitest";
+
+// P-20261129-24 (A): padrão ABNT do blog (docs/padrao-abnt-blog.md). Cada post convertido entra na lista.
+const CONVERTIDOS = ["pilar-site-rapido-seguro-encontravel"];
+const ROOT = path.join(import.meta.dirname, "..", "..", "content");
+const ler = (pasta) => fs.readFileSync(path.join(ROOT, pasta, "content.html"), "utf8");
+const h2s = (html) => [...html.matchAll(/<h2>([^<]*)<\/h2>/g)].map((m) => m[1]);
+
+describe.each(CONVERTIDOS)("ABNT: %s", (pasta) => {
+  const html = ler(pasta);
+
+  it("seções numeradas em sequência, em CAIXA ALTA, de 1 INTRODUÇÃO à CONCLUSÃO, com REFERÊNCIAS no fim", () => {
+    const titulos = h2s(html);
+    const numeradas = titulos.filter((t) => /^\d+ /.test(t));
+    expect(numeradas[0]).toBe("1 INTRODUÇÃO");
+    numeradas.forEach((t, i) => expect(t.startsWith(`${i + 1} `), t).toBe(true));
+    for (const t of titulos) expect(t, t).toBe(t.toUpperCase());
+    expect(numeradas.at(-1)).toMatch(/^\d+ CONCLUSÃO/);
+    expect(titulos.at(-1)).toBe("REFERÊNCIAS");
+    for (const m of html.matchAll(/<h3>([^<]*)<\/h3>/g)) expect(m[1]).toMatch(/^\d+\.\d+ /);
+  });
+
+  it("figuras numeradas em sequência, título acima, fonte abaixo, alt de até 125 caracteres", () => {
+    const figs = [...html.matchAll(/<p><strong>Figura (\d+) – [^<]+<\/strong><\/p><img ([^>]*)\/?><p><em>Fonte: [^<]+<\/em><\/p>/g)];
+    expect(figs.length).toBe((html.match(/<img /g) || []).length);
+    figs.forEach((f, i) => {
+      expect(Number(f[1])).toBe(i + 1);
+      const alt = f[2].match(/alt="([^"]*)"/)[1];
+      expect(alt.length, alt).toBeLessThanOrEqual(125);
+      expect(f[2]).toMatch(/width="\d+"/);
+      expect(f[2]).toMatch(/height="(\d+|\{\{ALTURA-\d+\}\})"/);
+    });
+  });
+
+  it("toda citação (AUTOR, ano) tem referência e vice-versa; sem A COMPLETAR", () => {
+    const [corpo, refs] = html.split("<h2>REFERÊNCIAS</h2>");
+    const citados = new Set();
+    for (const m of corpo.matchAll(/\(([A-ZÁÉÍÓÚÇ][A-ZÁÉÍÓÚÇ ;]+), (\d{4})[a-z]?\)/g))
+      for (const autor of m[1].split(";")) citados.add(autor.trim().split(" ")[0]);
+    const entradas = [...refs.matchAll(/<p>([A-ZÁÉÍÓÚÇ]+)[ ,.;]/g)].map((m) => m[1]);
+    for (const a of citados) expect(entradas, a).toContain(a);
+    for (const e of new Set(entradas)) expect([...citados], e).toContain(e);
+    for (const p of refs.matchAll(/<p>.*?<\/p>/g)) expect(p[0]).toMatch(/Acesso em: \d{1,2} [a-z]{3,4}\.? \d{4}\.<\/p>$/);
+    expect(html).not.toMatch(/A COMPLETAR/i);
+  });
+});
