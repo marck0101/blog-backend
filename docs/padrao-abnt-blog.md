@@ -1,6 +1,6 @@
 # Padrão ABNT do blog (adaptado à web)
 
-Versão 1 · 29/11/2026 · P-20261129-24 (A). **Proposta: só aplicar em massa depois de o Marcos aprovar.**
+Versão 2 · 29/11/2026 · P-20261129-24 (A). **Aprovado pelo Marcos em 29/11 ~18:30 (via Cowork, na ponte):** seções em CAIXA ALTA e citação no formato com autor em CAIXA ALTA, (GOOGLE, 2026).
 
 Este padrão vale para os 60 posts: publicados, agendados e rascunhos. Os modelos são os posts que já seguem o formato:
 - `pagespeed-e-clarity-como-decido-o-que-otimizar-primeiro`: seções em caixa alta e REFERÊNCIAS;
@@ -34,22 +34,22 @@ Regras:
 - **Sem pular número.** Não pode ter `h3` sem `h2` acima, nem dois `h1` (o `h1` é o título do post e vem do front).
 - **Resumo e palavras-chave** (`<p><strong>Resumo:</strong> ...</p>` e `<p><strong>Palavras-chave:</strong> a; b; c.</p>`) aparecem só em estudo de caso, antes da seção 1. Nos tutoriais quem faz esse papel é a resposta direta, então não se repete.
 
-> **Decisão do Marcos 1:** seções primárias em CAIXA ALTA, como no `pagespeed-e-clarity` (recomendado: é o que a NBR 6024 mostra e o que o `_modelo` já usa), ou com só a inicial maiúscula, como no `ssr-ssg-spa`, que fica mais leve no celular?
+> **Decidido (Marcos, 29/11):** seções primárias em CAIXA ALTA, como no `pagespeed-e-clarity` e no `_modelo`.
 
 ## 2 Citações no texto (NBR 10520:2023)
 
-A versão de 2023 da norma **deixou de usar caixa alta no autor**, tanto dentro quanto fora dos parênteses.
+**Decisão do Marcos (29/11):** o autor vai em CAIXA ALTA **dentro** dos parênteses, como já está em 15 arquivos de `content/`, e vale para todo o blog. Fora dos parênteses, só a inicial é maiúscula. A NBR 10520:2023 aceita só maiúsculas e minúsculas, mas o blog fica com o formato consagrado da versão de 2002, por consistência.
 
 | Caso | Formato | Exemplo |
 |---|---|---|
-| Autor entre parênteses | (Sobrenome, ano) | "...o LCP deve ficar abaixo de 2,5 s (Google, 2026)." |
+| Autor entre parênteses | (SOBRENOME, ano) | "...o LCP deve ficar abaixo de 2,5 s (GOOGLE, 2026)." |
 | Autor na frase | Sobrenome (ano) | "Segundo a Meta (2026), a fase de aprendizado..." |
 | Entidade com sigla | sigla em maiúsculas | (OWASP, 2025) · (IBGE, 2024) |
-| Lei | jurisdição | (Brasil, 2018) |
-| Dois autores | (Sobrenome; Sobrenome, ano) | (Deloitte; Google, 2020) |
-| Três ou mais | (Sobrenome *et al.*, ano) | (An *et al.*, 2018) |
-| Mesmo autor e ano | letra depois do ano | (Google, 2026a) · (Google, 2026b) |
-| Citação direta (literal) até 3 linhas | entre aspas, com seção ou "n. p." | "texto literal" (Google, 2026, n. p.) |
+| Lei | jurisdição | (BRASIL, 2018) |
+| Dois autores | (SOBRENOME; SOBRENOME, ano) | (DELOITTE; GOOGLE, 2020) |
+| Três ou mais | (SOBRENOME *et al.*, ano) | (AN *et al.*, 2018) |
+| Mesmo autor e ano | letra depois do ano | (GOOGLE, 2026a) · (GOOGLE, 2026b) |
+| Citação direta (literal) até 3 linhas | entre aspas, com seção ou "n. p." | "texto literal" (GOOGLE, 2026, n. p.) |
 | Citação direta longa | `<blockquote>`, sem aspas | (raro no blog) |
 | Opinião ou experiência do autor | sem citação, assumida | "Na minha experiência com contas de clínica veterinária, ..." |
 
@@ -58,7 +58,7 @@ Regras:
 - O link para a fonte fica **na referência**. No texto, a citação pode linkar para a referência (`#ref-google-2026`), mas não precisa.
 - Número, estatística ou regra de plataforma **sem fonte** vira opinião assumida ou sai do texto (P-24 B).
 
-> **Decisão do Marcos 2:** padronizar no formato de 2023, (Google, 2026), recomendado porque é a norma em vigor, ou manter o formato antigo em caixa alta, (GOOGLE, 2026), que já aparece em 15 arquivos de `content/`? Com o de 2023, esses 15 mudam só nas citações.
+> **Decidido (Marcos, 29/11):** formato (GOOGLE, 2026) em todo o blog.
 
 ## 3 Figuras (NBR 14724 e IBGE)
 
@@ -99,7 +99,7 @@ O título vai acima da imagem e a fonte abaixo. É o mesmo HTML que já está no
 | Lei | BRASIL. Lei nº 13.709, de 14 de agosto de 2018. Lei Geral de Proteção de Dados Pessoais (LGPD). **Diário Oficial da União**, Brasília, DF, 2018. Disponível em: <URL>. Acesso em: 27 nov. 2026. |
 | Post do próprio blog | CORRÊA, Marcos Henrique. Título do post. **Blog marck0101**, [*s. l.*], 9 nov. 2026. Disponível em: <URL>. Acesso em: 29 nov. 2026. |
 
-- **Na lista de referências, o sobrenome e a entidade continuam em CAIXA ALTA.** A mudança de 2023 é só nas citações no texto.
+- **Na lista de referências, o sobrenome e a entidade também vão em CAIXA ALTA.**
 - **Meses abreviados:** jan. fev. mar. abr. maio jun. jul. ago. set. out. nov. dez.
 - **Página sem data:** `[2026?]`. **Sem local:** `[s. l.]`, em itálico.
 - **Link que caiu:** troque pela cópia do Web Archive e mantenha a data de acesso original (CHECKLIST).
@@ -115,7 +115,7 @@ O título vai acima da imagem e a fonte abaixo. É o mesmo HTML que já está no
 
 FAQ e resposta direta continuam saindo do `post.json` / `season.json`. O front mostra os dois e gera o JSON-LD `FAQPage`, por isso **não se repete o FAQ no corpo**.
 
-## 6 Como aplicar (depois da aprovação)
+## 6 Como aplicar
 
 1. **Ordem:**
    - agendados por data, começando pelo de 07/12 (o de 30/11 sai como está);
