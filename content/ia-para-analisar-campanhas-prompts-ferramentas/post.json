@@ -1,7 +1,7 @@
 {
   "title": "IA para analisar campanhas: prompts e ferramentas",
   "slug": "ia-para-analisar-campanhas-prompts-ferramentas",
-  "excerpt": "Um prompt pronto para a IA ler o CSV do gerenciador, as regras para saber que o mesmo anúncio em conjuntos diferentes é um só, ferramentas e limites, num exemplo de clínica odontológica.",
+  "excerpt": "Um prompt pronto para a IA ler o CSV das campanhas, as regras para ela reconhecer o mesmo anúncio e as ferramentas para juntar os dados.",
   "category": "trafego",
   "cluster": "trafego-pago-medido",
   "isPillar": false,
