@@ -612,6 +612,41 @@
           "answer": "Pergunte ao comercial quantos contatos viraram conversa e depois cliente. CPL baixo com contatos que não compram é desperdício; o que decide é o CPA real."
         }
       ]
+    },
+    {
+      "seasonOrder": 19,
+      "file": "19-documentar-processo.html",
+      "title": "Documentar o processo de mídia paga: onde registrar, quem cobra e como treinar quem chega",
+      "slug": "documentar-processo-midia-paga",
+      "excerpt": "Onde registrar o padrão de campanhas (wiki, sistema interno, PowerPoint, Word), como montar um processo que pode ser cobrado e o que o colaborador novo precisa achar, num exemplo de clínica odontológica.",
+      "category": "trafego",
+      "cluster": "trafego-pago-medido",
+      "tags": [
+        "documentação de processos",
+        "mídia paga",
+        "padrão de nomenclatura",
+        "onboarding"
+      ],
+      "directAnswer": "Registre o padrão numa página única, na ferramenta que a equipe já usa, com dono, data de revisão e histórico de versões. Para cobrar o processo, defina quem faz, quando faz, como faz e quem revisa. Para o colaborador novo, inclua roteiro do primeiro dia, glossário de nomes e histórico de mudanças.",
+      "plannedAt": null,
+      "faq": [
+        {
+          "question": "Onde é melhor registrar o processo de mídia paga: wiki, Word ou PowerPoint?",
+          "answer": "Na ferramenta que a equipe já abre todo dia, com busca e histórico. Wiki ou sistema interno costumam servir melhor para manter atualizado; PowerPoint é bom para treinamento, mas multiplica cópias. O essencial é uma única fonte da verdade e um dono."
+        },
+        {
+          "question": "O que um processo documentado precisa ter para poder ser cobrado?",
+          "answer": "Quem faz, quando faz, como faz e quem revisa. A revisão por outra pessoa, com um campo de validado registrado, é o que transforma a regra em prática e deixa visível quando ela foi pulada."
+        },
+        {
+          "question": "O que o colaborador novo precisa encontrar no primeiro dia?",
+          "answer": "Um roteiro de primeiro dia, um glossário com o significado de cada bloco do nome e o histórico de mudanças da conta. Com isso ele entende o que cada campanha faz sem interromper o time."
+        },
+        {
+          "question": "O histórico de versões do Google Docs e do Notion ajuda a documentar?",
+          "answer": "Sim. No Google Docs, editores veem versões anteriores, restauram e criam versões nomeadas (limite de 40 por documento). No Notion, o histórico mostra quem mudou e permite restaurar, mas quanto dá para voltar depende do plano."
+        }
+      ]
     }
   ]
 }
