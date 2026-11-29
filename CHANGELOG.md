@@ -5,7 +5,7 @@ Formato livre, mais recente primeiro. Mudança de regra de negócio também vai 
 ## 29/11/2026 · P-24 · Post de 07/12 no padrão ABNT, com fontes revisadas e figuras
 
 - `content/pilar-site-rapido-seguro-encontravel` (agendado para 07/12): seções numeradas de 1 INTRODUÇÃO a 7 CONCLUSÃO, citações (AUTOR, ano), 3 figuras com título e fonte, e REFERÊNCIAS com acesso em 29 nov. 2026. A revisão de fontes está em `C:devsaidasseodadosevisao-fontes`: 17 afirmações conferidas e 3 reescritas como opinião (arquitetura e llms.txt, também no FAQ 4); a medição passa a dizer "página do blog", com a data de cada medida; o link da OWASP foi corrigido.
-- As URLs das figuras ficam como `{{FIGURA-n}}` e `{{ALTURA-n}}` até o upload pelo painel.
+- Figuras sobem pelo painel (Firebase, 1200 px, WebP de 22 a 27 KB).
 - Novo teste `tests/content/abnt.test.mjs`, que confere numeração, figuras, citação e referência nos posts convertidos.
 
 ## 28/11/2026 · P-15 · Rascunhos de Meta Ads e LinkedIn Ads expandidos

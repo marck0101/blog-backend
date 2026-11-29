@@ -30,7 +30,8 @@ describe.each(CONVERTIDOS)("ABNT: %s", (pasta) => {
       const alt = f[2].match(/alt="([^"]*)"/)[1];
       expect(alt.length, alt).toBeLessThanOrEqual(125);
       expect(f[2]).toMatch(/width="\d+"/);
-      expect(f[2]).toMatch(/height="(\d+|\{\{ALTURA-\d+\}\})"/);
+      expect(f[2]).toMatch(/height="\d+"/);
+      expect(f[2]).toMatch(/src="https:\/\/storage\.googleapis\.com\/[^"]+\.webp"/);
     });
   });
 
