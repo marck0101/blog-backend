@@ -2,7 +2,10 @@
 
 Formato livre, mais recente primeiro. Mudança de regra de negócio também vai em `docs/SISTEMA.md`.
 
-## 29/11/2026 · P-24 · Post de 07/12 no padrão ABNT, com fontes revisadas e figuras
+## 29/11/2026 · P-24 · Lote 1: posts de 07/12, 14/12 e 21/12 no padrão ABNT, com fontes revisadas e figuras
+
+- `como-aparecer-no-google-maps` (14/12): 12 seções e 3 figuras. Das 33 afirmações, 24 ficaram como estavam, 1 teve a fonte corrigida (o desempenho do perfil passa a citar 2026h) e 8 viraram opinião assumida ou foram suavizadas (por exemplo, "três lugares" virou "alguns lugares"). As referências passam a seguir a NBR 6023, com acesso em 29 nov. 2026.
+- `funil-do-clique-a-venda-com-utm` (21/12): 7 seções e 3 figuras. "Evento de conversão" virou "evento principal" (GOOGLE, 2026f, referência nova); o funil passa a usar o detalhamento por uma dimensão, e o WhatsApp é registrado como evento, por exemplo, pelo GTM. A data de referência no `post.json` passou para 21/12, que é a do painel.
 
 - `content/pilar-site-rapido-seguro-encontravel` (agendado para 07/12): seções numeradas de 1 INTRODUÇÃO a 7 CONCLUSÃO, citações (AUTOR, ano), 3 figuras com título e fonte, e REFERÊNCIAS com acesso em 29 nov. 2026. A revisão de fontes está em `C:devsaidasseodadosevisao-fontes`: 17 afirmações conferidas e 3 reescritas como opinião (arquitetura e llms.txt, também no FAQ 4); a medição passa a dizer "página do blog", com a data de cada medida; o link da OWASP foi corrigido.
 - Figuras sobem pelo painel (Firebase, 1200 px, WebP de 22 a 27 KB).
