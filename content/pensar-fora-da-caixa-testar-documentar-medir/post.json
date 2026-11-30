@@ -1,0 +1,30 @@
+{
+  "title": "Pensar fora da caixa: testar, documentar e medir",
+  "slug": "pensar-fora-da-caixa-testar-documentar-medir",
+  "excerpt": "Ideia nova sem quebrar o que funciona: hipótese, versão mínima, registro, métrica e decisão. Com a jornada real deste blog e dois caminhos de leitura.",
+  "category": "growth",
+  "cluster": "engenharia-no-marketing",
+  "isPillar": false,
+  "tags": ["pensar fora da caixa", "teste de hipótese", "experimento", "documentar", "métricas", "negócios locais"],
+  "directAnswer": "Para pensar fora da caixa sem quebrar o que funciona, teste em cinco passos: escreva a hipótese, faça a versão mínima, registre tudo, escolha uma métrica antes de começar e decida o que fazer com o resultado (manter, ajustar ou desligar). Quem documenta aprende até com o teste que deu errado.",
+  "file": "content.html",
+  "plannedAt": null,
+  "faq": [
+    {
+      "question": "Como testar uma ideia nova sem arriscar o que já funciona?",
+      "answer": "Faça a versão mínima da ideia, de modo que o que já funciona continue igual para quem não entrar no teste, e deixe um jeito simples de desligar. Anote a métrica de hoje antes de começar, para ter com o que comparar. Se o teste atrapalhar a experiência de quem usa, desligue e registre o motivo."
+    },
+    {
+      "question": "Por que documentar um teste que deu errado?",
+      "answer": "Porque o teste que deu errado evita que você (ou outra pessoa da equipe) repita a mesma ideia daqui a seis meses. O registro guarda a hipótese, a versão testada, o número e a decisão. Sem ele, o aprendizado fica só na memória e some."
+    },
+    {
+      "question": "Quanto tempo um teste precisa rodar para valer?",
+      "answer": "Depende do volume de visitas ou de clientes. Como regra prática, combine o prazo antes de começar (por exemplo, quatro semanas, comparadas com as quatro anteriores) e não mude no meio. Com pouco volume, trate a conclusão como pista, não como prova, e diga isso no registro."
+    },
+    {
+      "question": "Por onde começo no meu negócio local?",
+      "answer": "Escolha uma única ideia e uma única métrica que você já consegue olhar hoje, como cliques no botão de WhatsApp ou pedidos de orçamento por semana. Escreva a hipótese em uma frase, anote o número de agora e defina a data em que vai decidir. Isso cabe em uma folha."
+    }
+  ]
+}
