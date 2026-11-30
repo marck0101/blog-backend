@@ -2,6 +2,13 @@
 
 Formato livre, mais recente primeiro. Mudança de regra de negócio também vai em `docs/SISTEMA.md`.
 
+## 29/11/2026 · P-27 S1 · Backup e teste de restauração
+
+- Novo: `scripts/backup-db.js` (só lê a origem). Exporta todas as coleções em EJSON compactado, com um `manifest.json` que traz contagens, índices e sha256, sem a URI. Recusa uma pasta de saída dentro do repositório, porque o backup tem dado pessoal.
+- Novo: `scripts/restore-db.js`, que restaura num banco de teste e confere o sha256 e as contagens. Recusa um destino igual ao DEV ou ao PROD, ou sem "restore"/"teste" no nome. Sem `--apply`, só simula.
+- `docs/OPERACAO.md`, seção "Backup e restauração": o que conferir no Atlas, a rotina semanal, o teste mensal com tabela de registro e o que fazer em desastre.
+- Testes: `tests/scripts/backup-restore.test.mjs` (5).
+
 ## 29/11/2026 · P-27 I · Cockpit: rotina não conectada não é atraso
 
 - `GET /api/cockpit/hoje`: as rotinas que nunca deram sinal (`neverRan`: prospecção, benchmark e o bot de relatórios, ainda sem o item C1) deixam de contar como `atrasada` e de virar item em "Precisa de ação". Elas passam a contar no campo novo `automacoes.naoConectada`. Os outros campos continuam iguais.
