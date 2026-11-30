@@ -114,28 +114,50 @@ async function weeklyHighlights({ limit = HIGHLIGHT_LIMIT, fields = null } = {})
  */
 async function engagementSummary(days) {
   const since = sinceKey(days);
-  const stats = await PostDailyStat.find({ day: { $gte: since } }).lean();
+  const inPeriod = { $match: { day: { $gte: since } } };
+  // shares / shareVisits são mapas canal -> n: soma por post e canal no banco
+  const byChannel = (field) =>
+    PostDailyStat.aggregate([
+      inPeriod,
+      { $project: { post: 1, kv: { $objectToArray: { $ifNull: [`$${field}`, {}] } } } },
+      { $unwind: "$kv" },
+      { $group: { _id: { post: "$post", channel: "$kv.k" }, n: { $sum: "$kv.v" } } },
+    ]);
+
+  const [daily, shareRows, visitRows] = await Promise.all([
+    PostDailyStat.aggregate([
+      inPeriod,
+      {
+        $group: {
+          _id: "$post",
+          views: { $sum: { $ifNull: ["$views", 0] } },
+          favorites: { $sum: { $ifNull: ["$favorites", 0] } },
+          unfavorites: { $sum: { $ifNull: ["$unfavorites", 0] } },
+        },
+      },
+    ]),
+    byChannel("shares"),
+    byChannel("shareVisits"),
+  ]);
 
   const totals = { views: 0, favorites: 0, unfavorites: 0, shares: 0, shareVisits: 0 };
   const sharesByChannel = {};
   const visitsByChannel = {};
   const perPost = new Map();
+  const rowOf = (id) => {
+    const key = String(id);
+    if (!perPost.has(key)) perPost.set(key, { views: 0, favorites: 0, unfavorites: 0, shares: 0, shareVisits: 0 });
+    return perPost.get(key);
+  };
 
-  for (const s of stats) {
-    const key = String(s.post);
-    const row = perPost.get(key) || { views: 0, favorites: 0, unfavorites: 0, shares: 0, shareVisits: 0 };
-    row.views += s.views || 0;
-    row.favorites += s.favorites || 0;
-    row.unfavorites += s.unfavorites || 0;
-    for (const [channel, n] of Object.entries(s.shares || {})) {
-      row.shares += n;
-      sharesByChannel[channel] = (sharesByChannel[channel] || 0) + n;
-    }
-    for (const [channel, n] of Object.entries(s.shareVisits || {})) {
-      row.shareVisits += n;
-      visitsByChannel[channel] = (visitsByChannel[channel] || 0) + n;
-    }
-    perPost.set(key, row);
+  for (const d of daily) Object.assign(rowOf(d._id), { views: d.views, favorites: d.favorites, unfavorites: d.unfavorites });
+  for (const { _id, n } of shareRows) {
+    rowOf(_id.post).shares += n;
+    sharesByChannel[_id.channel] = (sharesByChannel[_id.channel] || 0) + n;
+  }
+  for (const { _id, n } of visitRows) {
+    rowOf(_id.post).shareVisits += n;
+    visitsByChannel[_id.channel] = (visitsByChannel[_id.channel] || 0) + n;
   }
   for (const row of perPost.values()) {
     for (const k of Object.keys(totals)) totals[k] += row[k];
