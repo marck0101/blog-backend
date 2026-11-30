@@ -1153,6 +1153,9 @@ reenviar atualiza), `JobRun` (execução de rotina; some sozinha após 90 dias),
 - **R-COCKPIT-04 Estado da rotina:** `falhou` se a falha é mais nova que o último ok;
   `rodando` se há início há menos de 30 min; `atrasada` se agora > último ok + esperado +
   folga (ou nunca deu sinal); senão `ok`. Cada fonte só dá sinal de vida das rotinas dela.
+  Rotina que **nunca deu sinal** (`neverRan`) é "não conectada" (item C1): na página Hoje ela
+  conta em `automacoes.naoConectada`, fica fora de `atrasada` e não vira item de ação
+  (decisão de 29/11/2026, P-27 I).
 - **R-COCKPIT-05 Cron do blog:** `/api/cron/daily` registra a própria execução (`blog-cron-daily`)
   por dentro, sem HTTP. Erro na rotina (`summary.errors`) conta como `fail`; falha ao registrar
   nunca derruba o cron.
