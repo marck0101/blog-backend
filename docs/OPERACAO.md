@@ -86,6 +86,28 @@ fonte, para um vazamento não valer para todos). Sem o segredo, a fonte recebe 5
 regras em SISTEMA.md, seção 21. Rota nova do Cockpit que muda dado de fora usa o HMAC, nunca
 sessão; rota de painel usa `auth`.
 
+## Redirecionador /r (cliques do prospect0101)
+
+`GET /r/:token` conta o clique nos links que o prospect0101 manda (proposta, candidatura,
+follow-up) sem depender de cookie e responde 302 para o destino com as UTMs. O token é
+`base64url(JSON)` + HMAC-SHA256 truncado (`app/services/redirect.service.js`; o mesmo contrato está
+no prospect0101, `packages/integrations/src/redirect/token.ts`, e um vetor fixo nos dois testes
+garante que batem). Não depende do banco do prospect0101.
+
+- Só redireciona para `*.marck0101.com.br`, `wa.me`, `api.whatsapp.com`, `calendar.google.com` e
+  `calendar.app.google`; token inválido ou destino fora da lista volta para o blog sem registrar.
+- Grava em `linkclicks` (400 dias, TTL): id do link, ids opacos de empresa/card, canal, campanha,
+  destino, família do navegador e tipo de aparelho. **Sem IP e sem user agent completo** (LGPD).
+  Pré-visualização de link (WhatsApp, Facebook) e robôs ficam marcados como `automated`.
+- Respostas com `X-Robots-Tag: noindex, nofollow`, `Cache-Control: no-store` e
+  `Referrer-Policy: no-referrer`. Mais de 20 cliques do mesmo link em 10 min: redireciona, não grava.
+- `GET /api/r/clicks?after=<id>&limit=<1..1000>` com `Authorization: Bearer <REDIRECT_PULL_TOKEN>`:
+  o worker do prospect0101 puxa a cada 15 min.
+
+Variáveis (Vercel do backend; mesmos valores no `.env` do prospect0101): `REDIRECT_SECRET` (32+
+caracteres) e `REDIRECT_PULL_TOKEN` (24+). O domínio `marck0101.com.br/r/*` chega aqui pelo rewrite
+`/r/:token` do `vercel.json` do front (branch `feat/redirecionador` do blog-front).
+
 ## Ambiente local
 
 - `npm run dev` sobe a API na porta 3333 com o banco local e **exige o 2º

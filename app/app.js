@@ -10,6 +10,7 @@ const campaignRoutes = require("./routes/campaign.routes");
 const cronRoutes = require("./routes/cron.routes");
 const linkedinRoutes = require("./routes/linkedin.routes");
 const trackingRoutes = require("./routes/tracking.routes");
+const redirectRoutes = require("./routes/redirect.routes");
 const metricsRoutes = require("./routes/metrics.routes");
 const sitemapRoutes = require("./routes/sitemap.routes");
 const CATEGORIES = require("./config/categories");
@@ -113,6 +114,9 @@ app.use("/api/campaigns", campaignRoutes);
 app.use("/api/cron", cronRoutes);
 app.use("/api/linkedin", linkedinRoutes);
 app.use("/api/t", trackingRoutes);
+// Redirecionador de cliques do prospect0101 (marck0101.com.br/r/<token> chega aqui pelo rewrite do front)
+app.use("/r", redirectRoutes.publicRouter);
+app.use("/api/r", redirectRoutes.pullRouter);
 app.use("/api/metrics", metricsRoutes);
 app.use("/api/comments", require("./routes/comment.routes"));
 app.use("/api/audiences", require("./routes/audience.routes"));
