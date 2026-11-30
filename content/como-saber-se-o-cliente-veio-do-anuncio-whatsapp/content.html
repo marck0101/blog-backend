@@ -23,7 +23,7 @@
 <p>O ponto fraco: a pessoa pode apagar a marca antes de enviar. Anote esse risco e confira, na planilha, quantas conversas chegaram sem a marca.</p>
 <p><em>Moral da história: um link diferente por canal dá pouco trabalho e coloca um carimbo dentro da própria conversa.</em></p>
 <h2>5 MÉTODO 3: EVENTO NO GA4 COM UTM E CONSENTIMENTO</h2>
-<p>Aqui entra a parte técnica. A UTM são etiquetas colocadas no fim do endereço de uma página para dizer ao Google Analytics de onde a visita veio: <strong>utm_source</strong> (a origem), <strong>utm_medium</strong> (o tipo de mídia) e <strong>utm_campaign</strong> (a campanha). O Google orienta usar sempre esses três (GOOGLE, 2026). E os valores diferenciam maiúsculas de minúsculas: "Instagram" e "instagram" viram duas origens.</p>
+<p>Aqui entra a parte técnica. A UTM são etiquetas colocadas no fim do endereço de uma página para dizer ao Google Analytics de onde a visita veio: <strong>utm_source</strong> (a origem), <strong>utm_medium</strong> (o tipo de mídia) e <strong>utm_campaign</strong> (a campanha). O Google orienta usar sempre esses três (GOOGLE, 2026a). E os valores diferenciam maiúsculas de minúsculas: "Instagram" e "instagram" viram duas origens.</p>
 <p>O desenho completo funciona assim:</p>
 <ol>
 <li>O link do anúncio leva ao seu site com UTM, e o GA4 registra de onde a visita veio.</li>
@@ -54,7 +54,20 @@
 <p>A segunda conta é a que importa. Um anúncio pode ter ótimo custo por conversa e péssimo custo por venda, se atrai gente que só pergunta preço. Sem a coluna de venda, você nunca descobre isso.</p>
 <p>O dado de contato é pessoal. Guarde só o necessário, em local com acesso restrito, e não publique prints com nome ou telefone.</p>
 <p><em>Moral da história: a planilha é onde a conversa vira número de negócio. Sem ela, o resto é só clique.</em></p>
-<h2>8 O QUE NÃO DÁ CERTO</h2>
+<h2>8 O QUE SE PERDE SEM UTM, E COMO DEVOLVER A VENDA AO ANÚNCIO</h2>
+<p>A planilha resolve a sua conta. Mas a plataforma de anúncios continua sem saber quais conversas viraram venda, e é com esse sinal que ela decide para quem mostrar o próximo anúncio. Devolver a venda para a plataforma é o que se chama conversão offline.</p>
+<h3>8.1 O tamanho do ponto cego</h3>
+<p>Na Figura 4, com valores ilustrativos, só 30% das vendas no WhatsApp têm origem conhecida quando o negócio não usa UTM nem marca na mensagem; com os métodos 2, 3 e 5 juntos, a fatia sobe para 85%. Não é um caso real. É a forma de enxergar o problema: o que fica sem origem some do custo por venda, e o anúncio que vende parece pior do que é.</p><p><strong>Figura 4 – Vendas no WhatsApp com e sem UTM</strong></p><img src="https://storage.googleapis.com/blog-post-storage.firebasestorage.app/covers/1795995322616.webp" alt="Comparação ilustrativa de vendas no WhatsApp com origem conhecida: 30% sem UTM e 85% com UTM." width="1200" height="420" loading="lazy" /><p><em>Fonte: elaborado pelo autor (2026). Valores ilustrativos.</em></p>
+<h3>8.2 Como devolver a venda</h3>
+<ul>
+<li><strong>Google Ads:</strong> a importação de conversões offline guarda o gclid de cada lead e, quando a venda fecha, devolve esse identificador ao Google Ads com a conversão. A mesma página recomenda começar pelas conversões otimizadas para leads, que usam o e-mail ou o telefone que a pessoa informou, e avisa que esses envios passam para a API Data Manager a partir de 15 de junho de 2026. Confira na sua conta como está hoje (GOOGLE, 2026b).</li>
+<li><strong>Meta:</strong> a API de Conversões leva para a Meta os eventos que saem do seu servidor, do site ou do CRM, como uma venda fechada (META, 2026).</li>
+<li><strong>Sem integração nenhuma:</strong> uma coluna "origem" na planilha de vendas já fecha a conta do custo por venda por canal, mesmo sem devolver nada à plataforma.</li>
+</ul>
+<h3>8.3 O que os casos públicos mostram</h3>
+<p>Os números públicos que encontrei vêm do próprio Google, então leia como resultado relatado pelo fornecedor, não como promessa. Na Ajuda do Google Ads, os anunciantes que enviaram dados próprios, como e-mail e telefone, junto com o gclid tiveram mediana de 10% mais conversões do que os que usaram só a importação padrão. A página não informa período nem amostra (GOOGLE, 2026b). No caso da Sansiri, empresa do setor imobiliário publicada no Think with Google, ligar o CRM ao Google Ads aumentou em 43% o volume de leads qualificados e reduziu em 48% o custo por aquisição; a própria página avisa que os resultados variam de anunciante para anunciante (HASKO; CHNG, 2023).</p>
+
+<h2>9 O QUE NÃO DÁ CERTO</h2>
 <ul>
 <li><strong>Confiar só nas conversas que a plataforma relata.</strong> Ela só enxerga o que passou por ela, e conversa não é venda.</li>
 <li><strong>Usar o mesmo link de WhatsApp em todo lugar.</strong> Se o botão do anúncio, do Maps e do Instagram são idênticos, todas as conversas chegam iguais e a origem se perde.</li>
@@ -63,10 +76,10 @@
 <li><strong>Esperar o número perfeito.</strong> A medição de WhatsApp é aproximada. O objetivo é decidir melhor, não ter certeza absoluta.</li>
 </ul>
 <p><em>Moral da história: o erro mais caro é tratar um número aproximado como exato, ou ter um número só.</em></p>
-<h2>9 POR ONDE COMEÇAR ESTA SEMANA</h2>
+<h2>10 POR ONDE COMEÇAR ESTA SEMANA</h2>
 <p>Se você fizer uma coisa só: crie um botão de WhatsApp com mensagem própria para o anúncio, abra a coluna "origem" na planilha e pergunte "como nos conheceu?" em toda conversa nova. Na minha experiência, em umas quatro semanas você já tem uma comparação de verdade entre canais. Depois, o evento no GA4 e o relatório da Meta entram como reforço.</p>
 <p>Para ver como organizo a medição no dia a dia, veja o <a href="https://blog.marck0101.com.br/temas/trafego-pago-medido" target="_blank" rel="noopener noreferrer">tema de tráfego pago medido</a>, o texto sobre <a href="https://blog.marck0101.com.br/blog/de-dev-a-gestor-de-trafego-como-o-codigo-virou-minha-maior-vantagem-no-marketing" target="_blank" rel="noopener noreferrer">como o código virou minha vantagem no marketing</a> e o de <a href="https://blog.marck0101.com.br/blog/cliente-nao-compra-tecnologia-compra-o-problema-resolvido" target="_blank" rel="noopener noreferrer">cliente que compra o problema resolvido</a>. Já gerenciei tráfego em nichos como turismo, hotelaria, agronegócio e varejo: o que conta como resultado muda (reserva, conversa, orçamento ou venda), mas a lógica de marcar a origem é a mesma.</p>
-<h2>10 CONCLUSÃO</h2>
+<h2>11 CONCLUSÃO</h2>
 <p>Saber se o cliente veio do anúncio não exige ferramenta cara. Exige combinar perguntar, marcar a mensagem de cada canal, medir o clique com consentimento e registrar a origem de cada conversa até a venda. Comece pelo simples, some camadas e compare sempre pelo custo por venda, não só pelo custo por conversa.</p>
 <h2>PERGUNTAS FREQUENTES</h2>
 <h3>Como saber se o cliente veio do anúncio se ele chamou no WhatsApp?</h3>
@@ -79,6 +92,9 @@
 <p>Dá. Sem site não há GA4, mas perguntar, usar mensagem pronta diferente por canal (link wa.me com ?text=), ler o relatório de conversas da Meta e anotar a origem na planilha funcionam normalmente. O site só acrescenta a medição do clique.</p>
 <h2>REFERÊNCIAS</h2>
 <p>BRASIL. Lei nº 13.709, de 14 de agosto de 2018. Lei Geral de Proteção de Dados Pessoais (LGPD). <strong>Diário Oficial da União</strong>, Brasília, DF, 2018. Disponível em: <a href="https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm" target="_blank" rel="noopener noreferrer">https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm</a>. Acesso em: 29 nov. 2026.</p>
-<p>GOOGLE. URL builders: collect campaign data with custom URLs. <strong>Ajuda do Google Analytics</strong>, [s. l.], 2026. Disponível em: <a href="https://support.google.com/analytics/answer/10917952" target="_blank" rel="noopener noreferrer">https://support.google.com/analytics/answer/10917952</a>. Acesso em: 29 nov. 2026.</p>
+<p>GOOGLE. URL builders: collect campaign data with custom URLs. <strong>Ajuda do Google Analytics</strong>, [s. l.], 2026a. Disponível em: <a href="https://support.google.com/analytics/answer/10917952" target="_blank" rel="noopener noreferrer">https://support.google.com/analytics/answer/10917952</a>. Acesso em: 29 nov. 2026.</p>
+<p>GOOGLE. About offline conversion imports. <strong>Google Ads Help</strong>, [<em>s. l.</em>], 2026b. Disponível em: <a href="https://support.google.com/google-ads/answer/2998031?hl=en" target="_blank" rel="noopener noreferrer">https://support.google.com/google-ads/answer/2998031?hl=en</a>. Acesso em: 29 nov. 2026.</p>
+<p>HASKO, M.; CHNG, M. Your key to greater marketing efficiency: linking lead generation to AI-powered optimisation. <strong>Think with Google</strong>, [<em>s. l.</em>], dez. 2023. Disponível em: <a href="https://business.google.com/in/think/marketing-strategies/ai-lead-generation-first-party-data/" target="_blank" rel="noopener noreferrer">https://business.google.com/in/think/marketing-strategies/ai-lead-generation-first-party-data/</a>. Acesso em: 29 nov. 2026.</p>
+<p>META. Conversions API. <strong>Meta for Developers</strong>, [<em>s. l.</em>], 2026. Disponível em: <a href="https://developers.facebook.com/docs/marketing-api/conversions-api/" target="_blank" rel="noopener noreferrer">https://developers.facebook.com/docs/marketing-api/conversions-api/</a>. Acesso em: 29 nov. 2026.</p>
 <p>WHATSAPP. Como usar o recurso de conversa em um clique. <strong>Central de Ajuda do WhatsApp</strong>, [s. l.], 2026. Disponível em: <a href="https://faq.whatsapp.com/5913398998672934" target="_blank" rel="noopener noreferrer">https://faq.whatsapp.com/5913398998672934</a>. Acesso em: 29 nov. 2026.</p>
 <p>WHATSAPP. Sobre conversas do WhatsApp iniciadas a partir de anúncios na Meta. <strong>Central de Ajuda do WhatsApp</strong>, [s. l.], 2025. Disponível em: <a href="https://faq.whatsapp.com/785493319976156" target="_blank" rel="noopener noreferrer">https://faq.whatsapp.com/785493319976156</a>. Acesso em: 29 nov. 2026.</p>

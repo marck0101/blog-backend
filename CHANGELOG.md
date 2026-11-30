@@ -2,6 +2,16 @@
 
 Formato livre, mais recente primeiro. Mudança de regra de negócio também vai em `docs/SISTEMA.md`.
 
+## 29/11/2026 · P-26 F · Conversões offline nos posts de 21/12 e 28/12
+
+- `funil-do-clique-a-venda-com-utm`: nova seção 7, "Conversões offline", com 3 subseções: o que fica invisível sem UTM (Figura 4, do Cowork, com valores ilustrativos de 30% × 85%), como devolver a venda ao Google Ads e à Meta, e o que mostram os casos públicos. A conclusão passa a ser a seção 8.
+- `como-saber-se-o-cliente-veio-do-anuncio-whatsapp`: nova seção 8 com a mesma figura e as mesmas fontes. As seções seguintes vão para 9 a 11, e a referência do Google passa a 2026a.
+- **Fontes conferidas em 29 nov. 2026:**
+  - Ajuda do Google Ads sobre a importação de conversões offline: a recomendação das conversões otimizadas para leads, a mediana de 10% (a página não informa amostra nem período) e a passagem para a API Data Manager a partir de 15 jun. 2026;
+  - API de Conversões da Meta;
+  - caso Sansiri no Think with Google (dez. 2023): +43% em leads qualificados e −48% no custo por aquisição, como resultado relatado pelo Google.
+- `tests/content/abnt.test.mjs`: o teste passa a aceitar coautores na referência (ex.: "HASKO, M.; CHNG, M.").
+
 ## 29/11/2026 · P-24 · Lote 1: os 8 agendados de 07/12 a 25/01 no padrão ABNT, com fontes revisadas e figuras
 
 - `login-antes-do-dado` (18/01): 6 seções e 2 figuras. Verizon: "credenciais comprometidas" e "violações". O prazo de 3 dias úteis da ANPD foi conferido na página oficial (Resolução CD/ANPD nº 15/2024), que agora tem link e data de acesso. O artigo 18 da LGPD passa a ser citado. `plannedAt` passa a 18/01.

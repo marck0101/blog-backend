@@ -48,6 +48,8 @@ describe.each(CONVERTIDOS)("ABNT: %s", (pasta) => {
         if (a && /^[A-ZÁÉÍÓÚÇ/ ]+(,|$)/.test(parte.trim())) citados.add(a[1]);
       }
     const entradas = [...refs.matchAll(/<p>([A-ZÁÉÍÓÚÇ][A-ZÁÉÍÓÚÇ/]+)[ ,.;]/g)].map((m) => m[1]);
+    // coautores: "HASKO, M.; CHNG, M." também valem como entrada
+    for (const m of refs.matchAll(/;\s*([A-ZÁÉÍÓÚÇ]{2,}), [A-Z]\./g)) entradas.push(m[1]);
     for (const a of citados) expect(entradas, a).toContain(a);
     for (const e of new Set(entradas)) expect([...citados], e).toContain(e);
     // Fonte on-line termina com "Acesso em"; livro impresso não tem data de acesso.
