@@ -53,8 +53,9 @@ describe("GET /api/cockpit/hoje", () => {
     expect(res.body.receita.meta).toBe(15000);
     expect(res.body.prospeccao.hasData).toBe(false);
     expect(res.body.automacoes.jobs.map((j) => j.job)).toEqual(["benchmark-worker", "blog-cron-daily", "prospect-worker", "reports-bot"]);
-    // Rotinas que nunca deram sinal entram em "precisa de ação"
-    expect(res.body.acoes.items.length).toBe(4);
+    // rotinas que nunca deram sinal são "não conectadas": não viram item de ação
+    expect(res.body.acoes.items.length).toBe(0);
+    expect(res.body.automacoes.naoConectada).toBe(4);
   });
 
   it("cada tile traz fonte e atualização", async () => {
@@ -129,6 +130,18 @@ describe("GET /api/cockpit/hoje", () => {
     expect(byJob["prospect-worker"]).toBe("falhou");
     expect(body.automacoes.falhou).toBe(1);
     expect(body.acoes.items.find((i) => i.id === "job-prospect-worker").detail).toBe("boom");
+  });
+
+  it("rotina que nunca deu sinal é 'não conectada': não conta como atrasada nem vira item de ação", async () => {
+    const admin = await asAdmin();
+    await admin.get("/api/cockpit/jobs"); // semeia as definições
+    await JobRun.create({ job: "blog-cron-daily", status: "ok", startedAt: new Date(), finishedAt: new Date() });
+    const body = (await admin.get("/api/cockpit/hoje")).body;
+    const nunca = body.automacoes.jobs.filter((j) => j.neverRan).map((j) => j.job).sort();
+    expect(nunca).toEqual(["benchmark-worker", "prospect-worker", "reports-bot"]);
+    expect(body.automacoes.naoConectada).toBe(3);
+    expect(body.automacoes.atrasada).toBe(0);
+    expect(body.acoes.items.filter((i) => i.id.startsWith("job-"))).toEqual([]);
   });
 });
 

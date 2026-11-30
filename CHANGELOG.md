@@ -2,6 +2,12 @@
 
 Formato livre, mais recente primeiro. Mudança de regra de negócio também vai em `docs/SISTEMA.md`.
 
+## 29/11/2026 · P-27 I · Cockpit: rotina não conectada não é atraso
+
+- `GET /api/cockpit/hoje`: as rotinas que nunca deram sinal (`neverRan`: prospecção, benchmark e o bot de relatórios, ainda sem o item C1) deixam de contar como `atrasada` e de virar item em "Precisa de ação". Elas passam a contar no campo novo `automacoes.naoConectada`. Os outros campos continuam iguais.
+- A regra entra em R-COCKPIT-04 (`docs/SISTEMA.md`). Testes em `tests/cockpit/hoje.test.mjs`.
+- O front (blog-front, `feat/i-cockpit-rotulos`) mostra "Não conectada". **O backend vai antes do front.**
+
 ## 29/11/2026 · P-27 M1 · Métricas que carregam
 
 - `/api/metrics/overview` e `/api/metrics/engagement` deixam de travar o painel. Formato das respostas igual ao de antes (testes em `tests/metrics/metrics.test.mjs`).
