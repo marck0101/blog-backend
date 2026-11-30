@@ -2,6 +2,15 @@
 
 Formato livre, mais recente primeiro. Mudança de regra de negócio também vai em `docs/SISTEMA.md`.
 
+## 29/11/2026 · P-27 M1 · Métricas que carregam
+
+- `/api/metrics/overview` e `/api/metrics/engagement` deixam de travar o painel. Formato das respostas igual ao de antes (testes em `tests/metrics/metrics.test.mjs`).
+- Envios: `Campaign.trackedStatsSince()` faz em `$aggregate` a mesma conta do `stats()` (entregues, abertos, cliques, cancelamentos, taxas) sem carregar o array `recipients`. A conta das taxas é uma só (`withRates`), usada pelo documento e pela agregação.
+- Engajamento: as somas por post e por canal saem de `$group` no Mongo, em vez de ler todas as linhas diárias de `PostDailyStat` e somar no Node.
+- Cancelados no período: o primeiro filtro agora é indexável (`status` + `unsubscribedAt`, com `updatedAt` só para cancelados antigos sem a data). Mesma regra de antes. Novo índice `{ status: 1, unsubscribedAt: 1 }` em `Subscriber` (cria sozinho no próximo deploy).
+- Cache em memória de 60 s por rota e por `?days` (`app/utils/ttlCache.js`), por instância, só para 200 e só depois do login. Cabeçalho `X-Cache: HIT|MISS`. `METRICS_CACHE_TTL_MS` muda o prazo (0 desliga); em teste fica desligado. Consequência: número novo pode levar até 1 minuto para aparecer.
+- Front correspondente: timeout de 20 s nessas duas chamadas e botão "Tentar de novo". Sem mudança de regra de negócio.
+
 ## 28/11/2026 · P-15 · Rascunhos de Meta Ads e LinkedIn Ads expandidos
 
 - Conteúdo: os 11 rascunhos da season `midia-paga-na-pratica` (08 a 18) passam de 128-326 para 1.010-1.611 palavras, com FAQ (4), tags, resposta direta e link para o pilar de tráfego.

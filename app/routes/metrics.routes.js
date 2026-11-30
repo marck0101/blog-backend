@@ -13,6 +13,26 @@ const { str } = require("../utils/sanitize");
 
 router.use(auth);
 
+// Cache curto por instância (rotas pesadas do painel); chave = rota + query já normalizada
+const cache = require("../utils/ttlCache");
+function cached(name, handler) {
+  return async (req, res, next) => {
+    const key = `${name}?days=${req.query.days ?? ""}`;
+    const hit = cache.get(key);
+    if (hit !== undefined) {
+      res.set("X-Cache", "HIT");
+      return res.json(hit);
+    }
+    res.set("X-Cache", "MISS");
+    const json = res.json.bind(res);
+    res.json = (body) => {
+      if (res.statusCode === 200) cache.set(key, body);
+      return json(body);
+    };
+    return handler(req, res, next);
+  };
+}
+
 const { TZ } = require("../utils/dates");
 const ratio = (a, b) => (b > 0 ? a / b : null);
 
@@ -46,33 +66,35 @@ function countBy(list, keyFn) {
  * Visão geral do período (?days=30): audiência, origem dos novos assinantes
  * e desempenho dos envios com rastreio.
  */
-router.get("/overview", async (req, res, next) => {
+router.get("/overview", cached("overview", async (req, res, next) => {
   try {
     await connectDB();
     const days = Math.min(365, Math.max(7, parseInt(req.query.days) || 30));
     const since = new Date(Date.now() - days * 86400000);
 
-    // Cancelados antes de existir unsubscribedAt: a última alteração é a melhor estimativa
+    // Cancelados antes de existir unsubscribedAt: a última alteração é a melhor estimativa.
+    // Filtro indexável (status + unsubscribedAt); equivale a $ifNull(unsubscribedAt, updatedAt) >= since
     const unsubDate = { $ifNull: ["$unsubscribedAt", "$updatedAt"] };
+    const unsubInPeriod = {
+      status: "unsubscribed",
+      $or: [{ unsubscribedAt: { $gte: since } }, { unsubscribedAt: null, updatedAt: { $gte: since } }],
+    };
 
     const [active, members, newSubs, unsubscribed, weeklyNew, weeklyUnsub, campaigns] = await Promise.all([
       Subscriber.countDocuments({ status: "active" }),
       Subscriber.countDocuments({ status: "active", tier: "member" }),
       Subscriber.find({ createdAt: { $gte: since } }, "source status createdAt").lean(),
-      Subscriber.countDocuments({ status: "unsubscribed", $expr: { $gte: [unsubDate, since] } }),
+      Subscriber.countDocuments(unsubInPeriod),
       Subscriber.aggregate([
         { $match: { createdAt: { $gte: since } } },
         { $group: { _id: { $dateTrunc: { date: "$createdAt", unit: "week", timezone: TZ } }, count: { $sum: 1 } } },
       ]),
       Subscriber.aggregate([
-        { $match: { status: "unsubscribed" } },
+        { $match: unsubInPeriod },
         { $addFields: { at: unsubDate } },
-        { $match: { at: { $gte: since } } },
         { $group: { _id: { $dateTrunc: { date: "$at", unit: "week", timezone: TZ } }, count: { $sum: 1 } } },
       ]),
-      Campaign.find({ tracking: true, startedAt: { $gte: since } })
-        .select("subject kind status startedAt sentAt tracking post recipients")
-        .sort({ startedAt: -1 }),
+      Campaign.trackedStatsSince(since),
     ]);
 
     // Semanas do período, inclusive as sem movimento
@@ -119,7 +141,7 @@ router.get("/overview", async (req, res, next) => {
 
     // Envios: totais e por envio
     const perCampaign = campaigns.map((c) => {
-      const stats = c.stats();
+      const { stats } = c;
       return {
         _id: c._id,
         subject: c.subject,
@@ -180,7 +202,7 @@ router.get("/overview", async (req, res, next) => {
   } catch (err) {
     next(err);
   }
-});
+}));
 
 /** Detalhe de um envio: cliques por link, aberturas ao longo do tempo e automáticos descartados */
 router.get("/campaigns/:id", async (req, res, next) => {
@@ -217,7 +239,7 @@ router.get("/campaigns/:id", async (req, res, next) => {
  * Engajamento do leitor no período (?days=30): favoritos, compartilhamentos
  * por canal, visitas que chegaram por link compartilhado e comentários.
  */
-router.get("/engagement", async (req, res, next) => {
+router.get("/engagement", cached("engagement", async (req, res, next) => {
   try {
     await connectDB();
     const days = Math.min(365, Math.max(1, parseInt(req.query.days) || 30));
@@ -244,7 +266,7 @@ router.get("/engagement", async (req, res, next) => {
   } catch (err) {
     next(err);
   }
-});
+}));
 
 /**
  * Desempenho por conteúdo (?days=30&category=&season=&search=): série diária de
