@@ -2,6 +2,12 @@
 
 Formato livre, mais recente primeiro. Mudança de regra de negócio também vai em `docs/SISTEMA.md`.
 
+## 30/11/2026 · P-31 · Ep. 0: tamanho e carregamento das imagens
+
+- `content/ep0-imagens-dimensoes/`: o HTML publicado de `midia-paga-na-pratica-processo-nomenclatura-utm` com `width="1200"` e a altura real nas 7 figuras, mais `loading="lazy"` da 2ª em diante. A 1ª continua carregando logo. Fora das `<img>`, o texto é idêntico ao publicado.
+- `decoding="async"` não entra, porque o sanitizador não aceita esse atributo em `img`.
+- Aplicar com `scripts/update-published.js` (o Marcos, com OK). Não muda status, data, título nem slug, e guarda a versão anterior nas revisões.
+
 ## 29/11/2026 · P-27 S1 · Backup e teste de restauração
 
 - Novo: `scripts/backup-db.js` (só lê a origem). Exporta todas as coleções em EJSON compactado, com um `manifest.json` que traz contagens, índices e sha256, sem a URI. Recusa uma pasta de saída dentro do repositório, porque o backup tem dado pessoal.
