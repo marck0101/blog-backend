@@ -8,6 +8,7 @@ const FEATURES = {
   readingProgress: true, // Barra de leitura no topo do post
   readingHistory: true, // Posts lidos e % de leitura (só no navegador do leitor)
   suggestions: true, // Caixinha de sugestões dos leitores (/sugestoes e o link no rodapé)
+  paths: true, // Leitura em caminhos: posts com escolhas mostram um caminho por vez (P-28)
 };
 
 const FEATURE_NAMES = Object.keys(FEATURES);

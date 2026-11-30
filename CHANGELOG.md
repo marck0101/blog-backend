@@ -6,6 +6,7 @@ Formato livre, mais recente primeiro. Mudança de regra de negócio também vai 
 
 - `app/utils/sanitizeHtml.js` passa a aceitar `<section>` (`id`, `data-path`, `data-path-branch`, `data-path-end`), `<div>` (`data-path-choice`, `data-path-step`) e `id` em `h2`/`h3`. Valores só com `[a-z0-9-]{1,40}`; fora disso o atributo é removido. O resto não muda.
 - Regra R-HTML-05 em `docs/SISTEMA.md`. Testes em `tests/security/sanitize-html.test.mjs` (permitido, outros atributos removidos, tentativas de injeção).
+- Recurso novo `paths` ("Leitura em caminhos") em `app/config/features.js`, ligado por padrão; liga e desliga em Recursos.
 - O front (`feat/lab-caminhos`) usa essa marcação. **O backend vai antes do front.**
 
 ## 29/11/2026 · P-27 S1 · Backup e teste de restauração
