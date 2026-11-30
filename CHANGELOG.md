@@ -2,6 +2,15 @@
 
 Formato livre, mais recente primeiro. Mudança de regra de negócio também vai em `docs/SISTEMA.md`.
 
+## 29/11/2026 · P-28 · Enquete anônima de 1 clique (backend)
+
+- Novo: coleção `polls` e rotas `/api/polls`. Público: `GET /:key` e `POST /:key/vote` (soma 1 na opção, atômico). Painel: `GET/POST /admin` e `PATCH/DELETE /admin/:id`, com registro de ações (`poll.create`, `poll.update`, `poll.delete`).
+- Anônimo por desenho: só a contagem por opção. Sem IP, cookie, user-agent nem hora de voto. Porcentagem só com 20 votos ou mais (`percentages: null` antes disso).
+- Limite de 5 votos por IP a cada 10 minutos, com o IP só como hash curto que expira sozinho.
+- Recurso novo `polls` em Recursos do blog (padrão ligado). Sanitizador: passa `<div data-poll="chave">`; outros `div` e `data-*` seguem removidos.
+- Regras em `docs/SISTEMA.md`, seção 27 (R-POLL-01 a 06). Testes em `tests/polls/polls.test.mjs`.
+- O front (`feat/lab-enquete`) usa estas rotas. **O backend vai antes do front.**
+
 ## 29/11/2026 · P-28 · Leitura em caminhos: marcação aceita pelo sanitizador
 
 - `app/utils/sanitizeHtml.js` passa a aceitar `<section>` (`id`, `data-path`, `data-path-branch`, `data-path-end`), `<div>` (`data-path-choice`, `data-path-step`) e `id` em `h2`/`h3`. Valores só com `[a-z0-9-]{1,40}`; fora disso o atributo é removido. O resto não muda.
