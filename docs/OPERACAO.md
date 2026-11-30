@@ -86,6 +86,59 @@ fonte, para um vazamento não valer para todos). Sem o segredo, a fonte recebe 5
 regras em SISTEMA.md, seção 21. Rota nova do Cockpit que muda dado de fora usa o HMAC, nunca
 sessão; rota de painel usa `auth`.
 
+## Backup e restauração (P-27 S1)
+
+**Por que importa:** o banco é o blog inteiro: posts, revisões, assinantes, envios e auditoria. Até 29/11/2026, o repositório não tinha nenhum backup nem teste de restauração.
+
+**1. Conferir o que o Atlas já faz** (o Marcos, no painel do Atlas, em Cluster > Backup):
+
+| Plano do cluster | Backup do Atlas | O que fazer |
+|---|---|---|
+| M0 (gratuito) / Flex | Não há backup contínuo nem restauração no tempo | **O backup é o script abaixo.** Rodar toda semana. |
+| M10 ou maior | Snapshots e, se ligado, restauração contínua no tempo | Deixar ligado e rodar o script uma vez por mês como segunda cópia, fora do Atlas |
+
+Anote aqui o plano e a data em que conferiu: `plano: ______ · conferido em: __/__/____`.
+
+**2. Fazer o backup**, toda segunda depois das 9h. Quem roda em produção é o Marcos, no PowerShell, a partir da pasta do blog-backend:
+
+```powershell
+node scripts/backup-db.js --out=C:\backups\blog --prod
+```
+
+- O script só lê o banco. Ele grava `C:\backups\blog\blog-prod-<data>\`, com um arquivo `.jsonl.gz` por coleção e um `manifest.json` (contagens, índices e sha256, sem a URI).
+- **O backup tem e-mail de assinante, ou seja, dado pessoal (LGPD).**
+  - A pasta fica fora do repositório. O script recusa salvar dentro dele.
+  - O acesso à pasta é só do Marcos.
+  - Se o backup for para a nuvem, só para um lugar privado e com 2FA.
+- Guarde as últimas 8 semanas e apague as mais antigas.
+
+**3. Testar a restauração,** uma vez por mês e depois de qualquer mudança grande no banco:
+
+1. Crie no Atlas um banco vazio só para o teste, com "restore" ou "teste" no nome (ex.: `blog_restore_teste`).
+2. No PowerShell:
+
+   ```powershell
+   $env:MONGO_URI_RESTORE = "<URI do banco de teste>"
+   node scripts/restore-db.js C:\backups\blog\blog-prod-<data>            # simulação: confere os arquivos
+   node scripts/restore-db.js C:\backups\blog\blog-prod-<data> --apply    # restaura e confere as contagens
+   ```
+
+   O script recusa o destino se ele for igual ao DEV ou ao PROD, se o nome do banco não tiver "restore" ou "teste", ou se algum arquivo tiver sido alterado (sha256).
+3. Anote a data e o resultado abaixo, e apague o banco de teste.
+
+| Data | Backup usado | Coleções | Documentos | Resultado | Quem |
+|---|---|---|---|---|---|
+| | | | | | |
+
+**4. Em desastre de verdade:**
+1. Restaure o último backup num banco **novo**, com o mesmo `restore-db.js`, e um nome com "restore" (ex.: `blog_restore_20261207`).
+2. Confira no preview, apontando a URI para ele.
+3. Troque a `MONGO_URI_PROD` na Vercel para o banco novo e faça o redeploy.
+
+A troca é reversível: o banco antigo continua lá.
+
+Os testes ficam em `tests/scripts/backup-restore.test.mjs`. Eles conferem a ida e volta com ObjectId, datas e índices, a recusa de arquivo alterado, a recusa de pasta dentro do repositório e a recusa de destino DEV ou PROD.
+
 ## Ambiente local
 
 - `npm run dev` sobe a API na porta 3333 com o banco local e **exige o 2º
