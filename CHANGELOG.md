@@ -2,6 +2,12 @@
 
 Formato livre, mais recente primeiro. Mudança de regra de negócio também vai em `docs/SISTEMA.md`.
 
+## 30/11/2026 · P-31 · Exportar posts para revisão (só leitura)
+
+- Novo: `scripts/export-posts.js` grava `<pasta>/<slug>/post.json` (formato do `import-draft`) e `content.html` dos posts com uma tag (ex.: `--tag em-revisao`) ou com os slugs dados. Só lê o banco. Não sobrescreve pasta existente sem `--force`, e dentro do repositório só aceita `content/`.
+- Motivo: o Cowork não consegue copiar o HTML pelo painel (a proteção do navegador barra), e a revisão da série de Google Ads precisa do texto fora do banco.
+- Testes: `tests/scripts/export-posts.test.mjs` (3).
+
 ## 29/11/2026 · P-27 S1 · Backup e teste de restauração
 
 - Novo: `scripts/backup-db.js` (só lê a origem). Exporta todas as coleções em EJSON compactado, com um `manifest.json` que traz contagens, índices e sha256, sem a URI. Recusa uma pasta de saída dentro do repositório, porque o backup tem dado pessoal.
