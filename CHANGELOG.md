@@ -2,6 +2,12 @@
 
 Formato livre, mais recente primeiro. Mudança de regra de negócio também vai em `docs/SISTEMA.md`.
 
+## 29/11/2026 · P-31 · Agendar post: links de season e de tema
+
+- `scripts/schedule-post.js` passa a recusar o agendamento quando o texto linka `/seasons/<slug>` ou `/temas/<slug>` (relativo ou com o domínio do blog) e essa página daria 404 na data: season inexistente, tema fora de `app/config/clusters.js`, ou nenhum post publicado (ou agendado até a mesma data) na season/tema. O próprio post conta: o ep. 0 que estreia a season no mesmo dia não é barrado.
+- Mesma regra do `publicOne` das rotas de season e de tema. Só leitura no banco; nada muda nos posts já agendados.
+- Testes: `tests/scripts/schedule-post.test.mjs` (2 novos) e `tests/scripts/schedule-post-hubs.test.mjs` (banco em memória).
+
 ## 29/11/2026 · P-27 S1 · Backup e teste de restauração
 
 - Novo: `scripts/backup-db.js` (só lê a origem). Exporta todas as coleções em EJSON compactado, com um `manifest.json` que traz contagens, índices e sha256, sem a URI. Recusa uma pasta de saída dentro do repositório, porque o backup tem dado pessoal.
