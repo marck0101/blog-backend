@@ -967,6 +967,7 @@ precisar mudar a regra, mude ali (e o teste correspondente).
 | Regras do post (o que o editor grava, validação, status, publicação) | `app/controllers/posts/post.rules.js` | `src/utils/postStatus.js` |
 | Inscrição vinda de formulário público (newsletter, sugestões) | `app/services/subscription.service.js` (`subscribeEmail`) | — |
 | Recurso do blog ligado/desligado, lido por uma rota | `app/routes/settings.routes.js` (`readFeatures`) | `src/utils/features.js` (`useFeatures`) |
+| Modo tutorial do painel (recurso `adminTutorial`, global, **desligado por padrão**) | `app/config/features.js` | `src/utils/features.js` (`useAdminTutorial`) |
 | Cockpit: ritmo da receita, sinal de vida, página Hoje | `app/services/cockpit*.service.js`, `app/routes/cockpit.routes.js` | `src/pages/admin/Cockpit.jsx` |
 | Ligações entre posts (links internos, órfãos) | `app/services/contentMap.service.js` | `src/utils/graphLayout.js` (desenho) |
 
