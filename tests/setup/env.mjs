@@ -30,6 +30,11 @@ Object.assign(process.env, {
   FIREBASE_SERVICE_ACCOUNT_JSON: "",
   TELEGRAM_BOT_TOKEN: "",
   TELEGRAM_CHAT_ID: "",
+  // Sem credencial do Google: a coleta de desempenho fica desligada
+  GOOGLE_SERVICE_ACCOUNT_JSON: "",
+  GOOGLE_SERVICE_ACCOUNT_FILE: "",
+  GA4_PROPERTY_ID: "",
+  GSC_SITE_URL: "",
 });
 delete process.env.VERCEL;
 

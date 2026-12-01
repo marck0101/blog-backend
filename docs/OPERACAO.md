@@ -86,6 +86,34 @@ fonte, para um vazamento não valer para todos). Sem o segredo, a fonte recebe 5
 regras em SISTEMA.md, seção 21. Rota nova do Cockpit que muda dado de fora usa o HMAC, nunca
 sessão; rota de painel usa `auth`.
 
+## Desempenho (Google) — PERF-01/02
+
+A rotina diária (`/api/cron/daily`) busca no GA4 e no Search Console os últimos 7 dias e grava em
+`PerformanceDaily` (um documento por dia × fonte × página; rodar de novo só atualiza). O painel lê
+do banco por `GET /api/dashboard/performance?days=30|90|365`. Sem as variáveis, a coleta fica
+desligada (aviso único no log, campo `google: "desligado"` na resposta do cron) e nada quebra.
+Se o Google falhar, o erro entra no email de pendências (SEC-07) e o resto da rotina segue.
+
+Variáveis na Vercel (backend), valores nunca no repositório:
+
+- `GOOGLE_SERVICE_ACCOUNT_JSON` — conteúdo inteiro do JSON da chave da conta de serviço.
+  (Local, `GOOGLE_SERVICE_ACCOUNT_FILE` com o caminho do arquivo também vale.)
+- `GA4_PROPERTY_ID` — ID numérico da propriedade do blog (GA4, Admin, Detalhes da propriedade).
+- `GSC_SITE_URL` — site como aparece no Search Console (ex.: `sc-domain:marck0101.com.br`).
+
+Passo do Marcos (uma vez):
+
+1. No Google Cloud, criar uma conta de serviço (ou reaproveitar a do benchmark0101), ativar as
+   APIs "Google Analytics Data API" e "Google Search Console API" no projeto e baixar a chave JSON.
+2. No GA4 (propriedade do blog): Admin, Acesso à propriedade, adicionar o email da conta de
+   serviço com papel **Leitor**.
+3. No Search Console (propriedade do blog): Configurações, Usuários e permissões, adicionar o
+   mesmo email com permissão **Restrita** (leitura).
+4. Na Vercel, criar as 3 variáveis acima e fazer novo deploy. No dia seguinte, conferir no log
+   do cron `google: "ok"`.
+
+Só escopos de leitura são pedidos. Os dados do Search Console chegam com cerca de 3 dias de atraso.
+
 ## Backup e restauração (P-27 S1)
 
 **Por que importa:** o banco é o blog inteiro: posts, revisões, assinantes, envios e auditoria. Até 29/11/2026, o repositório não tinha nenhum backup nem teste de restauração.

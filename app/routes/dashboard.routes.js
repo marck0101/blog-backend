@@ -10,6 +10,7 @@ const { monthRange } = require("../utils/dates");
 const { unsentPostNotices } = require("../services/campaign.service");
 const Season = require("../models/season.model");
 const { buildContentMap } = require("../services/contentMap.service");
+const { buildPerformance, PERIODS } = require("../services/performance.service");
 
 const DAY = 24 * 60 * 60 * 1000;
 // Rascunho sem mexer há mais que isso aparece como "parado" no dashboard
@@ -90,6 +91,21 @@ router.get("/stats", auth, async (req, res, next) => {
       // Avisos de post publicado que não saíram (BIZ-03): enviar pelo painel
       unsentNotices: notices.map((c) => ({ _id: c._id, postTitle: c.post.title })),
     });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Desempenho (GA4 + Search Console + leituras internas), lido do banco: o painel nunca chama o Google
+router.get("/performance", auth, async (req, res, next) => {
+  try {
+    const days = req.query.days === undefined ? 30 : Number(req.query.days);
+    if (!PERIODS.includes(days)) {
+      return res.status(400).json({ error: "days deve ser 30, 90 ou 365" });
+    }
+    await connectDB();
+    res.set("Cache-Control", "no-store");
+    res.json(await buildPerformance(days));
   } catch (err) {
     next(err);
   }
