@@ -36,12 +36,12 @@
 
 <h3>3.1 Campanha</h3>
 
-<p><code>[SIGLA]_Plataforma-Canal_Etapa-do-Funil_Objetivo_Produto</code></p>
+<p><code>[SIGLA]_Canal_Funil_Objetivo_Produto</code></p>
 
 <ul>
-  <li><code>CLS_G-Search_Fundo_Conv_Implante</code>: Google, rede de pesquisa, fundo do funil, conversão, implante.</li>
+  <li><code>CLS_G-Search_Fundo_Leads_Implante</code>: Google, rede de pesquisa, fundo do funil, geração de leads, implante.</li>
   <li><code>CLS_Meta_Meio_Whats_Clareamento</code>: Meta, meio do funil, conversa no WhatsApp, clareamento.</li>
-  <li><code>CLS_G-Ytb_Topo_Alcance_Ortodontia</code>: Google, YouTube, topo do funil, alcance, ortodontia.</li>
+  <li><code>CLS_G-Youtube_Topo_Alcance_Ortodontia</code>: Google, YouTube, topo do funil, alcance, ortodontia.</li>
 </ul>
 
 <p>A sigla é a do cliente ou da unidade. Em agência, ela permite filtrar todas as campanhas de um cliente com uma busca só.</p>
@@ -58,7 +58,7 @@
 
 <ul>
   <li><code>utm_source</code>: o referenciador, como <code>google</code> ou <code>newsletter</code>;</li>
-  <li><code>utm_medium</code>: o meio de marketing, como <code>cpc</code> ou <code>email</code>;</li>
+  <li><code>utm_medium</code>: o meio de marketing, como <code>cpc</code> (clique pago no Google), <code>paid-social</code> (anúncio pago em rede social, como a Meta) ou <code>email</code>. Na Meta, uso <code>paid-social</code> e não <code>cpc</code>: o GA4 só manda o tráfego para o canal Paid Social quando a origem é uma rede social e o meio começa com <code>paid</code> ou contém <code>cp</code> (GOOGLE, 2026c), então <code>cpc</code> até funciona, mas fica no mesmo meio do Google Search e embaralha qualquer relatório por meio;</li>
   <li><code>utm_campaign</code>: a campanha. Aqui entra o nome dela no padrão;</li>
   <li><code>utm_content</code>: diferencia criativos. Aqui entra o nome do anúncio;</li>
   <li><code>utm_term</code>: no Google, a palavra-chave paga; no Meta, que não tem palavra-chave, uso para o nome do conjunto.</li>
@@ -68,7 +68,9 @@
 
 <p>O link de um anúncio da clínica fica assim, como mostra a Figura 6:</p>
 
-<p><code>https://site-da-clinica.com.br/clareamento?utm_source=facebook&amp;utm_medium=cpc&amp;utm_campaign=CLS_Meta_Meio_Whats_Clareamento&amp;utm_term=Adset02_Interesses-Implante_Cidade&amp;utm_content=Ad04_Motion_Clareamento_09-03-26</code></p>
+<p><code>https://site-da-clinica.com.br/clareamento?utm_source=ig&amp;utm_medium=paid-social&amp;utm_campaign=CLS_Meta_Meio_Whats_Clareamento&amp;utm_term=Adset02_Interesses-Implante_Cidade&amp;utm_content=Ad04_Motion_Clareamento_09-03-26&amp;utm_id=120000000000001</code></p>
+
+<p>Na origem, o link já resolvido mostra <code>ig</code> (Instagram) ou <code>fb</code> (Facebook): no campo de parâmetros da Meta, entra a variável <code>{{site_source_name}}</code>, e a plataforma troca pelo posicionamento onde o anúncio apareceu. O <code>utm_id</code> guarda o ID da campanha, que permite achar a campanha mesmo se o nome mudar depois (o número do exemplo é fictício).</p>
 
 <p><strong>Figura 6 – Como o nome vira UTM</strong></p><img src="https://storage.googleapis.com/blog-post-storage.firebasestorage.app/covers/1795995297979.webp" alt="Nome da campanha, do conjunto e do anúncio virando utm_campaign, utm_term e utm_content, com origem e mídia fixas." width="1200" height="473" loading="lazy" /><p><em>Fonte: elaborado pelo autor (2026).</em></p>
 
@@ -140,7 +142,7 @@
 <ul>
   <li><strong>Cada pessoa nomear de um jeito.</strong> O filtro por sigla para de funcionar e o relatório mistura campanhas.</li>
   <li><strong>Acento e espaço no nome.</strong> Viram códigos na URL (<code>%C3%A1</code>, <code>%20</code>) e atrapalham a leitura.</li>
-  <li><strong>Origem escrita de dois jeitos.</strong> <code>Facebook</code> e <code>facebook</code> viram duas linhas, porque os valores diferenciam maiúsculas de minúsculas (GOOGLE, 2026a).</li>
+  <li><strong>Origem escrita de dois jeitos.</strong> <code>Instagram</code> e <code>instagram</code> viram duas linhas, porque os valores diferenciam maiúsculas de minúsculas (GOOGLE, 2026a).</li>
   <li><strong>Mudar campanha sem registrar.</strong> O resultado muda e ninguém sabe dizer por quê.</li>
 </ul>
 
@@ -167,3 +169,5 @@
 <p>GOOGLE. Criadores de URLs: coletar dados da campanha com URLs personalizados. <strong>Ajuda do Google Analytics</strong>, [<em>s. l.</em>], 2026a. Disponível em: <a href="https://support.google.com/analytics/answer/10917952?hl=pt-BR" target="_blank" rel="noopener noreferrer">https://support.google.com/analytics/answer/10917952?hl=pt-BR</a>. Acesso em: 29 nov. 2026.</p>
 
 <p>GOOGLE. Sobre a codificação automática. <strong>Ajuda do Google Ads</strong>, [<em>s. l.</em>], 2026b. Disponível em: <a href="https://support.google.com/google-ads/answer/3095550?hl=pt-BR" target="_blank" rel="noopener noreferrer">https://support.google.com/google-ads/answer/3095550?hl=pt-BR</a>. Acesso em: 29 nov. 2026.</p>
+
+<p>GOOGLE. [GA4] Default channel group. <strong>Analytics Help</strong>, [<em>s. l.</em>], 2026c. Disponível em: <a href="https://support.google.com/analytics/answer/9756891" target="_blank" rel="noopener noreferrer">https://support.google.com/analytics/answer/9756891</a>. Acesso em: 1 dez. 2026.</p>
