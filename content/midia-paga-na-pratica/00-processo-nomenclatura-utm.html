@@ -79,11 +79,15 @@
 
 <h3>4.1 E no Google Ads?</h3>
 
-<p>No Google Ads, a codificação automática adiciona o identificador de clique (GCLID) ao link e fica ativada por padrão nas contas novas. No GA4, a codificação automática é priorizada em relação à manual (GOOGLE, 2026b). Na minha experiência, isso significa que, no Google Ads, o nome da campanha no padrão já aparece no relatório, e a UTM manual faz diferença na Meta, no LinkedIn, no e-mail e em qualquer link fora do Google. A Figura 7 mostra a ideia.</p>
+<p>No Google Ads, a codificação automática adiciona o identificador de clique (GCLID) ao link e fica ativada por padrão nas contas novas. No GA4, a codificação automática é priorizada em relação à manual (GOOGLE, 2026b). Na minha experiência, isso significa que, no Google Ads, o nome da campanha no padrão já aparece no relatório, e a UTM manual faz diferença na Meta, no LinkedIn, no e-mail e em qualquer link fora do Google. Se a clínica gera leads e usa CRM, crio também os parâmetros personalizados <code>_campanha</code> (na campanha) e <code>_grupo</code> (no grupo de anúncios), com o nome copiado. Sem eles, o nome da campanha não chega ao CRM. A Figura 7 mostra a ideia.</p>
 
 <p><strong>Figura 7 – Quando a UTM manual é necessária</strong></p>
 <img src="{{FIGURA-7}}" alt="Semáforo por canal da clínica: Google Ads com codificação automática, Meta, LinkedIn e e-mail precisando de UTM manual" width="1200" height="{{ALTURA-7}}" loading="lazy" />
 <p><em>Fonte: elaborado pelo autor (2026).</em></p>
+
+<h3>4.2 E os links que não são anúncio?</h3>
+
+<p>Post, WhatsApp, e-mail e QR code também levam UTM: <code>utm_medium=social</code> para redes e WhatsApp, <code>email</code> para e-mail e <code>referral</code> para QR code e sites parceiros. Link de uma página para outra do mesmo site nunca leva UTM: ele apaga a origem real da visita.</p>
 
 <h2>5 UTM COMO FITA MÉTRICA DE CRIATIVOS E CAMPANHAS</h2>
 
@@ -155,7 +159,7 @@
 <ul>
   <li>Nome no padrão em campanha, conjunto e anúncio.</li>
   <li>Sem acento, sem espaço, sem caractere especial.</li>
-  <li>UTM montada a partir dos nomes, com origem e mídia sempre escritas do mesmo jeito.</li>
+  <li>UTM pela string padrão (Meta e LinkedIn com <code>paid-social</code>, Google com <code>cpc</code>), com origem e mídia sempre escritas do mesmo jeito.</li>
   <li>No Google Ads, codificação automática ativa e conta vinculada ao GA4.</li>
   <li>Alteração registrada com data, motivo e quem validou.</li>
 </ul>

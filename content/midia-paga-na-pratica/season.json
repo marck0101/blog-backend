@@ -27,7 +27,7 @@
         },
         {
           "question": "Facebook e facebook contam como a mesma origem no GA4?",
-          "answer": "Não. Os valores de UTM diferenciam maiúsculas de minúsculas, então cada grafia vira uma linha no relatório. O Google recomenda uma convenção única, com minúsculas como padrão."
+          "answer": "Não. Os valores de UTM diferenciam maiúsculas de minúsculas, então cada grafia vira uma linha no relatório. O Google recomenda uma convenção única, com minúsculas como padrão. Por isso deixo a Meta preencher a origem sozinha (fb ou ig) e escrevo o meio sempre igual: paid-social."
         },
         {
           "question": "Como a UTM ajuda a descobrir por que o resultado de uma campanha mudou?",
