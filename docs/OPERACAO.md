@@ -33,6 +33,11 @@ do front ficam em `Front Admin/blog-panel/docs/OPERACAO.md`.
 - Só entra conteúdo público: post publicado e fora da lixeira, season com ao
   menos um episódio publicado. Qualquer campo novo nesses arquivos precisa
   respeitar o mesmo filtro.
+- **Tamanho do `/llms-full.txt` (OPS-02):** a Vercel corta a resposta em 4,5 MB. Conferir com
+  `curl -sI https://api.blog.marck0101.com.br/llms-full.txt` (header `X-Llms-Full-Bytes`).
+  Passando de 2 MB (`LLMS_FULL_WARN_BYTES` em `app/services/llms.service.js`), o email
+  diário de pendências traz "llms-full.txt grande": é a hora de dividir por ano (ver
+  `docs/BACKLOG.md`). A montagem do texto mora nesse service; a rota só serve.
 - `app/config/siteFaq.js` é a **fonte única** do FAQ da home e de `/seasons`
   (OPS-01). Sai em `GET /api/site/faq` (público, CDN 1h) e alimenta o
   `/llms-full.txt`. O front lê daí na página, no schema FAQPage e no prerender,
