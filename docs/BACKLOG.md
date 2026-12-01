@@ -385,12 +385,12 @@ consultar o Google, e os dados ficam num lugar só.
 
 ## Fase 6 — Leitores e organização do conteúdo
 
-- [x] **SUG-01 · Caixinha de sugestões dos leitores** · `blog-backend` + `blog-front` · M — feito em 24/11/2026 (branch `feat/sugestoes-e-mapa`)
+- [x] **SUG-01 · Caixinha de sugestões dos leitores** · `blog-backend` + `blog-front` · M — feito em 24/11/2026 (branch `feat/sugestoes-e-mapa`; merge em 25/11: PR #18 + blog-front PR #20)
   - `/sugestoes` (tema, participar, outra ideia; assunto = categoria), painel `/admin/sugestoes`
     com Novas / Vão virar post / Atendidas / Arquivadas, vitrine "Vocês pediram, saiu" e aviso
     por email quando vira post. Regras R-SUG-01 a R-SUG-08 (SISTEMA.md, seção 19).
   - ⚠️ **Deploy: backend antes do front** (o front chama `/api/suggestions`).
-- [x] **MAP-01 · Mapa de conteúdo no painel** · `blog-backend` + `blog-front` · M — feito em 24/11/2026 (mesma branch)
+- [x] **MAP-01 · Mapa de conteúdo no painel** · `blog-backend` + `blog-front` · M — feito em 24/11/2026 (mesma branch e PRs: #18 + blog-front #20)
   - `/admin/mapa`: grafo de posts, tags e seasons + órfãos, links internos com problema e tags
     usadas uma vez. Regras R-MAP-01 a R-MAP-05 (SISTEMA.md, seção 20).
 - [x] **SUG-02 · Contador de sugestões no resumo diário** · `blog-backend` · P — ✅ **concluída em 28/11/2026 (merge na main, deploy ok):** PR #37 (R-SUG-09)
@@ -405,7 +405,7 @@ consultar o Google, e os dados ficam num lugar só.
 
 ## Fase 7 — Cockpit
 
-- [x] **C0 · Cockpit: fundação** · `blog-backend` + `blog-front` · G — feito em 27/11/2026 (branch `feat/cockpit-c0`)
+- [x] **C0 · Cockpit: fundação** · `blog-backend` + `blog-front` · G — feito em 27/11/2026 (branch `feat/cockpit-c0`; merge em 27/11: PR #20 + blog-front PR #24)
   - Retratos de métricas (`MetricSnapshot`), ingestão assinada (HMAC, sem dado de pessoa),
     sinal de vida das rotinas (`JobRun`/`JobDefinition`, cron do blog incluído) e página
     `/admin/cockpit` ("Hoje"). Regras R-COCKPIT-01 a R-COCKPIT-05 (SISTEMA.md, seção 21).
@@ -413,17 +413,59 @@ consultar o Google, e os dados ficam num lugar só.
 - [ ] **C1 · Fontes reais** · `prospect0101`, `benchmark0101`, `reports` · M
   - Cada sistema passa a enviar retratos e sinal de vida. **Pronto quando:** os tiles de
     prospecção e as rotinas deixam de aparecer como "sem dados"/"atrasada".
-- [x] **C4 · Experimentos** · `blog-backend` + `blog-front` · M — feito em 27/11/2026 (branch `feat/cockpit-c4-c6`, empilhada no C0)
+  - Atualização de 01/12/2026: o `prospect0101` já tem o worker que envia números agregados e
+    heartbeat (commit `b482aaf` dele, desligado por padrão em `COCKPIT_ENABLED`). `benchmark0101`
+    e `reports`: sem registro neste levantamento. O item segue aberto.
+- [x] **C4 · Experimentos** · `blog-backend` + `blog-front` · M — feito em 27/11/2026 (branch `feat/cockpit-c4-c6`, empilhada no C0; merge em 27/11: PR #22 + blog-front PR #25)
   - Registro com hipótese, ICE, variantes e resultado; kanban por status; regras R-COCKPIT-06 e 07.
 - [x] **C6 · Links** · `blog-backend` + `blog-front` · P — feito em 27/11/2026 (mesma branch)
   - Atalhos agrupados, só https (R-COCKPIT-08). Sub-navegação do Cockpit: Hoje | Experimentos | Links.
-- [x] **C5 · Automações** · `blog-backend` + `blog-front` · P — feito em 27/11/2026 (branch `feat/cockpit-c5-c3`)
+- [x] **C5 · Automações** · `blog-backend` + `blog-front` · P — feito em 27/11/2026 (branch `feat/cockpit-c5-c3`; merge em 27/11: PR #26 + blog-front PR #29)
   - Página `/admin/cockpit/automacoes` (estado, última execução, 10 últimas execuções com duração);
     falha e atraso já viram alerta na Hoje (R-COCKPIT-09).
 - [x] **C3 · Placar semanal** · `blog-backend` + `blog-front` · M — feito em 27/11/2026 (mesma branch)
   - 10 números, metas semanais editáveis, 13 semanas, resumo da manhã no Telegram (R-COCKPIT-10 a 12).
   - ⚠️ **Deploy: backend antes do front.** Variáveis opcionais: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`.
   - Pendências: criar o bot e as variáveis na Vercel; sem webhook por enquanto (o guarda `chatAllowed` já existe para quando houver).
+
+---
+
+## Fase 8 — Entregas e frentes desde 24/11/2026 (levantamento de 01/12/2026)
+
+Registro do que o git e o `gh` mostram, sem código de tarefa próprio na época. Os PRs do front
+vêm com o prefixo `blog-front`. Quando houver os dois lados, o deploy é backend antes do front.
+
+**Na main (mergeados):**
+
+- [x] **Sprint R5 · Variantes de experimento** · os dois — PR #27 + blog-front PR #32 (27/11/2026; endpoint público `/api/experiments/ativos`)
+- [x] **Sprint R4 · Placar do conteúdo** · os dois — PR #28 + blog-front PR #33 (27/11/2026; aberturas e cliques de e-mail no Placar)
+- [x] **Sprint R6 · Capa automática dos posts** · os dois — PR #23 + blog-front PR #26 e #27 (27/11/2026)
+- [x] **SEO/GEO · Clusters (temas), campos de SEO e revisão do conteúdo** · os dois — PR #19 + blog-front PR #21 (27/11/2026); scripts de agenda incluídos
+- [x] **Pré-diagnóstico no sitemap** · `blog-backend` — PR #21 (27/11/2026; a página é o blog-front PR #23)
+- [x] **Texto "negócios locais"** · os dois — PR #24 e #25 + blog-front PR #28 (27/11/2026)
+- [x] **R8.3 · Posts com intenção de compra** · `blog-backend` — PR #29 e #30 (27/11/2026); rascunho "Como deixar o site mais rápido no celular" — PR #31 (28/11/2026)
+- [x] **Conteúdo sem valores em R$** — PR #42 (28/11/2026); **expansão dos rascunhos de Meta Ads e LinkedIn Ads (P-15)** — PR #47 (28/11/2026)
+- [x] **Slug com símbolos em português** · os dois — PR #46 + blog-front PR #40 (28/11/2026)
+- [x] **`validate()` troca `req.query` no Express 5** · `blog-backend` — PR #41 (28/11/2026)
+- [x] **R-LI-05 estável (59 ou 60 dias)** · `blog-backend` — PR #45 (28/11/2026)
+- [x] **Backlog atualizado** — PR #39 e #43 (28/11/2026)
+- [x] **P-27 · Painel admin, fase 2** · `blog-backend` — PR #52 (M1, métricas sem carregar destinatários e com cache), #53 (I, rotina que nunca deu sinal não conta como atrasada) e #54 (S1, scripts de backup e de teste de restauração do banco), todos em 30/11/2026
+- [x] **Dependências** — PR #17 (grupo "menores", mergeado no período)
+
+**Em PR, aguardando merge:**
+
+- [ ] **Sitemap em índice por tipo com `lastmod` real** · `blog-backend` — PR #64 (+ blog-front PR #55). Ordem de merge: backend, depois front; depois do deploy o Marcos roda o backfill de `contentUpdatedAt` (dry run, depois `--apply`). P-20261201-09, item 4.
+- [ ] **IndexNow também avisa a página do tema** · `blog-backend` — PR #65 (P-20261201-09, item 5). Conferir se `INDEXNOW_KEY` está na Vercel do backend (P-20261201-10, com o Cowork).
+- [ ] **Laboratório de experiências (P-28):** sanitizador aceita a marcação da leitura em caminhos — PR #55; enquete anônima de 1 clique — PR #56 (cada um com o par no blog-front, #47 e #48).
+- [ ] **Modo tutorial do painel como recurso opcional (P-30)** · os dois — PR #57 + blog-front PR #49.
+- [ ] **Diagnóstico do painel admin (P-27, fase 1)** · docs — PR #51.
+- [ ] **Padrão ABNT do blog adaptado à web (P-24, proposta)** — PR #48; **lote 1 do P-24** (8 posts agendados de 07/12 a 25/01) — PR #49.
+- [ ] **Série de mídia paga (P-26):** ep. 0 reescrito e 4 posts novos — PR #50.
+- [ ] **Post-piloto "pensar fora da caixa" (P-28)** — PR #58; **ep. 0 com width, height e lazy nas imagens** — PR #61.
+- [ ] **`schedule-post` recusa link de season e tema que daria 404** — PR #59; **script de exportação de posts para revisão (só leitura)** — PR #60.
+- [ ] **Dependências (Dependabot)** — PR #62 (`opentype.js` 1.3.4 para 2.0.0) e #63 (`mongodb-memory-server` 10.4.3 para 11.4.0); são saltos de versão principal, rodar os testes antes.
+
+**Sem PR nem commit encontrado neste levantamento:** OPS-02, OPS-03, OPS-04 e PERF-01 a PERF-05 (acima, seguem abertos); a decisão do Marcos sobre o `provider` dos serviços e o link do Perfil da Empresa (P-20261201-09) não dependem do backend.
 
 ---
 
@@ -439,5 +481,7 @@ consultar o Google, e os dados ficam num lugar só.
 | Operação | OPS-01 a OPS-04 | ~2 dias |
 | 5 · Desempenho no painel | PERF-01 a PERF-05 | ~5–7 dias |
 | 6 · Leitores e organização | SUG-01, MAP-01 (feitas), SUG-02, MAP-02 | ~2 dias restantes |
+| 7 · Cockpit | C0, C3 a C6 (feitas), C1 | C1 aberta |
+| 8 · Entregas desde 24/11 | ver a fase 8 | levantamento de 01/12/2026 |
 
 Estimativas para uma pessoa, com teste incluído em cada tarefa.
