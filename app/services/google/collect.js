@@ -1,9 +1,10 @@
 const BlogPost = require("../../models/blogpost.model");
 const PerformanceDaily = require("../../models/performanceDaily.model");
+const SearchQueryPage = require("../../models/searchQueryPage.model");
 const { addDays, dayKey } = require("../../utils/dates");
 const { hasCredential } = require("./serviceAccount");
-const { fetchGa4Pages } = require("./analytics");
-const { fetchGscPages } = require("./searchConsole");
+const { fetchGa4Pages, FUNNEL_FIELDS } = require("./analytics");
+const { fetchGscPages, fetchGscQueries } = require("./searchConsole");
 
 /**
  * Coleta diária do GA4 e do Search Console para o painel (PERF-01).
@@ -11,6 +12,8 @@ const { fetchGscPages } = require("./searchConsole");
  * Reprocessa os últimos dias (GA4 e Search Console revisam números recentes).
  */
 const REPROCESS_DAYS = 7;
+// Janela das buscas × página do "Quase lá" (PERF-04), a mesma padrão do Search Console
+const QUERY_WINDOW_DAYS = 28;
 const POST_PATH = /^\/blog\/([^/?#]+)\/?$/;
 
 let warned = false;
@@ -35,6 +38,7 @@ function createGoogleClient({ propertyId, siteUrl }) {
   return {
     ga4: propertyId ? (range) => fetchGa4Pages({ propertyId, ...range }) : null,
     gsc: siteUrl ? (range) => fetchGscPages({ siteUrl, ...range }) : null,
+    gscQueries: siteUrl ? (range) => fetchGscQueries({ siteUrl, ...range }) : null,
   };
 }
 
@@ -59,7 +63,7 @@ function postFor(pagePath, index) {
   return index.get(slug) || null;
 }
 
-const GA4_FIELDS = ["views", "sessions", "users", "engagementSeconds", "keyEvents", "leads"];
+const GA4_FIELDS = ["views", "sessions", "users", "engagementSeconds", "keyEvents", ...FUNNEL_FIELDS];
 const GSC_FIELDS = ["clicks", "impressions", "ctr", "position"];
 
 async function save(source, rows, fields, index, collectedAt) {
@@ -78,19 +82,48 @@ async function save(source, rows, fields, index, collectedAt) {
 }
 
 /**
- * Devolve { status: "desligado" | "ok" | "parcial", ga4, gsc, errors }.
+ * Retrato das buscas × página da janela: regrava tudo e apaga o que não voltou
+ * nesta coleta. Se o Google falhar antes daqui, o retrato anterior fica.
+ */
+async function saveQueries(rows, range, index, collectedAt) {
+  if (rows.length) {
+    await SearchQueryPage.bulkWrite(
+      rows.map((r) => ({
+        updateOne: {
+          filter: { query: r.query, pagePath: r.pagePath },
+          update: {
+            $set: {
+              post: postFor(r.pagePath, index),
+              ...Object.fromEntries(GSC_FIELDS.map((f) => [f, r[f] || 0])),
+              ...range,
+              collectedAt,
+            },
+          },
+          upsert: true,
+        },
+      })),
+      { ordered: false }
+    );
+  }
+  await SearchQueryPage.deleteMany({ collectedAt: { $ne: collectedAt } });
+  return rows.length;
+}
+
+/**
+ * Devolve { status: "desligado" | "ok" | "parcial", ga4, gsc, gscQueries, errors }.
  * Uma fonte que falha não impede a outra; os erros voltam em `errors`.
  */
 async function collectPerformance({ now = new Date(), days = REPROCESS_DAYS, client, env = process.env } = {}) {
   const cfg = settings(env);
   if (!client && !cfg) {
     warnOnce("coleta do GA4/Search Console desligada: faltam GOOGLE_SERVICE_ACCOUNT_JSON e GA4_PROPERTY_ID/GSC_SITE_URL");
-    return { status: "desligado", ga4: 0, gsc: 0, errors: [] };
+    return { status: "desligado", ga4: 0, gsc: 0, gscQueries: 0, errors: [] };
   }
   const google = client || createGoogleClient(cfg);
   const range = { startDate: addDays(dayKey(now), -days), endDate: addDays(dayKey(now), -1) };
   const index = await slugIndex();
-  const summary = { status: "ok", ga4: 0, gsc: 0, errors: [] };
+  const queryRange = { startDate: addDays(dayKey(now), -QUERY_WINDOW_DAYS), endDate: range.endDate };
+  const summary = { status: "ok", ga4: 0, gsc: 0, gscQueries: 0, errors: [] };
 
   for (const [name, fetcher, fields] of [
     ["ga4", google.ga4, GA4_FIELDS],
@@ -103,8 +136,15 @@ async function collectPerformance({ now = new Date(), days = REPROCESS_DAYS, cli
       summary.errors.push(`${name === "ga4" ? "GA4" : "Search Console"}: ${err.message}`);
     }
   }
+  if (google.gscQueries) {
+    try {
+      summary.gscQueries = await saveQueries(await google.gscQueries(queryRange), queryRange, index, now);
+    } catch (err) {
+      summary.errors.push(`Search Console (buscas): ${err.message}`);
+    }
+  }
   if (summary.errors.length) summary.status = "parcial";
   return summary;
 }
 
-module.exports = { collectPerformance, createGoogleClient, postFor, resetWarning, REPROCESS_DAYS };
+module.exports = { collectPerformance, createGoogleClient, postFor, resetWarning, settings, REPROCESS_DAYS, QUERY_WINDOW_DAYS };

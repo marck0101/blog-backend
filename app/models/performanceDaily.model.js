@@ -16,6 +16,9 @@ const PerformanceDailySchema = new mongoose.Schema(
     users: { type: Number, default: 0 },
     engagementSeconds: { type: Number, default: 0 },
     keyEvents: { type: Number, default: 0 },
+    // Funil da newsletter (PERF-04): newsletter_cta_click → newsletter_form_start → generate_lead
+    ctaClicks: { type: Number, default: 0 },
+    formStarts: { type: Number, default: 0 },
     leads: { type: Number, default: 0 },
     // Search Console
     clicks: { type: Number, default: 0 },

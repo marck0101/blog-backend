@@ -114,6 +114,22 @@ Passo do Marcos (uma vez):
 
 Só escopos de leitura são pedidos. Os dados do Search Console chegam com cerca de 3 dias de atraso.
 
+**PERF-04 (mesma coleta, sem variável nova):**
+
+- "Quase lá no Google": a rotina também grava em `SearchQueryPage` as buscas × página dos últimos
+  28 dias (um retrato: cada coleta regrava e apaga o que não voltou). `GET
+  /api/dashboard/performance/quase-la` lista as buscas de posts no ar com posição média entre 4 e
+  20 e pelo menos 50 impressões, por impressões. Os limiares ficam em `QUASE_LA`
+  (`app/services/performance.service.js`).
+- Funil da newsletter: o GA4 passa a trazer, por dia e página, `newsletter_cta_click`,
+  `newsletter_form_start` e `generate_lead` (campos `ctaClicks`, `formStarts`, `leads`). `GET
+  /api/dashboard/performance/funil-newsletter?days=30|90|365` soma as etapas e compara com os
+  assinantes novos do banco (sem os cadastrados à mão ou importados). `diferenca` > 0 = o banco viu
+  assinaturas que o GA4 não viu (bloqueador, consentimento recusado, teste).
+- As duas rotas devolvem `configurado: false` quando falta a credencial; os dias antigos só ganham
+  `ctaClicks`/`formStarts` quando a coleta reprocessa (últimos 7 dias), então o funil fica completo
+  a partir da primeira coleta com esta versão.
+
 ## Backup e restauração (P-27 S1)
 
 **Por que importa:** o banco é o blog inteiro: posts, revisões, assinantes, envios e auditoria. Até 29/11/2026, o repositório não tinha nenhum backup nem teste de restauração.
