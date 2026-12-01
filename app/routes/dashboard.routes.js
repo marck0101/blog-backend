@@ -12,6 +12,7 @@ const Season = require("../models/season.model");
 const { buildContentMap } = require("../services/contentMap.service");
 const { buildPerformance, buildQuaseLa, buildNewsletterFunnel, PERIODS } = require("../services/performance.service");
 const { settings: googleSettings } = require("../services/google/collect");
+const { buildSaudeTecnica } = require("../services/technicalHealth.service");
 
 const DAY = 24 * 60 * 60 * 1000;
 // Rascunho sem mexer há mais que isso aparece como "parado" no dashboard
@@ -140,6 +141,18 @@ router.get("/performance/funil-newsletter", auth, async (req, res, next) => {
     await connectDB();
     res.set("Cache-Control", "no-store");
     res.json({ configurado: Boolean(googleSettings()), ...(await buildNewsletterFunnel(days)) });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Saúde técnica (PERF-05): última nota do PageSpeed (celular, laboratório) da home e dos
+// 5 posts mais vistos, com a data da medição, ao lado da média de campo do GA4. Só banco.
+router.get("/performance/saude-tecnica", auth, async (req, res, next) => {
+  try {
+    await connectDB();
+    res.set("Cache-Control", "no-store");
+    res.json(await buildSaudeTecnica());
   } catch (err) {
     next(err);
   }

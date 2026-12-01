@@ -74,4 +74,41 @@ async function fetchGa4Pages({ propertyId, startDate, endDate }) {
   return [...merged.values()];
 }
 
-module.exports = { fetchGa4Pages, FUNNEL_EVENTS, FUNNEL_FIELDS };
+// Core Web Vitals de campo (PERF-05): o front (web-vitals) manda eventos "LCP", "INP" e
+// "CLS" com `value` = ms arredondado (CLS × 1000). A Data API só soma o `value`
+// (eventValue) e conta os eventos: dá a MÉDIA por página, não o p75 do Google. O p75
+// exigiria registrar uma métrica personalizada no GA4; por isso o painel diz "média".
+const VITALS_EVENTS = ["LCP", "INP", "CLS"];
+
+/** Caminho sem barra final ("/blog/a/" e "/blog/a" são a mesma página) */
+const normalizePath = (p) => (p.length > 1 ? p.replace(/\/+$/, "") || "/" : p);
+
+/**
+ * [{ pagePath, lcp: { media, amostras }, inp, cls }] na janela, por página.
+ * Métrica sem evento na página fica null. CLS volta na escala normal (0,1 e não 100).
+ */
+async function fetchGa4Vitals({ propertyId, startDate, endDate }) {
+  const body = await googlePost(reportUrl(propertyId), [SCOPES.analytics], {
+    dateRanges: [{ startDate, endDate }],
+    dimensions: [{ name: "pagePath" }, { name: "eventName" }],
+    metrics: [{ name: "eventCount" }, { name: "eventValue" }],
+    dimensionFilter: { filter: { fieldName: "eventName", inListFilter: { values: VITALS_EVENTS } } },
+    limit: 10000,
+  });
+  const sums = new Map();
+  for (const row of body.rows || []) {
+    const pagePath = normalizePath(row.dimensionValues?.[0]?.value || "");
+    const name = row.dimensionValues?.[1]?.value;
+    if (!pagePath || !VITALS_EVENTS.includes(name)) continue;
+    if (!sums.has(pagePath)) sums.set(pagePath, {});
+    const slot = (sums.get(pagePath)[name] ||= { count: 0, total: 0 });
+    slot.count += Number(row.metricValues?.[0]?.value) || 0;
+    slot.total += Number(row.metricValues?.[1]?.value) || 0;
+  }
+  // ms inteiros para LCP/INP; CLS com 3 casas
+  const ms = (s) => (s?.count ? { media: Math.round(s.total / s.count), amostras: s.count } : null);
+  const cls = (s) => (s?.count ? { media: Math.round(s.total / s.count) / 1000, amostras: s.count } : null);
+  return [...sums].map(([pagePath, s]) => ({ pagePath, lcp: ms(s.LCP), inp: ms(s.INP), cls: cls(s.CLS) }));
+}
+
+module.exports = { fetchGa4Pages, fetchGa4Vitals, normalizePath, FUNNEL_EVENTS, FUNNEL_FIELDS, VITALS_EVENTS };

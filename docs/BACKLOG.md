@@ -369,7 +369,7 @@ Itens anotados em paralelo, na `main`, durante o trabalho de SEO/IA. Regras de o
   - **Pronto quando:** as duas seções aparecem na página, com regra e limiares cobertos por
     teste.
 
-- [ ] **PERF-05 · PageSpeed semanal + saúde técnica** · os dois · P · depende de PERF-01
+- [ ] **PERF-05 · PageSpeed semanal + saúde técnica** · os dois · P · depende de PERF-01 — **backend em PR** (branch `feat/perf-05-pagespeed`, sobre a `feat/perf-04-quase-la`): rodízio de 1–2 URLs por dia na rotina diária (home + 5 posts mais vistos, no máximo 1 medição por URL a cada 7 dias) e `GET /api/dashboard/performance/saude-tecnica`. Campo = **média** dos eventos web-vitals no GA4 (não o p75). Falta a `PAGESPEED_API_KEY` (passo do Marcos em OPERACAO.md) e o front
   - PageSpeed (celular) só da home e dos ~5 posts mais vistos, **uma vez por semana** (cada
     chamada leva cerca de 20 s). Verificar o plano da Vercel: no Hobby, só crons diários e
     funções de até 60 s, então pode ser preciso rodar um URL por dia em rodízio ou como passo
