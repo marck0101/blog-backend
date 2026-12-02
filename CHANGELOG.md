@@ -2,6 +2,12 @@
 
 Formato livre, mais recente primeiro. Mudança de regra de negócio também vai em `docs/SISTEMA.md`.
 
+## 01/12/2026 · Dependência · opentype.js 2.0.0
+
+- Atualiza `opentype.js` de 1.3.4 para 2.0.0 (substitui o PR #62 do Dependabot).
+- Na 2.0.0, `path.toPathData(2)` às vezes escreve `NaN` no caminho (bug no arredondamento de números como 9.000000000000002). O sharp para de desenhar nesse ponto, e a capa automática saía com o rótulo e o rodapé cortados. `coverCard.service.js` agora monta o atributo `d` por conta própria, no mesmo formato da 1.x. A capa sai igual, pixel a pixel, à gerada com a 1.3.4.
+- Teste novo em `tests/utils/coverCard.test.mjs`: nenhum caminho com `NaN`.
+
 ## 29/11/2026 · P-27 S1 · Backup e teste de restauração
 
 - Novo: `scripts/backup-db.js` (só lê a origem). Exporta todas as coleções em EJSON compactado, com um `manifest.json` que traz contagens, índices e sha256, sem a URI. Recusa uma pasta de saída dentro do repositório, porque o backup tem dado pessoal.
