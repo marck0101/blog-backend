@@ -65,6 +65,11 @@ Formato livre, mais recente primeiro. Mudança de regra de negócio também vai 
 - Mesma regra do `publicOne` das rotas de season e de tema. Só leitura no banco; nada muda nos posts já agendados.
 - Testes: `tests/scripts/schedule-post.test.mjs` (2 novos) e `tests/scripts/schedule-post-hubs.test.mjs` (banco em memória).
 
+## 29/11/2026 · P-27 · Diagnóstico do painel admin (fase 1)
+
+- Novo: `docs/sprint-admin/diagnostico.md`, com notas de 0 a 3 e evidências para 8 itens: clareza, dados que faltam, segurança, testes, desempenho online, indexação, relatórios internos e automações do Cockpit. Termina com o backlog priorizado da fase 2, que o Marcos aprova antes de qualquer código.
+- Sem mudança de código.
+
 ## 28/11/2026 · P-15 · Rascunhos de Meta Ads e LinkedIn Ads expandidos
 
 - Conteúdo: os 11 rascunhos da season `midia-paga-na-pratica` (08 a 18) passam de 128-326 para 1.010-1.611 palavras, com FAQ (4), tags, resposta direta e link para o pilar de tráfego.
