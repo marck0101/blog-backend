@@ -2,6 +2,13 @@
 
 Formato livre, mais recente primeiro. Mudança de regra de negócio também vai em `docs/SISTEMA.md`.
 
+## 02/12/2026 · Sitemap em índice, IndexNow do tema, monitor do llms-full e dependências
+
+- Sitemap em índice por tipo com `lastmod` real a partir do novo campo `contentUpdatedAt` (PR #64; flag `edicaoMenor`, script `backfill-content-updated-at.js`, `docs/OPERACAO.md`).
+- IndexNow também avisa a página do tema do post (PR #65).
+- Monitor do tamanho do `/llms-full.txt`: header `X-Llms-Full-Bytes` e item no email de pendências acima de 2 MB (PR #71, OPS-02).
+- Dependências: `websocket-driver` 0.8.3, por causa do `npm audit` crítico (PR #72); `mongodb-memory-server` 11.4.0 (PR #63).
+
 ## 02/12/2026 · P-27 S2 · Limite de tentativas sem IP cru (LGPD)
 
 - `ratelimit.service` deixa de gravar o IP: a chave do `RateLimit` passa de `acao:IP` para `acao:<HMAC de 16 hex>`, o mesmo HMAC do `ipHash` do registro de ações (chave `JWT_SECRET`, sem variável nova). Vale para login, 2FA, esqueci a senha, inscrição, comentário, sugestão, engajamento, enquete, CSP e Cockpit. Contagens e janelas iguais; o TTL em `expiresAt` já existia.
