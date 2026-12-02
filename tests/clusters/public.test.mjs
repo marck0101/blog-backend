@@ -36,12 +36,12 @@ describe("tema público", () => {
     expect(res.body).toEqual([expect.objectContaining({ slug: "trafego-pago-medido", posts: 2 })]);
   });
 
-  it("sitemap e llms.txt incluem só temas com post publicado", async () => {
+  it("sitemap de temas e llms.txt incluem só temas com post publicado", async () => {
     await pub({ slug: "post-tema", cluster: "seguranca-na-diretoria", isPillar: true });
-    const sitemap = (await api().get("/sitemap.xml")).text;
+    const sitemap = (await api().get("/sitemap-temas.xml")).text;
     expect(sitemap).toContain("/temas/seguranca-na-diretoria");
     expect(sitemap).not.toContain("/temas/dashboards-e-bi");
-    expect(sitemap).toContain("https://blog.marck0101.com.br/pre-diagnostico");
+    expect((await api().get("/sitemap-paginas.xml")).text).toContain("https://blog.marck0101.com.br/pre-diagnostico");
 
     const llms = (await api().get("/llms.txt")).text;
     expect(llms).toContain("## Temas");
@@ -55,7 +55,7 @@ describe("tema público", () => {
 describe("página sobre", () => {
   it("entra no sitemap, no llms.txt e no llms-full.txt", async () => {
     await pub({ slug: "qualquer" });
-    expect((await api().get("/sitemap.xml")).text).toContain("<loc>https://blog.marck0101.com.br/sobre</loc>");
+    expect((await api().get("/sitemap-paginas.xml")).text).toContain("<loc>https://blog.marck0101.com.br/sobre</loc>");
     expect((await api().get("/llms.txt")).text).toContain("Quem escreve e onde atua: https://blog.marck0101.com.br/sobre");
     expect((await api().get("/llms-full.txt")).text).toContain("Página do autor: https://blog.marck0101.com.br/sobre");
   });
