@@ -107,6 +107,21 @@ fonte, para um vazamento não valer para todos). Sem o segredo, a fonte recebe 5
 regras em SISTEMA.md, seção 21. Rota nova do Cockpit que muda dado de fora usa o HMAC, nunca
 sessão; rota de painel usa `auth`.
 
+## IP no banco (P-27 S2, LGPD)
+
+**Regra:** nenhuma coleção guarda IP cru. O limite de tentativas (`RateLimit`) e o registro de ações usam só o HMAC curto do IP (16 hexadecimais), com chave `JWT_SECRET`, que já existe na Vercel. Nenhuma variável nova. Se `JWT_SECRET` mudar, os hashes mudam: o limite recomeça do zero e o `ipHash` antigo deixa de bater com um IP conhecido (efeito aceitável). Regra completa: SISTEMA.md, R-AUD-08.
+
+**Dados antigos:** até o deploy deste ajuste, a coleção `ratelimits` guardava chaves `acao:IP`. Elas têm TTL, então **somem sozinhas em até 60 minutos depois do deploy** (a maior janela é a de "esqueci a senha", 1 h; o Mongo roda a limpeza a cada 60 s). Não é preciso migrar nada. Para conferir ou apagar na hora, o Marcos roda no PowerShell, a partir da pasta do blog-backend:
+
+```powershell
+node scripts/clean-ratelimit-ip.js --prod            # simulação: só conta por ação, não grava nem imprime IP
+node scripts/clean-ratelimit-ip.js --prod --apply    # apaga as chaves com IP cru
+```
+
+Apagar uma chave libera aquele IP da janela atual (efeito mínimo). Sem `--prod`, o script age no banco DEV.
+
+**Fora do nosso código:** o log de requisições da Vercel e o IP que o Atlas vê nas conexões são da plataforma, não do blog; o aplicativo não escreve IP em `console.*`.
+
 ## Backup e restauração (P-27 S1)
 
 **Por que importa:** o banco é o blog inteiro: posts, revisões, assinantes, envios e auditoria. Até 29/11/2026, o repositório não tinha nenhum backup nem teste de restauração.
