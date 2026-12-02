@@ -2,11 +2,46 @@
 
 Formato livre, mais recente primeiro. Mudança de regra de negócio também vai em `docs/SISTEMA.md`.
 
+## 02/12/2026 · Sitemap em índice, IndexNow do tema, monitor do llms-full e dependências
+
+- Sitemap em índice por tipo com `lastmod` real a partir do novo campo `contentUpdatedAt` (PR #64; flag `edicaoMenor`, script `backfill-content-updated-at.js`, `docs/OPERACAO.md`).
+- IndexNow também avisa a página do tema do post (PR #65).
+- Monitor do tamanho do `/llms-full.txt`: header `X-Llms-Full-Bytes` e item no email de pendências acima de 2 MB (PR #71, OPS-02).
+- Dependências: `websocket-driver` 0.8.3, por causa do `npm audit` crítico (PR #72); `mongodb-memory-server` 11.4.0 (PR #63).
+
+## 02/12/2026 · P-27 S2 · Limite de tentativas sem IP cru (LGPD)
+
+- `ratelimit.service` deixa de gravar o IP: a chave do `RateLimit` passa de `acao:IP` para `acao:<HMAC de 16 hex>`, o mesmo HMAC do `ipHash` do registro de ações (chave `JWT_SECRET`, sem variável nova). Vale para login, 2FA, esqueci a senha, inscrição, comentário, sugestão, engajamento, enquete, CSP e Cockpit. Contagens e janelas iguais; o TTL em `expiresAt` já existia.
+- Novo `app/utils/ipHash.js` (`hashIp`, antes dentro de `audit.service`, que segue exportando). A enquete deixa de montar a requisição falsa só para isso.
+- Novo `scripts/clean-ratelimit-ip.js` (simulação por padrão, `--apply` apaga) para chaves antigas com IP cru. Elas também somem sozinhas em até 60 min. `docs/OPERACAO.md`, seção "IP no banco".
+- Regra R-AUD-08 em `docs/SISTEMA.md`. Testes em `tests/security/ratelimit-ip.test.mjs`; `tests/cockpit/ingest.test.mjs` usa a chave com hash.
+
 ## 30/11/2026 · P-31 · Exportar posts para revisão (só leitura)
 
 - Novo: `scripts/export-posts.js` grava `<pasta>/<slug>/post.json` (formato do `import-draft`) e `content.html` dos posts com uma tag (ex.: `--tag em-revisao`) ou com os slugs dados. Só lê o banco. Não sobrescreve pasta existente sem `--force`, e dentro do repositório só aceita `content/`.
 - Motivo: o Cowork não consegue copiar o HTML pelo painel (a proteção do navegador barra), e a revisão da série de Google Ads precisa do texto fora do banco.
 - Testes: `tests/scripts/export-posts.test.mjs` (3).
+
+## 29/11/2026 · P-28 · Enquete anônima de 1 clique (backend)
+
+- Novo: coleção `polls` e rotas `/api/polls`. Público: `GET /:key` e `POST /:key/vote` (soma 1 na opção, atômico). Painel: `GET/POST /admin` e `PATCH/DELETE /admin/:id`, com registro de ações (`poll.create`, `poll.update`, `poll.delete`).
+- Anônimo por desenho: só a contagem por opção. Sem IP, cookie, user-agent nem hora de voto. Porcentagem só com 20 votos ou mais (`percentages: null` antes disso).
+- Limite de 5 votos por IP a cada 10 minutos, com o IP só como hash curto que expira sozinho.
+- Recurso novo `polls` em Recursos do blog (padrão ligado). Sanitizador: passa `<div data-poll="chave">`; outros `div` e `data-*` seguem removidos.
+- Regras em `docs/SISTEMA.md`, seção 27 (R-POLL-01 a 06). Testes em `tests/polls/polls.test.mjs`.
+- O front (`feat/lab-enquete`) usa estas rotas. **O backend vai antes do front.**
+
+## 02/12/2026 · update-published · data de conteúdo só com opção
+
+- `scripts/update-published.js` ganha `--avancar-data-conteudo`: com `--apply`, grava `contentUpdatedAt` = agora, só nos posts em que o texto lido mudou (título, conteúdo sem tags HTML, resumo, resposta direta, FAQ; mesma comparação do backfill). Só tags, tema, SEO ou links mantêm a data, e a simulação mostra o motivo (muda o `lastmod` do sitemap e o "Atualizado em" do `/llms-full.txt`). **Sem a opção a data não muda**, que já era o comportamento (o script nunca mexeu nesse campo); agora é regra explícita, documentada e testada.
+- Novo `--help`. A parte que fala com o banco virou `processItems`, testável com Mongo em memória.
+- `docs/OPERACAO.md` descreve a opção. Testes em `tests/scripts/update-published.test.mjs`.
+
+## 01/12/2026 · Dependência · opentype.js 2.0.0
+
+- Atualiza `opentype.js` de 1.3.4 para 2.0.0 (substitui o PR #62 do Dependabot).
+- Na 2.0.0, `path.toPathData(2)` às vezes escreve `NaN` no caminho (bug no arredondamento de números como 9.000000000000002). O sharp para de desenhar nesse ponto, e a capa automática saía com o rótulo e o rodapé cortados. `coverCard.service.js` agora monta o atributo `d` por conta própria, no mesmo formato da 1.x. A capa sai igual, pixel a pixel, à gerada com a 1.3.4.
+- Teste novo em `tests/utils/coverCard.test.mjs`: nenhum caminho com `NaN`.
 
 ## 29/11/2026 · P-27 S1 · Backup e teste de restauração
 

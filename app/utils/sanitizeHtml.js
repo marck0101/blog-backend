@@ -4,12 +4,16 @@ const sanitize = require("sanitize-html");
 // content/ produzem. Script, eventos (onerror=…), iframe, formulário e
 // javascript: somem. Se o editor ganhar um recurso novo (tabela, vídeo…), a
 // tag entra aqui, com teste em tests/security/sanitize-html.test.mjs.
+// Enquete (R-POLL-04): o único div permitido é o marcador <div data-poll="chave"></div>
+const POLL_KEY = /^[a-z0-9-]{3,60}$/;
+
 const OPTIONS = {
   allowedTags: [
     "p", "br", "h1", "h2", "h3", "h4", "h5", "h6",
     "strong", "b", "em", "i", "u", "s", "strike", "code", "pre", "blockquote",
     "ul", "ol", "li", "hr", "a", "img", "span",
     "table", "thead", "tbody", "tr", "th", "td", "figure", "figcaption",
+    "div", // só o marcador da enquete (data-poll) passa; outro div perde a tag e o texto fica
   ],
   allowedAttributes: {
     a: ["href", "target", "rel", "title"],
@@ -17,6 +21,7 @@ const OPTIONS = {
     ol: ["start"],
     code: ["class"],
     pre: ["class"],
+    div: ["data-poll"],
     "*": ["style"],
   },
   // style só com o que o editor usa: alinhamento e tamanho de imagem
@@ -34,6 +39,11 @@ const OPTIONS = {
   allowProtocolRelative: false,
   // Link que abre em outra aba não dá acesso à página do blog (window.opener)
   transformTags: {
+    div: (tagName, attribs) => {
+      const key = attribs["data-poll"];
+      if (typeof key === "string" && POLL_KEY.test(key)) return { tagName, attribs: { "data-poll": key } };
+      return { tagName: "", attribs: {} };
+    },
     a: (tagName, attribs) => {
       if (attribs.target === "_blank") {
         const rel = new Set((attribs.rel || "").split(/\s+/).filter(Boolean));
