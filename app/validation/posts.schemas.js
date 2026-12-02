@@ -49,6 +49,9 @@ const postBody = z.object({
   // Legado: o painel ainda manda junto com status
   published: z.boolean().optional(),
   plannedAt: dateInput.optional(),
+  // Correção técnica em lote (links, UTM): grava sem mudar a data de conteúdo
+  // (contentUpdatedAt, lastmod do sitemap). Não é gravado no post.
+  edicaoMenor: z.boolean().optional(),
 
   coverImage: text(2000).optional(),
   coverImageAlt: text(ALT_MAX).optional(),
