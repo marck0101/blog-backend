@@ -16,6 +16,12 @@ Formato livre, mais recente primeiro. Mudança de regra de negócio também vai 
 - Novo `scripts/clean-ratelimit-ip.js` (simulação por padrão, `--apply` apaga) para chaves antigas com IP cru. Elas também somem sozinhas em até 60 min. `docs/OPERACAO.md`, seção "IP no banco".
 - Regra R-AUD-08 em `docs/SISTEMA.md`. Testes em `tests/security/ratelimit-ip.test.mjs`; `tests/cockpit/ingest.test.mjs` usa a chave com hash.
 
+## 30/11/2026 · P-31 · Exportar posts para revisão (só leitura)
+
+- Novo: `scripts/export-posts.js` grava `<pasta>/<slug>/post.json` (formato do `import-draft`) e `content.html` dos posts com uma tag (ex.: `--tag em-revisao`) ou com os slugs dados. Só lê o banco. Não sobrescreve pasta existente sem `--force`, e dentro do repositório só aceita `content/`.
+- Motivo: o Cowork não consegue copiar o HTML pelo painel (a proteção do navegador barra), e a revisão da série de Google Ads precisa do texto fora do banco.
+- Testes: `tests/scripts/export-posts.test.mjs` (3).
+
 ## 29/11/2026 · P-28 · Enquete anônima de 1 clique (backend)
 
 - Novo: coleção `polls` e rotas `/api/polls`. Público: `GET /:key` e `POST /:key/vote` (soma 1 na opção, atômico). Painel: `GET/POST /admin` e `PATCH/DELETE /admin/:id`, com registro de ações (`poll.create`, `poll.update`, `poll.delete`).
