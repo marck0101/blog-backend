@@ -13,6 +13,7 @@ const Season = require("../models/season.model");
 const CATEGORIES = require("../config/categories");
 const CLUSTERS = require("../config/clusters");
 const { BLOG_FAQ, SEASONS_FAQ } = require("../config/siteFaq");
+const { contentDate } = require("../utils/contentDate");
 
 const SITE_URL = "https://blog.marck0101.com.br";
 // Sobre o autor: página fixa (muda só com deploy do front), sem lastmod
@@ -99,7 +100,7 @@ async function buildLlmsFull() {
   const [posts, seasons] = await Promise.all([
     BlogPost.find(PUBLISHED, {
       slug: 1, title: 1, excerpt: 1, directAnswer: 1, content: 1, category: 1, tags: 1,
-      season: 1, seasonOrder: 1, cluster: 1, isPillar: 1, faq: 1, readingMinutes: 1, publishedAt: 1, updatedAt: 1, seo: 1,
+      season: 1, seasonOrder: 1, cluster: 1, isPillar: 1, faq: 1, readingMinutes: 1, publishedAt: 1, contentUpdatedAt: 1, seo: 1,
     })
       .sort({ publishedAt: -1, _id: -1 })
       .lean(),
@@ -112,7 +113,7 @@ async function buildLlmsFull() {
     const meta = [
       `- URL: ${postLink(p)}`,
       `- Publicado em: ${dateBR(p.publishedAt)}`,
-      p.updatedAt && dateBR(p.updatedAt) !== dateBR(p.publishedAt) ? `- Atualizado em: ${dateBR(p.updatedAt)}` : "",
+      contentDate(p) && dateBR(contentDate(p)) !== dateBR(p.publishedAt) ? `- Atualizado em: ${dateBR(contentDate(p))}` : "",
       `- Categoria: ${categoryLabel(p.category)}`,
       p.season && seasonTitle.has(p.season)
         ? `- Season: ${seasonTitle.get(p.season)}${p.seasonOrder ? ` (episódio ${p.seasonOrder})` : ""}`

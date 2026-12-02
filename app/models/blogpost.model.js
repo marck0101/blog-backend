@@ -163,6 +163,10 @@ const BlogPostSchema = new mongoose.Schema(
       excludeMembers: { type: Boolean, default: false },
     },
     publishedAt: Date,
+    // Última vez que mudou o que o leitor lê (título, texto, resumo, resposta direta,
+    // FAQ). Na primeira publicação vale publishedAt. Não confundir com updatedAt, que
+    // muda em qualquer gravação. Alimenta o lastmod do sitemap (app/utils/contentDate.js).
+    contentUpdatedAt: { type: Date, default: null },
 
     // Post no LinkedIn (perfil pessoal), preparado junto com o artigo.
     // Sai na publicação: texto + imagem próprios, link do artigo no 1º comentário.

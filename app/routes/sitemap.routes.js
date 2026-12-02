@@ -5,14 +5,19 @@ const BlogPost = require("../models/blogpost.model");
 const Season = require("../models/season.model");
 const CATEGORIES = require("../config/categories");
 const CLUSTERS = require("../config/clusters");
+const { contentDate } = require("../utils/contentDate");
 const { indexNowKey } = require("../services/indexnow.service");
 
 const SITE_URL = "https://blog.marck0101.com.br";
 
 // "/" redireciona para "/blog" — só URLs canônicas entram no sitemap.
-// changefreq/priority são ignorados pelo Google; lastmod é o que importa.
-const STATIC_PAGES = [{ loc: `${SITE_URL}/blog` }, { loc: `${SITE_URL}/pre-diagnostico` }];
-// Sobre o autor: página fixa (muda só com deploy do front), sem lastmod
+// Sem changefreq/priority (o Google ignora); lastmod só quando há data real.
+// /sitemap.xml é um índice por tipo: /sitemap-posts.xml, /sitemap-temas.xml e
+// /sitemap-paginas.xml. O lastmod de um post é a data de conteúdo
+// (contentUpdatedAt, senão publishedAt), nunca o updatedAt do Mongo nem a data
+// do build: gravação técnica (links, UTM) não pode dizer "mudou".
+const PRE_DIAGNOSTICO_URL = `${SITE_URL}/pre-diagnostico`;
+// Páginas fixas (mudam só com deploy do front): sem data real, sem lastmod
 const ABOUT_URL = `${SITE_URL}/sobre`;
 
 function escapeXml(str) {
@@ -36,62 +41,114 @@ function urlEntry(loc, lastmod) {
   </url>`;
 }
 
-router.get("/sitemap.xml", async (req, res) => {
-  try {
-    await connectDB();
+const maxDate = (dates) => {
+  const valid = dates.filter(Boolean).map((d) => new Date(d).getTime());
+  return valid.length ? new Date(Math.max(...valid)) : null;
+};
 
-    const posts = await BlogPost.find(
-      { published: true, deletedAt: null },
-      { slug: 1, updatedAt: 1, publishedAt: 1, season: 1, cluster: 1 }
-    ).sort({ publishedAt: -1 });
+function sitemapEntry(loc, lastmod) {
+  return `
+  <sitemap>
+    <loc>${escapeXml(loc)}</loc>${lastmod ? `
+    <lastmod>${toW3CDate(lastmod)}</lastmod>` : ""}
+  </sitemap>`;
+}
 
-    // Seasons entram só se têm episódio publicado; lastmod = episódio mais recente
-    const seasonLastmod = new Map();
-    for (const p of posts) {
-      if (p.season && !seasonLastmod.has(p.season)) seasonLastmod.set(p.season, p.updatedAt || p.publishedAt);
-    }
-    const seasons = await Season.find({ slug: { $in: [...seasonLastmod.keys()] } }, { slug: 1 }).lean();
-    const seasonEntries = seasons.length
-      ? urlEntry(`${SITE_URL}/seasons`, toW3CDate(Math.max(...seasons.map((x) => new Date(seasonLastmod.get(x.slug))))) ) +
-        seasons.map((x) => urlEntry(`${SITE_URL}/seasons/${x.slug}`, toW3CDate(seasonLastmod.get(x.slug)))).join("")
-      : "";
-
-    // Temas (R-CLU-03): só os que têm post publicado; lastmod = post mais recente do tema
-    const clusterLastmod = new Map();
-    for (const p of posts) {
-      if (p.cluster && !clusterLastmod.has(p.cluster)) clusterLastmod.set(p.cluster, p.updatedAt || p.publishedAt);
-    }
-    const clusterEntries = CLUSTERS.filter((c) => clusterLastmod.has(c.slug))
-      .map((c) => urlEntry(`${SITE_URL}/temas/${c.slug}`, toW3CDate(clusterLastmod.get(c.slug))))
-      .join("");
-
-    const latest = posts[0]
-      ? toW3CDate(posts[0].updatedAt || posts[0].publishedAt)
-      : null;
-
-    const staticEntries = STATIC_PAGES.map(({ loc }) => urlEntry(loc, latest)).join("");
-
-    const postEntries = posts
-      .map((post) =>
-        urlEntry(
-          `${SITE_URL}/blog/${post.slug}`,
-          toW3CDate(post.updatedAt || post.publishedAt)
-        )
-      )
-      .join("");
-
-    const xml = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${staticEntries}${urlEntry(ABOUT_URL)}${clusterEntries}${seasonEntries}${postEntries}
+const urlsetXml = (entries) => `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${entries.map((e) => urlEntry(e.loc, e.lastmod ? toW3CDate(e.lastmod) : null)).join("")}
 </urlset>`;
 
-    res.setHeader("Content-Type", "application/xml; charset=utf-8");
-    res.setHeader("Cache-Control", "public, max-age=0, s-maxage=3600, stale-while-revalidate=86400");
-    res.send(xml);
+/**
+ * Entradas de cada sitemap filho, já com o lastmod real (Date ou null).
+ * Temas e seasons só entram se têm post publicado; a data deles é a do post
+ * mais recente (por data de conteúdo).
+ */
+async function sitemapSections() {
+  await connectDB();
+  const rows = await BlogPost.find(
+    { published: true, deletedAt: null },
+    { slug: 1, contentUpdatedAt: 1, publishedAt: 1, season: 1, cluster: 1 }
+  )
+    .sort({ publishedAt: -1 })
+    .lean();
+  const posts = rows.map((p) => ({ ...p, lastmod: contentDate(p) }));
+
+  const latestBy = (key) => {
+    const map = new Map();
+    for (const p of posts) {
+      if (!p[key]) continue;
+      map.set(p[key], maxDate([map.get(p[key]), p.lastmod]));
+    }
+    return map;
+  };
+
+  const seasonLastmod = latestBy("season");
+  const seasons = await Season.find({ slug: { $in: [...seasonLastmod.keys()] } }, { slug: 1 }).lean();
+  const clusterLastmod = latestBy("cluster");
+
+  const paginas = [
+    { loc: `${SITE_URL}/blog`, lastmod: maxDate(posts.map((p) => p.lastmod)) },
+    { loc: PRE_DIAGNOSTICO_URL },
+    { loc: ABOUT_URL },
+  ];
+  const temas = [
+    ...CLUSTERS.filter((c) => clusterLastmod.has(c.slug)).map((c) => ({
+      loc: `${SITE_URL}/temas/${c.slug}`,
+      lastmod: clusterLastmod.get(c.slug),
+    })),
+    ...(seasons.length
+      ? [
+          { loc: `${SITE_URL}/seasons`, lastmod: maxDate(seasons.map((x) => seasonLastmod.get(x.slug))) },
+          ...seasons.map((x) => ({ loc: `${SITE_URL}/seasons/${x.slug}`, lastmod: seasonLastmod.get(x.slug) })),
+        ]
+      : []),
+  ];
+  const postEntries = posts.map((p) => ({ loc: `${SITE_URL}/blog/${p.slug}`, lastmod: p.lastmod }));
+
+  return { posts: postEntries, temas, paginas };
+}
+
+function sendXml(res, xml) {
+  res.setHeader("Content-Type", "application/xml; charset=utf-8");
+  res.setHeader("Cache-Control", "public, max-age=0, s-maxage=3600, stale-while-revalidate=86400");
+  res.send(xml);
+}
+
+// Índice: um filho por tipo; o lastmod do filho é o maior lastmod dentro dele
+router.get("/sitemap.xml", async (req, res) => {
+  try {
+    const sections = await sitemapSections();
+    const children = [
+      ["sitemap-posts.xml", sections.posts],
+      ["sitemap-temas.xml", sections.temas],
+      ["sitemap-paginas.xml", sections.paginas],
+    ];
+    const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${children
+      .map(([file, entries]) => sitemapEntry(`${SITE_URL}/${file}`, maxDate(entries.map((e) => e.lastmod))))
+      .join("")}
+</sitemapindex>`;
+    sendXml(res, xml);
   } catch (err) {
     console.error("[SITEMAP]", err);
     res.status(500).send("Erro ao gerar sitemap");
   }
 });
+
+for (const [file, section] of [
+  ["/sitemap-posts.xml", "posts"],
+  ["/sitemap-temas.xml", "temas"],
+  ["/sitemap-paginas.xml", "paginas"],
+]) {
+  router.get(file, async (req, res) => {
+    try {
+      sendXml(res, urlsetXml((await sitemapSections())[section]));
+    } catch (err) {
+      console.error("[SITEMAP]", err);
+      res.status(500).send("Erro ao gerar sitemap");
+    }
+  });
+}
 
 router.get("/rss.xml", async (req, res) => {
   try {
