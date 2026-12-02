@@ -2,6 +2,15 @@
 
 Formato livre, mais recente primeiro. Mudança de regra de negócio também vai em `docs/SISTEMA.md`.
 
+## 29/11/2026 · P-28 · Enquete anônima de 1 clique (backend)
+
+- Novo: coleção `polls` e rotas `/api/polls`. Público: `GET /:key` e `POST /:key/vote` (soma 1 na opção, atômico). Painel: `GET/POST /admin` e `PATCH/DELETE /admin/:id`, com registro de ações (`poll.create`, `poll.update`, `poll.delete`).
+- Anônimo por desenho: só a contagem por opção. Sem IP, cookie, user-agent nem hora de voto. Porcentagem só com 20 votos ou mais (`percentages: null` antes disso).
+- Limite de 5 votos por IP a cada 10 minutos, com o IP só como hash curto que expira sozinho.
+- Recurso novo `polls` em Recursos do blog (padrão ligado). Sanitizador: passa `<div data-poll="chave">`; outros `div` e `data-*` seguem removidos.
+- Regras em `docs/SISTEMA.md`, seção 27 (R-POLL-01 a 06). Testes em `tests/polls/polls.test.mjs`.
+- O front (`feat/lab-enquete`) usa estas rotas. **O backend vai antes do front.**
+
 ## 02/12/2026 · update-published · data de conteúdo só com opção
 
 - `scripts/update-published.js` ganha `--avancar-data-conteudo`: com `--apply`, grava `contentUpdatedAt` = agora, só nos posts em que o texto lido mudou (título, conteúdo sem tags HTML, resumo, resposta direta, FAQ; mesma comparação do backfill). Só tags, tema, SEO ou links mantêm a data, e a simulação mostra o motivo (muda o `lastmod` do sitemap e o "Atualizado em" do `/llms-full.txt`). **Sem a opção a data não muda**, que já era o comportamento (o script nunca mexeu nesse campo); agora é regra explícita, documentada e testada.
