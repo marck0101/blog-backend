@@ -83,10 +83,12 @@ describe("update-published: data de conteúdo (contentUpdatedAt)", () => {
 
   it("com a opção: grava o conteúdo e contentUpdatedAt = agora", async () => {
     const { id, items } = await seed();
+    const log = vi.spyOn(console, "log").mockImplementation(() => {});
     await processItems(items, { apply: true, advanceContentDate: true, now });
     const saved = await models.BlogPost.findById(id).lean();
     expect(saved.content).toContain("texto novo");
     expect(saved.contentUpdatedAt).toEqual(now);
+    expect(log.mock.calls.flat().join(" ")).toContain("texto mudou");
   });
 
   it("simulação com a opção não grava nada", async () => {
@@ -94,6 +96,27 @@ describe("update-published: data de conteúdo (contentUpdatedAt)", () => {
     await processItems(items, { apply: false, advanceContentDate: true, now });
     const saved = await models.BlogPost.findById(id).lean();
     expect(saved.content).toContain("texto antigo");
+    expect(saved.contentUpdatedAt).toEqual(before);
+  });
+
+  it("com a opção, mudança só de tags/tema/metadados não avança a data", async () => {
+    const post = await createPost({ title: "Post C", status: "published", publishedAt: before, contentUpdatedAt: before, content: "<p>igual</p>", tags: ["a"] });
+    const items = [loadPublished(folder({ slug: post.slug, status: "published", tags: ["a", "b"] }, "<p>igual</p>"))];
+    const log = vi.spyOn(console, "log").mockImplementation(() => {});
+    const summary = await processItems(items, { apply: true, advanceContentDate: true, now });
+    expect(summary.updated).toBe(1);
+    const saved = await models.BlogPost.findById(post._id).lean();
+    expect(saved.tags).toEqual(["a", "b"]);
+    expect(saved.contentUpdatedAt).toEqual(before);
+    expect(log.mock.calls.flat().join(" ")).toContain("só metadados: data mantida");
+  });
+
+  it("com a opção, só link novo no texto (mesmo texto lido) não avança a data", async () => {
+    const post = await createPost({ title: "Post D", status: "published", publishedAt: before, contentUpdatedAt: before, content: "<p>veja a página</p>" });
+    const items = [loadPublished(folder({ slug: post.slug, status: "published" }, '<p>veja <a href="/blog/x">a página</a></p>'))];
+    await processItems(items, { apply: true, advanceContentDate: true, now });
+    const saved = await models.BlogPost.findById(post._id).lean();
+    expect(saved.content).toContain("<a ");
     expect(saved.contentUpdatedAt).toEqual(before);
   });
 

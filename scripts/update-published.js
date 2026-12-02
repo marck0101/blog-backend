@@ -16,7 +16,8 @@
  *   post.json: tema, pilar, tags, resposta direta e FAQ (scripts/post-meta.js).
  *   Título, slug, resumo, datas e status nunca mudam.
  * - contentUpdatedAt (data de conteúdo do sitemap e do /llms-full.txt) NÃO muda por padrão.
- *   Só avança, para a data atual, nos posts que o script atualiza e só com --avancar-data-conteudo
+ *   Só avança, para a data atual, nos posts em que o texto lido mudou (título, conteúdo, resumo,
+ *   resposta direta, FAQ; mesma comparação do backfill) e só com --avancar-data-conteudo
  *   (decisão explícita: correção técnica não conta como atualização para o leitor e o Google).
  * - Recusa conteúdo com "[A COMPLETAR" ou nota de rascunho.
  * - Guarda a versão anterior no histórico de revisões, então dá para restaurar pelo painel.
@@ -31,6 +32,7 @@ const revisions = require("../app/services/postRevision.service");
 const { seoFields } = require("./post-meta");
 const { sanitizeHtml } = require("../app/utils/sanitizeHtml");
 const { normalizeTags } = require("../app/utils/tags");
+const { readable } = require("./backfill-content-updated-at");
 
 const CONTENT_DIR = path.join(__dirname, "..", "content");
 const FORBIDDEN = [/\[A COMPLETAR/i, /\[RASCUNHO/i, /\[INTERNO/i];
@@ -46,7 +48,9 @@ Opções:
   --apply                  grava no banco (padrão: simulação)
   --prod                   usa o banco de PRODUÇÃO (MONGO_URI_PROD)
   ${OPT_DATE}
-                           grava contentUpdatedAt = agora nos posts atualizados
+                           grava contentUpdatedAt = agora, só nos posts em que o
+                           texto lido mudou (título, conteúdo, resumo, resposta
+                           direta ou FAQ). Só tags, tema, SEO ou links: data mantida.
                            (muda o lastmod do sitemap e o "Atualizado em" do
                            /llms-full.txt). Sem esta opção a data de conteúdo
                            NUNCA muda.
@@ -122,8 +126,13 @@ async function processItems(items, { apply = false, advanceContentDate = false, 
       continue;
     }
     if (advanceContentDate) {
-      changes.contentUpdatedAt = now;
-      lines.push(`contentUpdatedAt: ${JSON.stringify(post.contentUpdatedAt ?? null)} → ${JSON.stringify(now)}`);
+      // Mesma comparação do backfill: só o texto lido (título, conteúdo sem tags HTML, resumo, resposta direta, FAQ)
+      if (readable(post) !== readable({ ...post, ...changes })) {
+        changes.contentUpdatedAt = now;
+        lines.push(`contentUpdatedAt: ${JSON.stringify(post.contentUpdatedAt ?? null)} → ${JSON.stringify(now)} (texto mudou)`);
+      } else {
+        lines.push("contentUpdatedAt: mantido (só metadados: data mantida)");
+      }
     }
     console.log(`  ${apply ? "atualizar" : "mudaria  "}  ${slug}`);
     for (const line of lines) console.log(`               ${line}`);
