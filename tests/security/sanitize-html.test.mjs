@@ -123,3 +123,17 @@ describe("sanitizeHtml: enquete", () => {
     );
   });
 });
+// OPS-03 (02/12/2026): sanitize-html 2.18.2 com htmlparser2 10 (override, CommonJS na Vercel).
+// Payloads dos avisos GHSA-jxwj-j7wr-gfrw, GHSA-x3q4-9hxx-gx8m, GHSA-cv27-6wvh-8x7j e GHSA-2rjc-9xvg-45j7.
+describe("sanitizeHtml: avisos do sanitize-html 2.17", () => {
+  it.each([
+    '<textarea></textarea/><img src=x onerror=alert(1)></textarea>',
+    '<p><noscript></p><img src=x onerror=alert(1)></noscript></p>',
+    '<meta http-equiv="refresh" content="0;url=javascript:alert(1)">',
+    '<![CDATA[<noscript>]]><img src=x onerror=alert(1)>',
+    '<svg><a><animate attributeName="href" values="javascript:alert(1)"/><text>x</text></a></svg>',
+  ])("não deixa evento nem javascript: %s", (html) => {
+    const out = sanitizeHtml(html);
+    expect(out).not.toMatch(/onerror|javascript:|<meta|<noscript|<svg|<textarea/i);
+  });
+});

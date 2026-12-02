@@ -8,6 +8,7 @@ Formato livre, mais recente primeiro. Mudança de regra de negócio também vai 
 - IndexNow também avisa a página do tema do post (PR #65).
 - Monitor do tamanho do `/llms-full.txt`: header `X-Llms-Full-Bytes` e item no email de pendências acima de 2 MB (PR #71, OPS-02).
 - Dependências: `websocket-driver` 0.8.3, por causa do `npm audit` crítico (PR #72); `mongodb-memory-server` 11.4.0 (PR #63).
+- Dependências: `sanitize-html` 2.17.5 → 2.18.2 (4 avisos moderados de XSS), com `overrides` que mantém o `htmlparser2` 10 (CommonJS); o 12 é só ESM e derruba a API na Vercel (ver 85526b5). Saída idêntica nos 75 arquivos de `content/`; o teste de boot da Vercel passa. Payloads dos avisos em `tests/security/sanitize-html.test.mjs`. Ao subir o runtime da Vercel para aceitar `require()` de ESM, tirar o override.
 
 ## 02/12/2026 · P-27 S2 · Limite de tentativas sem IP cru (LGPD)
 
