@@ -39,6 +39,12 @@ do front ficam em `Front Admin/blog-panel/docs/OPERACAO.md`.
   do campo: `npx cross-env NODE_ENV=production node scripts/backfill-content-updated-at.js`
   (dry run; `--apply` grava; também como `npm run backfill:content-updated-at`). Deploy: backend
   antes do front.
+  **Script `scripts/update-published.js`** (aplica `content.html` e SEO do `post.json` em posts publicados):
+  por padrão **não mexe** em `contentUpdatedAt`, então o sitemap e o `/llms-full.txt` continuam com a
+  data anterior. Para avançar a data (mudança que o leitor percebe), rode com
+  `--avancar-data-conteudo` junto de `--apply`: grava a data atual só nos posts que o script
+  realmente atualiza (post sem mudança fica como está). Sem `--apply` a simulação mostra a linha
+  `contentUpdatedAt`. `--help` lista as opções.
 - Só entra conteúdo público: post publicado e fora da lixeira, season com ao
   menos um episódio publicado. Qualquer campo novo nesses arquivos precisa
   respeitar o mesmo filtro.

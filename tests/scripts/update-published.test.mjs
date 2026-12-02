@@ -2,10 +2,11 @@ import { createRequire } from "node:module";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { createPost, models } from "../helpers.mjs";
 
 const require = createRequire(import.meta.url);
-const { loadPublished, diff } = require("../../scripts/update-published");
+const { loadPublished, diff, processItems, main, HELP } = require("../../scripts/update-published");
 
 const dirs = [];
 function folder(meta, html) {
@@ -57,5 +58,57 @@ describe("update-published: o que muda", () => {
 
   it("nada diferente: nada a fazer", () => {
     expect(diff({ cluster: null, tags: [] }, { cluster: null, tags: [] }).lines).toEqual([]);
+  });
+});
+
+describe("update-published: data de conteúdo (contentUpdatedAt)", () => {
+  const before = new Date("2026-05-01T12:00:00Z");
+  const now = new Date("2026-12-02T15:00:00Z");
+
+  async function seed() {
+    const post = await createPost({ title: "Post A", status: "published", publishedAt: before, contentUpdatedAt: before, content: "<p>texto antigo do post</p>" });
+    const { slug } = post;
+    const dir = folder({ slug, status: "published" }, "<p>texto novo do post</p>");
+    return { id: post._id, items: [loadPublished(dir)] };
+  }
+
+  it("sem a opção: grava o conteúdo e NÃO muda contentUpdatedAt", async () => {
+    const { id, items } = await seed();
+    const summary = await processItems(items, { apply: true, now });
+    expect(summary.updated).toBe(1);
+    const saved = await models.BlogPost.findById(id).lean();
+    expect(saved.content).toContain("texto novo");
+    expect(saved.contentUpdatedAt).toEqual(before);
+  });
+
+  it("com a opção: grava o conteúdo e contentUpdatedAt = agora", async () => {
+    const { id, items } = await seed();
+    await processItems(items, { apply: true, advanceContentDate: true, now });
+    const saved = await models.BlogPost.findById(id).lean();
+    expect(saved.content).toContain("texto novo");
+    expect(saved.contentUpdatedAt).toEqual(now);
+  });
+
+  it("simulação com a opção não grava nada", async () => {
+    const { id, items } = await seed();
+    await processItems(items, { apply: false, advanceContentDate: true, now });
+    const saved = await models.BlogPost.findById(id).lean();
+    expect(saved.content).toContain("texto antigo");
+    expect(saved.contentUpdatedAt).toEqual(before);
+  });
+
+  it("post sem mudança não tem a data avançada, mesmo com a opção", async () => {
+    const post = await createPost({ title: "Post B", status: "published", publishedAt: before, contentUpdatedAt: before, content: "<p>igual</p>" });
+    const items = [loadPublished(folder({ slug: post.slug, status: "published" }, "<p>igual</p>"))];
+    const summary = await processItems(items, { apply: true, advanceContentDate: true, now });
+    expect(summary.unchanged).toBe(1);
+    expect((await models.BlogPost.findById(post._id).lean()).contentUpdatedAt).toEqual(before);
+  });
+
+  it("--help mostra a opção e não conecta nem grava", async () => {
+    const log = vi.spyOn(console, "log").mockImplementation(() => {});
+    expect(await main(["--help"])).toBeNull();
+    expect(log.mock.calls.flat().join(" ")).toContain("--avancar-data-conteudo");
+    expect(HELP).toMatch(/NUNCA muda/);
   });
 });

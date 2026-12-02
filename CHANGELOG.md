@@ -2,6 +2,12 @@
 
 Formato livre, mais recente primeiro. Mudança de regra de negócio também vai em `docs/SISTEMA.md`.
 
+## 02/12/2026 · update-published · data de conteúdo só com opção
+
+- `scripts/update-published.js` ganha `--avancar-data-conteudo`: com `--apply`, grava `contentUpdatedAt` = agora nos posts que o script atualiza (muda o `lastmod` do sitemap e o "Atualizado em" do `/llms-full.txt`). **Sem a opção a data não muda**, que já era o comportamento (o script nunca mexeu nesse campo); agora é regra explícita, documentada e testada.
+- Novo `--help`. A parte que fala com o banco virou `processItems`, testável com Mongo em memória.
+- `docs/OPERACAO.md` descreve a opção. Testes em `tests/scripts/update-published.test.mjs`.
+
 ## 01/12/2026 · Dependência · opentype.js 2.0.0
 
 - Atualiza `opentype.js` de 1.3.4 para 2.0.0 (substitui o PR #62 do Dependabot).
