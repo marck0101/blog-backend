@@ -2,6 +2,13 @@
 
 Formato livre, mais recente primeiro. Mudança de regra de negócio também vai em `docs/SISTEMA.md`.
 
+## 02/12/2026 · P-27 S2 · Limite de tentativas sem IP cru (LGPD)
+
+- `ratelimit.service` deixa de gravar o IP: a chave do `RateLimit` passa de `acao:IP` para `acao:<HMAC de 16 hex>`, o mesmo HMAC do `ipHash` do registro de ações (chave `JWT_SECRET`, sem variável nova). Vale para login, 2FA, esqueci a senha, inscrição, comentário, sugestão, engajamento, enquete, CSP e Cockpit. Contagens e janelas iguais; o TTL em `expiresAt` já existia.
+- Novo `app/utils/ipHash.js` (`hashIp`, antes dentro de `audit.service`, que segue exportando). A enquete deixa de montar a requisição falsa só para isso.
+- Novo `scripts/clean-ratelimit-ip.js` (simulação por padrão, `--apply` apaga) para chaves antigas com IP cru. Elas também somem sozinhas em até 60 min. `docs/OPERACAO.md`, seção "IP no banco".
+- Regra R-AUD-08 em `docs/SISTEMA.md`. Testes em `tests/security/ratelimit-ip.test.mjs`; `tests/cockpit/ingest.test.mjs` usa a chave com hash.
+
 ## 29/11/2026 · P-28 · Enquete anônima de 1 clique (backend)
 
 - Novo: coleção `polls` e rotas `/api/polls`. Público: `GET /:key` e `POST /:key/vote` (soma 1 na opção, atômico). Painel: `GET/POST /admin` e `PATCH/DELETE /admin/:id`, com registro de ações (`poll.create`, `poll.update`, `poll.delete`).
