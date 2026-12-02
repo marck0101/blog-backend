@@ -291,7 +291,7 @@ Itens anotados em paralelo, na `main`, durante o trabalho de SEO/IA. Regras de o
   - **Plano ao receber o aviso:** dividir por ano (`/llms-full-2026.txt`) e listar as partes no
     `/llms.txt`, ou gerar estático na publicação (Storage/Blob).
 
-- [ ] **OPS-03 · Aviso moderado em `uuid` (via firebase-admin)** · `blog-backend` · P · monitorar
+- [x] **OPS-03 · Aviso moderado em `uuid` (via firebase-admin)** · `blog-backend` · P · 02/12/2026: o `uuid` saiu do `npm audit` com o `firebase-admin` 14.5.1; o aviso que sobrava era do `sanitize-html` (2.18.2 com override do `htmlparser2` 10). `npm audit --omit=dev`: 0.
   - `npm audit --omit=dev` aponta avisos moderados do `uuid@9` que vem do `firebase-admin`.
     Não usamos `uuid` diretamente; risco baixo.
   - Caminho: atualizar o `firebase-admin` quando sair versão corrigida. **Não** rodar
