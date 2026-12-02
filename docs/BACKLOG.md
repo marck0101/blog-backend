@@ -280,12 +280,16 @@ Itens anotados em paralelo, na `main`, durante o trabalho de SEO/IA. Regras de o
   - Caminho: a API vira dona do texto (ex.: `GET /api/site/faq` ou campo no painel) e o
     front e o prerender consomem de lá. Dá para começar só servindo `siteFaq.js`.
 
-- [ ] **OPS-02 · Tamanho do `/llms-full.txt`** · `blog-backend` · P · monitorar
-  - Cresce ~10 KB por post (114 KB com 10 posts em 06/11/2026). A Vercel limita a resposta
-    de uma função a 4,5 MB (~400 posts no ritmo atual).
-  - Caminho: passando de ~2 MB, gerar estático na publicação (Storage/Blob) ou dividir por
-    ano (`/llms-full-2026.txt`) e listar as partes no `/llms.txt`. Código em
-    `app/routes/sitemap.routes.js`.
+- [ ] **OPS-02 · Tamanho do `/llms-full.txt`** · `blog-backend` · P · monitor no ar
+  - Cresce ~10 a 16 KB por post (114 KB com 10 posts em 06/11/2026; 221 KB com 14 posts em
+    01/12/2026). A Vercel limita a resposta de uma função a 4,5 MB (~280 a 400 posts).
+  - **Monitor (feito):** a montagem fica em `app/services/llms.service.js`. A resposta traz o
+    header `X-Llms-Full-Bytes` (bytes UTF-8) e a rotina diária mede o arquivo: a partir de
+    `LLMS_FULL_WARN_BYTES` (2 MB) entra o item "llms-full.txt grande" no email de pendências
+    (`alerts.service`) e um aviso no log da função. Testes em `tests/site/llms-full-size.test.mjs`
+    (inclui a guarda do acréscimo por post além do texto).
+  - **Plano ao receber o aviso:** dividir por ano (`/llms-full-2026.txt`) e listar as partes no
+    `/llms.txt`, ou gerar estático na publicação (Storage/Blob).
 
 - [ ] **OPS-03 · Aviso moderado em `uuid` (via firebase-admin)** · `blog-backend` · P · monitorar
   - `npm audit --omit=dev` aponta avisos moderados do `uuid@9` que vem do `firebase-admin`.

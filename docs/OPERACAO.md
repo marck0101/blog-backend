@@ -30,9 +30,23 @@ do front ficam em `Front Admin/blog-panel/docs/OPERACAO.md`.
   todos os posts publicados) são gerados do banco a cada acesso, em
   `app/routes/sitemap.routes.js`. Publicar um post já atualiza os dois; a
   CDN guarda por até 5 minutos. **Não existe passo manual.**
+- **Sitemap em índice por tipo:** `/sitemap.xml` lista `/sitemap-posts.xml`,
+  `/sitemap-temas.xml` (temas e seasons) e `/sitemap-paginas.xml`. O `lastmod` vem de
+  `contentUpdatedAt` (senão `publishedAt`), a data da última mudança em título, texto, resumo,
+  resposta direta ou FAQ; nunca do `updatedAt`. `/pre-diagnostico` e `/sobre` não têm `lastmod`.
+  Correção técnica em lote (links, UTM) pelo painel/API: mande `edicaoMenor: true` no
+  `PUT /api/posts/:id` (ou no corpo do restaurar versão) e a data não muda. Posts publicados antes
+  do campo: `npx cross-env NODE_ENV=production node scripts/backfill-content-updated-at.js`
+  (dry run; `--apply` grava; também como `npm run backfill:content-updated-at`). Deploy: backend
+  antes do front.
 - Só entra conteúdo público: post publicado e fora da lixeira, season com ao
   menos um episódio publicado. Qualquer campo novo nesses arquivos precisa
   respeitar o mesmo filtro.
+- **Tamanho do `/llms-full.txt` (OPS-02):** a Vercel corta a resposta em 4,5 MB. Conferir com
+  `curl -sI https://api.blog.marck0101.com.br/llms-full.txt` (header `X-Llms-Full-Bytes`).
+  Passando de 2 MB (`LLMS_FULL_WARN_BYTES` em `app/services/llms.service.js`), o email
+  diário de pendências traz "llms-full.txt grande": é a hora de dividir por ano (ver
+  `docs/BACKLOG.md`). A montagem do texto mora nesse service; a rota só serve.
 - `app/config/siteFaq.js` é a **fonte única** do FAQ da home e de `/seasons`
   (OPS-01). Sai em `GET /api/site/faq` (público, CDN 1h) e alimenta o
   `/llms-full.txt`. O front lê daí na página, no schema FAQPage e no prerender,
