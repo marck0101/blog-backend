@@ -2,6 +2,63 @@
 
 Formato livre, mais recente primeiro. Mudança de regra de negócio também vai em `docs/SISTEMA.md`.
 
+## 02/12/2026 · Sitemap em índice, IndexNow do tema, monitor do llms-full e dependências
+
+- Sitemap em índice por tipo com `lastmod` real a partir do novo campo `contentUpdatedAt` (PR #64; flag `edicaoMenor`, script `backfill-content-updated-at.js`, `docs/OPERACAO.md`).
+- IndexNow também avisa a página do tema do post (PR #65).
+- Monitor do tamanho do `/llms-full.txt`: header `X-Llms-Full-Bytes` e item no email de pendências acima de 2 MB (PR #71, OPS-02).
+- Dependências: `websocket-driver` 0.8.3, por causa do `npm audit` crítico (PR #72); `mongodb-memory-server` 11.4.0 (PR #63).
+
+## 02/12/2026 · P-27 S2 · Limite de tentativas sem IP cru (LGPD)
+
+- `ratelimit.service` deixa de gravar o IP: a chave do `RateLimit` passa de `acao:IP` para `acao:<HMAC de 16 hex>`, o mesmo HMAC do `ipHash` do registro de ações (chave `JWT_SECRET`, sem variável nova). Vale para login, 2FA, esqueci a senha, inscrição, comentário, sugestão, engajamento, enquete, CSP e Cockpit. Contagens e janelas iguais; o TTL em `expiresAt` já existia.
+- Novo `app/utils/ipHash.js` (`hashIp`, antes dentro de `audit.service`, que segue exportando). A enquete deixa de montar a requisição falsa só para isso.
+- Novo `scripts/clean-ratelimit-ip.js` (simulação por padrão, `--apply` apaga) para chaves antigas com IP cru. Elas também somem sozinhas em até 60 min. `docs/OPERACAO.md`, seção "IP no banco".
+- Regra R-AUD-08 em `docs/SISTEMA.md`. Testes em `tests/security/ratelimit-ip.test.mjs`; `tests/cockpit/ingest.test.mjs` usa a chave com hash.
+
+## 29/11/2026 · P-28 · Enquete anônima de 1 clique (backend)
+
+- Novo: coleção `polls` e rotas `/api/polls`. Público: `GET /:key` e `POST /:key/vote` (soma 1 na opção, atômico). Painel: `GET/POST /admin` e `PATCH/DELETE /admin/:id`, com registro de ações (`poll.create`, `poll.update`, `poll.delete`).
+- Anônimo por desenho: só a contagem por opção. Sem IP, cookie, user-agent nem hora de voto. Porcentagem só com 20 votos ou mais (`percentages: null` antes disso).
+- Limite de 5 votos por IP a cada 10 minutos, com o IP só como hash curto que expira sozinho.
+- Recurso novo `polls` em Recursos do blog (padrão ligado). Sanitizador: passa `<div data-poll="chave">`; outros `div` e `data-*` seguem removidos.
+- Regras em `docs/SISTEMA.md`, seção 27 (R-POLL-01 a 06). Testes em `tests/polls/polls.test.mjs`.
+- O front (`feat/lab-enquete`) usa estas rotas. **O backend vai antes do front.**
+
+## 02/12/2026 · update-published · data de conteúdo só com opção
+
+- `scripts/update-published.js` ganha `--avancar-data-conteudo`: com `--apply`, grava `contentUpdatedAt` = agora, só nos posts em que o texto lido mudou (título, conteúdo sem tags HTML, resumo, resposta direta, FAQ; mesma comparação do backfill). Só tags, tema, SEO ou links mantêm a data, e a simulação mostra o motivo (muda o `lastmod` do sitemap e o "Atualizado em" do `/llms-full.txt`). **Sem a opção a data não muda**, que já era o comportamento (o script nunca mexeu nesse campo); agora é regra explícita, documentada e testada.
+- Novo `--help`. A parte que fala com o banco virou `processItems`, testável com Mongo em memória.
+- `docs/OPERACAO.md` descreve a opção. Testes em `tests/scripts/update-published.test.mjs`.
+
+## 01/12/2026 · Dependência · opentype.js 2.0.0
+
+- Atualiza `opentype.js` de 1.3.4 para 2.0.0 (substitui o PR #62 do Dependabot).
+- Na 2.0.0, `path.toPathData(2)` às vezes escreve `NaN` no caminho (bug no arredondamento de números como 9.000000000000002). O sharp para de desenhar nesse ponto, e a capa automática saía com o rótulo e o rodapé cortados. `coverCard.service.js` agora monta o atributo `d` por conta própria, no mesmo formato da 1.x. A capa sai igual, pixel a pixel, à gerada com a 1.3.4.
+- Teste novo em `tests/utils/coverCard.test.mjs`: nenhum caminho com `NaN`.
+
+## 29/11/2026 · P-27 S1 · Backup e teste de restauração
+
+- Novo: `scripts/backup-db.js` (só lê a origem). Exporta todas as coleções em EJSON compactado, com um `manifest.json` que traz contagens, índices e sha256, sem a URI. Recusa uma pasta de saída dentro do repositório, porque o backup tem dado pessoal.
+- Novo: `scripts/restore-db.js`, que restaura num banco de teste e confere o sha256 e as contagens. Recusa um destino igual ao DEV ou ao PROD, ou sem "restore"/"teste" no nome. Sem `--apply`, só simula.
+- `docs/OPERACAO.md`, seção "Backup e restauração": o que conferir no Atlas, a rotina semanal, o teste mensal com tabela de registro e o que fazer em desastre.
+- Testes: `tests/scripts/backup-restore.test.mjs` (5).
+
+## 29/11/2026 · P-27 I · Cockpit: rotina não conectada não é atraso
+
+- `GET /api/cockpit/hoje`: as rotinas que nunca deram sinal (`neverRan`: prospecção, benchmark e o bot de relatórios, ainda sem o item C1) deixam de contar como `atrasada` e de virar item em "Precisa de ação". Elas passam a contar no campo novo `automacoes.naoConectada`. Os outros campos continuam iguais.
+- A regra entra em R-COCKPIT-04 (`docs/SISTEMA.md`). Testes em `tests/cockpit/hoje.test.mjs`.
+- O front (blog-front, `feat/i-cockpit-rotulos`) mostra "Não conectada". **O backend vai antes do front.**
+
+## 29/11/2026 · P-27 M1 · Métricas que carregam
+
+- `/api/metrics/overview` e `/api/metrics/engagement` deixam de travar o painel. Formato das respostas igual ao de antes (testes em `tests/metrics/metrics.test.mjs`).
+- Envios: `Campaign.trackedStatsSince()` faz em `$aggregate` a mesma conta do `stats()` (entregues, abertos, cliques, cancelamentos, taxas) sem carregar o array `recipients`. A conta das taxas é uma só (`withRates`), usada pelo documento e pela agregação.
+- Engajamento: as somas por post e por canal saem de `$group` no Mongo, em vez de ler todas as linhas diárias de `PostDailyStat` e somar no Node.
+- Cancelados no período: o primeiro filtro agora é indexável (`status` + `unsubscribedAt`, com `updatedAt` só para cancelados antigos sem a data). Mesma regra de antes. Novo índice `{ status: 1, unsubscribedAt: 1 }` em `Subscriber` (cria sozinho no próximo deploy).
+- Cache em memória de 60 s por rota e por `?days` (`app/utils/ttlCache.js`), por instância, só para 200 e só depois do login. Cabeçalho `X-Cache: HIT|MISS`. `METRICS_CACHE_TTL_MS` muda o prazo (0 desliga); em teste fica desligado. Consequência: número novo pode levar até 1 minuto para aparecer.
+- Front correspondente: timeout de 20 s nessas duas chamadas e botão "Tentar de novo". Sem mudança de regra de negócio.
+
 ## 29/11/2026 · P-27 · Diagnóstico do painel admin (fase 1)
 
 - Novo: `docs/sprint-admin/diagnostico.md`, com notas de 0 a 3 e evidências para 8 itens: clareza, dados que faltam, segurança, testes, desempenho online, indexação, relatórios internos e automações do Cockpit. Termina com o backlog priorizado da fase 2, que o Marcos aprova antes de qualquer código.

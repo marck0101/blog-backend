@@ -100,3 +100,26 @@ describe("rotas limpam o HTML ao salvar", () => {
     expect(looksDangerous(updated.body.content)).toBe(false);
   });
 });
+
+// R-POLL-04: o único div permitido é o marcador da enquete
+describe("sanitizeHtml: enquete", () => {
+  it("mantém <div data-poll> com chave válida", () => {
+    expect(sanitizeHtml('<p>a</p><div data-poll="uso-de-utm"></div>')).toBe('<p>a</p><div data-poll="uso-de-utm"></div>');
+  });
+
+  it.each([
+    ['<div data-poll="A b">texto</div>', "texto"],
+    ['<div data-poll="ab">texto</div>', "texto"],
+    ['<div data-poll="x\" onclick=\"a">texto</div>', "texto"],
+    ['<div data-x="1" data-path="b" id="z">texto</div>', "texto"],
+    ['<p data-poll="uso-de-utm" data-path="a">texto</p>', "<p>texto</p>"],
+  ])("remove o que não é marcador de enquete: %s", (html, expected) => {
+    expect(sanitizeHtml(html)).toBe(expected);
+  });
+
+  it("não deixa outros atributos no div da enquete", () => {
+    expect(sanitizeHtml('<div data-poll="uso-de-utm" id="x" onclick="a()" style="color:red" data-path="y"></div>')).toBe(
+      '<div data-poll="uso-de-utm"></div>'
+    );
+  });
+});

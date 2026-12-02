@@ -85,8 +85,21 @@ CampaignSchema.index({ kind: 1, post: 1 });
 // Busca "este email recebeu quais envios?"
 CampaignSchema.index({ "recipients.email": 1 });
 
+// Taxas sobre os entregues; null quando não há rastreio. Única conta, usada
+// pelo documento (stats) e pela agregação do painel de métricas.
+function withRates(counts, tracking) {
+  const stats = { ...counts };
+  const rate = (n) => (tracking && stats.sent > 0 ? n / stats.sent : null);
+  stats.openRate = rate(stats.opened);
+  stats.clickRate = rate(stats.clicked);
+  stats.unsubscribeRate = rate(stats.unsubscribed);
+  // CTOR: de quem abriu, quantos clicaram
+  stats.clickToOpenRate = tracking && stats.opened > 0 ? stats.clicked / stats.opened : null;
+  return stats;
+}
+
 CampaignSchema.methods.stats = function () {
-  const stats = {
+  const counts = {
     total: this.recipients.length,
     pending: 0,
     sent: 0,
@@ -96,19 +109,48 @@ CampaignSchema.methods.stats = function () {
     unsubscribed: 0,
   };
   for (const r of this.recipients) {
-    stats[r.status]++;
-    if (r.openedAt) stats.opened++;
-    if (r.clickedAt) stats.clicked++;
-    if (r.unsubscribedAt) stats.unsubscribed++;
+    counts[r.status]++;
+    if (r.openedAt) counts.opened++;
+    if (r.clickedAt) counts.clicked++;
+    if (r.unsubscribedAt) counts.unsubscribed++;
   }
-  // Taxas sobre os entregues; null quando não há rastreio
-  const rate = (n) => (this.tracking && stats.sent > 0 ? n / stats.sent : null);
-  stats.openRate = rate(stats.opened);
-  stats.clickRate = rate(stats.clicked);
-  stats.unsubscribeRate = rate(stats.unsubscribed);
-  // CTOR: de quem abriu, quantos clicaram
-  stats.clickToOpenRate = this.tracking && stats.opened > 0 ? stats.clicked / stats.opened : null;
-  return stats;
+  return withRates(counts, this.tracking);
+};
+
+/**
+ * Envios com rastreio iniciados desde `since`, com as mesmas contas de stats()
+ * feitas no banco: o array recipients (milhares de itens) nunca sai do Mongo.
+ * Mais recente primeiro. Devolve { _id, subject, kind, status, startedAt, stats }.
+ */
+CampaignSchema.statics.trackedStatsSince = async function (since) {
+  const countWhere = (cond) => ({
+    $size: { $filter: { input: { $ifNull: ["$recipients", []] }, as: "r", cond } },
+  });
+  const hasDate = (field) => ({ $ne: [{ $ifNull: [`$$r.${field}`, null] }, null] });
+  const rows = await this.aggregate([
+    { $match: { tracking: true, startedAt: { $gte: since } } },
+    { $sort: { startedAt: -1 } },
+    {
+      $project: {
+        subject: 1,
+        kind: 1,
+        status: 1,
+        startedAt: 1,
+        tracking: 1,
+        total: { $size: { $ifNull: ["$recipients", []] } },
+        pending: countWhere({ $eq: ["$$r.status", "pending"] }),
+        sent: countWhere({ $eq: ["$$r.status", "sent"] }),
+        failed: countWhere({ $eq: ["$$r.status", "failed"] }),
+        opened: countWhere(hasDate("openedAt")),
+        clicked: countWhere(hasDate("clickedAt")),
+        unsubscribed: countWhere(hasDate("unsubscribedAt")),
+      },
+    },
+  ]);
+  return rows.map(({ total, pending, sent, failed, opened, clicked, unsubscribed, tracking, ...c }) => ({
+    ...c,
+    stats: withRates({ total, pending, sent, failed, opened, clicked, unsubscribed }, tracking),
+  }));
 };
 
 CampaignSchema.statics.AUDIENCE_TYPES = AUDIENCE_TYPES;

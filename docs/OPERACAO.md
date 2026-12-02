@@ -30,9 +30,30 @@ do front ficam em `Front Admin/blog-panel/docs/OPERACAO.md`.
   todos os posts publicados) são gerados do banco a cada acesso, em
   `app/routes/sitemap.routes.js`. Publicar um post já atualiza os dois; a
   CDN guarda por até 5 minutos. **Não existe passo manual.**
+- **Sitemap em índice por tipo:** `/sitemap.xml` lista `/sitemap-posts.xml`,
+  `/sitemap-temas.xml` (temas e seasons) e `/sitemap-paginas.xml`. O `lastmod` vem de
+  `contentUpdatedAt` (senão `publishedAt`), a data da última mudança em título, texto, resumo,
+  resposta direta ou FAQ; nunca do `updatedAt`. `/pre-diagnostico` e `/sobre` não têm `lastmod`.
+  Correção técnica em lote (links, UTM) pelo painel/API: mande `edicaoMenor: true` no
+  `PUT /api/posts/:id` (ou no corpo do restaurar versão) e a data não muda. Posts publicados antes
+  do campo: `npx cross-env NODE_ENV=production node scripts/backfill-content-updated-at.js`
+  (dry run; `--apply` grava; também como `npm run backfill:content-updated-at`). Deploy: backend
+  antes do front.
+  **Script `scripts/update-published.js`** (aplica `content.html` e SEO do `post.json` em posts publicados):
+  por padrão **não mexe** em `contentUpdatedAt`, então o sitemap e o `/llms-full.txt` continuam com a
+  data anterior. Para avançar a data (mudança que o leitor percebe), rode com
+  `--avancar-data-conteudo` junto de `--apply`: grava a data atual só nos posts em que o **texto lido** mudou
+  (título, conteúdo sem contar tags HTML, resumo, resposta direta ou FAQ; mesma comparação do backfill).
+  Mudança só de tags, tema, SEO ou links mantém a data. A simulação mostra o motivo
+  (`texto mudou` ou `só metadados: data mantida`). `--help` lista as opções.
 - Só entra conteúdo público: post publicado e fora da lixeira, season com ao
   menos um episódio publicado. Qualquer campo novo nesses arquivos precisa
   respeitar o mesmo filtro.
+- **Tamanho do `/llms-full.txt` (OPS-02):** a Vercel corta a resposta em 4,5 MB. Conferir com
+  `curl -sI https://api.blog.marck0101.com.br/llms-full.txt` (header `X-Llms-Full-Bytes`).
+  Passando de 2 MB (`LLMS_FULL_WARN_BYTES` em `app/services/llms.service.js`), o email
+  diário de pendências traz "llms-full.txt grande": é a hora de dividir por ano (ver
+  `docs/BACKLOG.md`). A montagem do texto mora nesse service; a rota só serve.
 - `app/config/siteFaq.js` é a **fonte única** do FAQ da home e de `/seasons`
   (OPS-01). Sai em `GET /api/site/faq` (público, CDN 1h) e alimenta o
   `/llms-full.txt`. O front lê daí na página, no schema FAQPage e no prerender,
@@ -85,6 +106,74 @@ Cada sistema assina `"<timestamp>.<corpo>"` com o próprio segredo (segredos dif
 fonte, para um vazamento não valer para todos). Sem o segredo, a fonte recebe 503. Detalhes e
 regras em SISTEMA.md, seção 21. Rota nova do Cockpit que muda dado de fora usa o HMAC, nunca
 sessão; rota de painel usa `auth`.
+
+## IP no banco (P-27 S2, LGPD)
+
+**Regra:** nenhuma coleção guarda IP cru. O limite de tentativas (`RateLimit`) e o registro de ações usam só o HMAC curto do IP (16 hexadecimais), com chave `JWT_SECRET`, que já existe na Vercel. Nenhuma variável nova. Se `JWT_SECRET` mudar, os hashes mudam: o limite recomeça do zero e o `ipHash` antigo deixa de bater com um IP conhecido (efeito aceitável). Regra completa: SISTEMA.md, R-AUD-08.
+
+**Dados antigos:** até o deploy deste ajuste, a coleção `ratelimits` guardava chaves `acao:IP`. Elas têm TTL, então **somem sozinhas em até 60 minutos depois do deploy** (a maior janela é a de "esqueci a senha", 1 h; o Mongo roda a limpeza a cada 60 s). Não é preciso migrar nada. Para conferir ou apagar na hora, o Marcos roda no PowerShell, a partir da pasta do blog-backend:
+
+```powershell
+node scripts/clean-ratelimit-ip.js --prod            # simulação: só conta por ação, não grava nem imprime IP
+node scripts/clean-ratelimit-ip.js --prod --apply    # apaga as chaves com IP cru
+```
+
+Apagar uma chave libera aquele IP da janela atual (efeito mínimo). Sem `--prod`, o script age no banco DEV.
+
+**Fora do nosso código:** o log de requisições da Vercel e o IP que o Atlas vê nas conexões são da plataforma, não do blog; o aplicativo não escreve IP em `console.*`.
+
+## Backup e restauração (P-27 S1)
+
+**Por que importa:** o banco é o blog inteiro: posts, revisões, assinantes, envios e auditoria. Até 29/11/2026, o repositório não tinha nenhum backup nem teste de restauração.
+
+**1. Conferir o que o Atlas já faz** (o Marcos, no painel do Atlas, em Cluster > Backup):
+
+| Plano do cluster | Backup do Atlas | O que fazer |
+|---|---|---|
+| M0 (gratuito) / Flex | Não há backup contínuo nem restauração no tempo | **O backup é o script abaixo.** Rodar toda semana. |
+| M10 ou maior | Snapshots e, se ligado, restauração contínua no tempo | Deixar ligado e rodar o script uma vez por mês como segunda cópia, fora do Atlas |
+
+Anote aqui o plano e a data em que conferiu: `plano: ______ · conferido em: __/__/____`.
+
+**2. Fazer o backup**, toda segunda depois das 9h. Quem roda em produção é o Marcos, no PowerShell, a partir da pasta do blog-backend:
+
+```powershell
+node scripts/backup-db.js --out=C:\backups\blog --prod
+```
+
+- O script só lê o banco. Ele grava `C:\backups\blog\blog-prod-<data>\`, com um arquivo `.jsonl.gz` por coleção e um `manifest.json` (contagens, índices e sha256, sem a URI).
+- **O backup tem e-mail de assinante, ou seja, dado pessoal (LGPD).**
+  - A pasta fica fora do repositório. O script recusa salvar dentro dele.
+  - O acesso à pasta é só do Marcos.
+  - Se o backup for para a nuvem, só para um lugar privado e com 2FA.
+- Guarde as últimas 8 semanas e apague as mais antigas.
+
+**3. Testar a restauração,** uma vez por mês e depois de qualquer mudança grande no banco:
+
+1. Crie no Atlas um banco vazio só para o teste, com "restore" ou "teste" no nome (ex.: `blog_restore_teste`).
+2. No PowerShell:
+
+   ```powershell
+   $env:MONGO_URI_RESTORE = "<URI do banco de teste>"
+   node scripts/restore-db.js C:\backups\blog\blog-prod-<data>            # simulação: confere os arquivos
+   node scripts/restore-db.js C:\backups\blog\blog-prod-<data> --apply    # restaura e confere as contagens
+   ```
+
+   O script recusa o destino se ele for igual ao DEV ou ao PROD, se o nome do banco não tiver "restore" ou "teste", ou se algum arquivo tiver sido alterado (sha256).
+3. Anote a data e o resultado abaixo, e apague o banco de teste.
+
+| Data | Backup usado | Coleções | Documentos | Resultado | Quem |
+|---|---|---|---|---|---|
+| | | | | | |
+
+**4. Em desastre de verdade:**
+1. Restaure o último backup num banco **novo**, com o mesmo `restore-db.js`, e um nome com "restore" (ex.: `blog_restore_20261207`).
+2. Confira no preview, apontando a URI para ele.
+3. Troque a `MONGO_URI_PROD` na Vercel para o banco novo e faça o redeploy.
+
+A troca é reversível: o banco antigo continua lá.
+
+Os testes ficam em `tests/scripts/backup-restore.test.mjs`. Eles conferem a ida e volta com ObjectId, datas e índices, a recusa de arquivo alterado, a recusa de pasta dentro do repositório e a recusa de destino DEV ou PROD.
 
 ## Ambiente local
 
