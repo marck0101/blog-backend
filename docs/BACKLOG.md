@@ -452,24 +452,28 @@ vêm com o prefixo `blog-front`. Quando houver os dois lados, o deploy é backen
 - [x] **Slug com símbolos em português** · os dois — PR #46 + blog-front PR #40 (28/11/2026)
 - [x] **`validate()` troca `req.query` no Express 5** · `blog-backend` — PR #41 (28/11/2026)
 - [x] **R-LI-05 estável (59 ou 60 dias)** · `blog-backend` — PR #45 (28/11/2026)
-- [x] **Backlog atualizado** — PR #39 e #43 (28/11/2026)
+- [x] **Backlog atualizado** — PR #39 e #43 (28/11/2026), #66 (02/12/2026) e este de 02/12
 - [x] **P-27 · Painel admin, fase 2** · `blog-backend` — PR #52 (M1, métricas sem carregar destinatários e com cache), #53 (I, rotina que nunca deu sinal não conta como atrasada) e #54 (S1, scripts de backup e de teste de restauração do banco), todos em 30/11/2026
-- [x] **Dependências** — PR #17 (grupo "menores", mergeado no período)
+- [x] **Sitemap em índice por tipo com `lastmod` real** · `blog-backend` — PR #64 (02/12/2026; par: blog-front PR #55). Depois do deploy o Marcos roda o backfill de `contentUpdatedAt` (dry run, depois `--apply`; não confirmado neste levantamento). P-20261201-09, item 4.
+- [x] **IndexNow também avisa a página do tema** · `blog-backend` — PR #65 (02/12/2026). Conferir se `INDEXNOW_KEY` está na Vercel do backend (P-20261201-10, com o Cowork). P-20261201-09, item 5.
+- [x] **Laboratório de experiências (P-28): enquete anônima de 1 clique** · `blog-backend` — PR #56 (02/12/2026; par: blog-front PR #48)
+- [x] **`update-published` só avança a data de conteúdo com `--avancar-data-conteudo`** · `blog-backend` — PR #73 (02/12/2026)
+- [x] **P-27 S2 · Limite de tentativas sem IP cru (LGPD)** · `blog-backend` — PR #74 (02/12/2026; R-AUD-08)
+- [x] **OPS-02 · monitor do tamanho do `/llms-full.txt`** · `blog-backend` — PR #71 (02/12/2026; o item OPS-02 segue aberto pelo plano de dividir por ano)
+- [x] **Dependências** — PR #17 (grupo "menores"), #62 e #70 (`opentype.js` 2.0.0, com correção do `NaN` na capa automática), #63 (`mongodb-memory-server` 11.4.0) e #72 (`websocket-driver` 0.8.3, `npm audit` crítico), os quatro últimos em 02/12/2026
 
 **Em PR, aguardando merge:**
 
-- [ ] **Sitemap em índice por tipo com `lastmod` real** · `blog-backend` — PR #64 (+ blog-front PR #55). Ordem de merge: backend, depois front; depois do deploy o Marcos roda o backfill de `contentUpdatedAt` (dry run, depois `--apply`). P-20261201-09, item 4.
-- [ ] **IndexNow também avisa a página do tema** · `blog-backend` — PR #65 (P-20261201-09, item 5). Conferir se `INDEXNOW_KEY` está na Vercel do backend (P-20261201-10, com o Cowork).
-- [ ] **Laboratório de experiências (P-28):** sanitizador aceita a marcação da leitura em caminhos — PR #55; enquete anônima de 1 clique — PR #56 (cada um com o par no blog-front, #47 e #48).
+- [ ] **Laboratório de experiências (P-28):** sanitizador aceita a marcação da leitura em caminhos — PR #55 (par no blog-front: #47). A enquete (PR #56) já está na main.
+- [ ] **Desempenho no painel (PERF-01 a PERF-05), em PR:** backend #67 (coleta diária do Google e API, PERF-01/02), #68 (PERF-04) e #69 (PERF-05), com o front #59 (PERF-03), #60 e #61. Os itens PERF seguem abertos até o merge.
 - [ ] **Modo tutorial do painel como recurso opcional (P-30)** · os dois — PR #57 + blog-front PR #49.
 - [ ] **Diagnóstico do painel admin (P-27, fase 1)** · docs — PR #51.
 - [ ] **Padrão ABNT do blog adaptado à web (P-24, proposta)** — PR #48; **lote 1 do P-24** (8 posts agendados de 07/12 a 25/01) — PR #49.
 - [ ] **Série de mídia paga (P-26):** ep. 0 reescrito e 4 posts novos — PR #50.
 - [ ] **Post-piloto "pensar fora da caixa" (P-28)** — PR #58; **ep. 0 com width, height e lazy nas imagens** — PR #61.
 - [ ] **`schedule-post` recusa link de season e tema que daria 404** — PR #59; **script de exportação de posts para revisão (só leitura)** — PR #60.
-- [ ] **Dependências (Dependabot)** — PR #62 (`opentype.js` 1.3.4 para 2.0.0) e #63 (`mongodb-memory-server` 10.4.3 para 11.4.0); são saltos de versão principal, rodar os testes antes.
 
-**Sem PR nem commit encontrado neste levantamento:** OPS-02, OPS-03, OPS-04 e PERF-01 a PERF-05 (acima, seguem abertos); a decisão do Marcos sobre o `provider` dos serviços e o link do Perfil da Empresa (P-20261201-09) não dependem do backend.
+**Sem PR nem commit encontrado neste levantamento:** OPS-03 e OPS-04 (acima, seguem abertos); a decisão do Marcos sobre o `provider` dos serviços e o link do Perfil da Empresa (P-20261201-09) não dependem do backend.
 
 ---
 
