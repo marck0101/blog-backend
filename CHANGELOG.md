@@ -59,6 +59,12 @@ Formato livre, mais recente primeiro. Mudança de regra de negócio também vai 
 - Cache em memória de 60 s por rota e por `?days` (`app/utils/ttlCache.js`), por instância, só para 200 e só depois do login. Cabeçalho `X-Cache: HIT|MISS`. `METRICS_CACHE_TTL_MS` muda o prazo (0 desliga); em teste fica desligado. Consequência: número novo pode levar até 1 minuto para aparecer.
 - Front correspondente: timeout de 20 s nessas duas chamadas e botão "Tentar de novo". Sem mudança de regra de negócio.
 
+## 29/11/2026 · P-31 · Agendar post: links de season e de tema
+
+- `scripts/schedule-post.js` passa a recusar o agendamento quando o texto linka `/seasons/<slug>` ou `/temas/<slug>` (relativo ou com o domínio do blog) e essa página daria 404 na data: season inexistente, tema fora de `app/config/clusters.js`, ou nenhum post publicado (ou agendado até a mesma data) na season/tema. O próprio post conta: o ep. 0 que estreia a season no mesmo dia não é barrado.
+- Mesma regra do `publicOne` das rotas de season e de tema. Só leitura no banco; nada muda nos posts já agendados.
+- Testes: `tests/scripts/schedule-post.test.mjs` (2 novos) e `tests/scripts/schedule-post-hubs.test.mjs` (banco em memória).
+
 ## 29/11/2026 · P-27 · Diagnóstico do painel admin (fase 1)
 
 - Novo: `docs/sprint-admin/diagnostico.md`, com notas de 0 a 3 e evidências para 8 itens: clareza, dados que faltam, segurança, testes, desempenho online, indexação, relatórios internos e automações do Cockpit. Termina com o backlog priorizado da fase 2, que o Marcos aprova antes de qualquer código.
