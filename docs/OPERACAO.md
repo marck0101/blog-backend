@@ -30,9 +30,30 @@ do front ficam em `Front Admin/blog-panel/docs/OPERACAO.md`.
   todos os posts publicados) são gerados do banco a cada acesso, em
   `app/routes/sitemap.routes.js`. Publicar um post já atualiza os dois; a
   CDN guarda por até 5 minutos. **Não existe passo manual.**
+- **Sitemap em índice por tipo:** `/sitemap.xml` lista `/sitemap-posts.xml`,
+  `/sitemap-temas.xml` (temas e seasons) e `/sitemap-paginas.xml`. O `lastmod` vem de
+  `contentUpdatedAt` (senão `publishedAt`), a data da última mudança em título, texto, resumo,
+  resposta direta ou FAQ; nunca do `updatedAt`. `/pre-diagnostico` e `/sobre` não têm `lastmod`.
+  Correção técnica em lote (links, UTM) pelo painel/API: mande `edicaoMenor: true` no
+  `PUT /api/posts/:id` (ou no corpo do restaurar versão) e a data não muda. Posts publicados antes
+  do campo: `npx cross-env NODE_ENV=production node scripts/backfill-content-updated-at.js`
+  (dry run; `--apply` grava; também como `npm run backfill:content-updated-at`). Deploy: backend
+  antes do front.
+  **Script `scripts/update-published.js`** (aplica `content.html` e SEO do `post.json` em posts publicados):
+  por padrão **não mexe** em `contentUpdatedAt`, então o sitemap e o `/llms-full.txt` continuam com a
+  data anterior. Para avançar a data (mudança que o leitor percebe), rode com
+  `--avancar-data-conteudo` junto de `--apply`: grava a data atual só nos posts em que o **texto lido** mudou
+  (título, conteúdo sem contar tags HTML, resumo, resposta direta ou FAQ; mesma comparação do backfill).
+  Mudança só de tags, tema, SEO ou links mantém a data. A simulação mostra o motivo
+  (`texto mudou` ou `só metadados: data mantida`). `--help` lista as opções.
 - Só entra conteúdo público: post publicado e fora da lixeira, season com ao
   menos um episódio publicado. Qualquer campo novo nesses arquivos precisa
   respeitar o mesmo filtro.
+- **Tamanho do `/llms-full.txt` (OPS-02):** a Vercel corta a resposta em 4,5 MB. Conferir com
+  `curl -sI https://api.blog.marck0101.com.br/llms-full.txt` (header `X-Llms-Full-Bytes`).
+  Passando de 2 MB (`LLMS_FULL_WARN_BYTES` em `app/services/llms.service.js`), o email
+  diário de pendências traz "llms-full.txt grande": é a hora de dividir por ano (ver
+  `docs/BACKLOG.md`). A montagem do texto mora nesse service; a rota só serve.
 - `app/config/siteFaq.js` é a **fonte única** do FAQ da home e de `/seasons`
   (OPS-01). Sai em `GET /api/site/faq` (público, CDN 1h) e alimenta o
   `/llms-full.txt`. O front lê daí na página, no schema FAQPage e no prerender,
@@ -85,6 +106,113 @@ Cada sistema assina `"<timestamp>.<corpo>"` com o próprio segredo (segredos dif
 fonte, para um vazamento não valer para todos). Sem o segredo, a fonte recebe 503. Detalhes e
 regras em SISTEMA.md, seção 21. Rota nova do Cockpit que muda dado de fora usa o HMAC, nunca
 sessão; rota de painel usa `auth`.
+
+## Desempenho (Google) — PERF-01/02
+
+A rotina diária (`/api/cron/daily`) busca no GA4 e no Search Console os últimos 7 dias e grava em
+`PerformanceDaily` (um documento por dia × fonte × página; rodar de novo só atualiza). O painel lê
+do banco por `GET /api/dashboard/performance?days=30|90|365`. Sem as variáveis, a coleta fica
+desligada (aviso único no log, campo `google: "desligado"` na resposta do cron) e nada quebra.
+Se o Google falhar, o erro entra no email de pendências (SEC-07) e o resto da rotina segue.
+
+Variáveis na Vercel (backend), valores nunca no repositório:
+
+- `GOOGLE_SERVICE_ACCOUNT_JSON` — conteúdo inteiro do JSON da chave da conta de serviço.
+  (Local, `GOOGLE_SERVICE_ACCOUNT_FILE` com o caminho do arquivo também vale.)
+- `GA4_PROPERTY_ID` — ID numérico da propriedade do blog (GA4, Admin, Detalhes da propriedade).
+- `GSC_SITE_URL` — site como aparece no Search Console (ex.: `sc-domain:marck0101.com.br`).
+
+Passo do Marcos (uma vez):
+
+1. No Google Cloud, criar uma conta de serviço (ou reaproveitar a do benchmark0101), ativar as
+   APIs "Google Analytics Data API" e "Google Search Console API" no projeto e baixar a chave JSON.
+2. No GA4 (propriedade do blog): Admin, Acesso à propriedade, adicionar o email da conta de
+   serviço com papel **Leitor**.
+3. No Search Console (propriedade do blog): Configurações, Usuários e permissões, adicionar o
+   mesmo email com permissão **Restrita** (leitura).
+4. Na Vercel, criar as 3 variáveis acima e fazer novo deploy. No dia seguinte, conferir no log
+   do cron `google: "ok"`.
+
+Só escopos de leitura são pedidos. Os dados do Search Console chegam com cerca de 3 dias de atraso.
+
+**PERF-04 (mesma coleta, sem variável nova):**
+
+- "Quase lá no Google": a rotina também grava em `SearchQueryPage` as buscas × página dos últimos
+  28 dias (um retrato: cada coleta regrava e apaga o que não voltou). `GET
+  /api/dashboard/performance/quase-la` lista as buscas de posts no ar com posição média entre 4 e
+  20 e pelo menos 50 impressões, por impressões. Os limiares ficam em `QUASE_LA`
+  (`app/services/performance.service.js`).
+- Funil da newsletter: o GA4 passa a trazer, por dia e página, `newsletter_cta_click`,
+  `newsletter_form_start` e `generate_lead` (campos `ctaClicks`, `formStarts`, `leads`). `GET
+  /api/dashboard/performance/funil-newsletter?days=30|90|365` soma as etapas e compara com os
+  assinantes novos do banco (sem os cadastrados à mão ou importados). `diferenca` > 0 = o banco viu
+  assinaturas que o GA4 não viu (bloqueador, consentimento recusado, teste).
+- As duas rotas devolvem `configurado: false` quando falta a credencial; os dias antigos só ganham
+  `ctaClicks`/`formStarts` quando a coleta reprocessa (últimos 7 dias), então o funil fica completo
+  a partir da primeira coleta com esta versão.
+
+## Saúde técnica (PageSpeed) — PERF-05
+
+A rotina diária mede no PageSpeed Insights (celular, só a categoria desempenho) a home e os 5
+posts no ar com mais visualizações no GA4 nos últimos 28 dias (sem dados do GA4, completa com o
+contador interno de leituras). Cada URL tem **no máximo uma medição a cada 7 dias** (contados
+pelo dia em Brasília) e as medições ficam em `PageSpeedRun` (uma por tentativa).
+
+Por que em rodízio: no plano Hobby da Vercel só há cron diário e a função tem até 60 s; cada
+chamada do PageSpeed leva ~20 s. A etapa só começa uma chamada se o tempo-limite inteiro dela
+(30 s) cabe antes de 45 s contados do início da rotina, e faz no máximo 2 por dia. Na prática,
+1 URL por dia: as 6 URLs passam em ~6 dias. Falha do Google vira erro da rotina (email de
+pendências), grava a tentativa e manda a URL para o fim da fila, sem contar como medição.
+
+`GET /api/dashboard/performance/saude-tecnica` (com login, só lê o banco) devolve:
+
+```
+{ configurado, campoConfigurado, estrategia: "mobile", intervaloDias: 7,
+  paginas: [{ url, pagePath, tipo: "home" | "post", post: { _id, title, slug } | null,
+    laboratorio: { nota, lcpMs, cls, tbtMs, fcpMs, inpMs: null, medidoEm } | null,
+    ultimaTentativa: { em, ok, erro } | null, proximaMedicao: "YYYY-MM-DD" | null,
+    campo: { fonte: "ga4", tipo: "media", periodo: { inicio, fim },
+             lcpMs: { media, amostras } | null, inpMs: {...} | null, cls: {...} | null } | null,
+    campoMotivo: string | null }] }
+```
+
+- `laboratorio` é a última medição que deu certo; INP não existe em laboratório (precisa de
+  interação real), por isso vem `null` e o TBT faz as vezes dele.
+- `campo` vem dos eventos `LCP`, `INP` e `CLS` que o front já manda ao GA4 (biblioteca
+  web-vitals), coletados na mesma rotina do PERF-01 (`WebVitalsField`, retrato de 28 dias, sem
+  variável nova). **É a média dos visitantes, não o p75** que o Google usa para "bom/ruim": a
+  GA4 Data API só soma o valor do evento e conta os eventos, não calcula percentil. Para o p75
+  seria preciso registrar `metric_value` como métrica personalizada no GA4 ou usar o BigQuery.
+  Sem eventos na página ou sem GA4, `campo: null` e `campoMotivo` explica.
+
+Variável na Vercel (backend): `PAGESPEED_API_KEY`. Sem ela, a etapa fica desligada (aviso único
+no log, `pagespeed: "desligado"` no resumo do cron) e nada quebra.
+
+Passo do Marcos (uma vez):
+
+1. No Google Cloud (pode ser o mesmo projeto da conta de serviço do PERF-01), APIs e serviços,
+   Biblioteca: ativar a **PageSpeed Insights API**.
+2. APIs e serviços, Credenciais, Criar credenciais, **Chave de API**.
+3. Editar a chave: em "Restrições de API", restringir a **PageSpeed Insights API** (só ela). Não
+   precisa de restrição de aplicativo (a chamada sai do servidor).
+4. Na Vercel (projeto do backend), criar `PAGESPEED_API_KEY` com a chave e fazer novo deploy.
+   No dia seguinte, conferir no log do cron `pagespeed: "ok"`. A cota gratuita (25 mil
+   chamadas/dia) sobra: são ~1 a 2 por dia.
+
+## IP no banco (P-27 S2, LGPD)
+
+**Regra:** nenhuma coleção guarda IP cru. O limite de tentativas (`RateLimit`) e o registro de ações usam só o HMAC curto do IP (16 hexadecimais), com chave `JWT_SECRET`, que já existe na Vercel. Nenhuma variável nova. Se `JWT_SECRET` mudar, os hashes mudam: o limite recomeça do zero e o `ipHash` antigo deixa de bater com um IP conhecido (efeito aceitável). Regra completa: SISTEMA.md, R-AUD-08.
+
+**Dados antigos:** até o deploy deste ajuste, a coleção `ratelimits` guardava chaves `acao:IP`. Elas têm TTL, então **somem sozinhas em até 60 minutos depois do deploy** (a maior janela é a de "esqueci a senha", 1 h; o Mongo roda a limpeza a cada 60 s). Não é preciso migrar nada. Para conferir ou apagar na hora, o Marcos roda no PowerShell, a partir da pasta do blog-backend:
+
+```powershell
+node scripts/clean-ratelimit-ip.js --prod            # simulação: só conta por ação, não grava nem imprime IP
+node scripts/clean-ratelimit-ip.js --prod --apply    # apaga as chaves com IP cru
+```
+
+Apagar uma chave libera aquele IP da janela atual (efeito mínimo). Sem `--prod`, o script age no banco DEV.
+
+**Fora do nosso código:** o log de requisições da Vercel e o IP que o Atlas vê nas conexões são da plataforma, não do blog; o aplicativo não escreve IP em `console.*`.
 
 ## Backup e restauração (P-27 S1)
 
