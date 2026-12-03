@@ -23,6 +23,12 @@ Formato livre, mais recente primeiro. Mudança de regra de negócio também vai 
 - Motivo: o Cowork não consegue copiar o HTML pelo painel (a proteção do navegador barra), e a revisão da série de Google Ads precisa do texto fora do banco.
 - Testes: `tests/scripts/export-posts.test.mjs` (3).
 
+## 29/11/2026 · P-28 · Post-piloto do laboratório (rascunho)
+
+- Novo rascunho: `content/pensar-fora-da-caixa-testar-documentar-medir` ("Pensar fora da caixa: testar, documentar e medir"), com dois caminhos de leitura, uma enquete de 1 clique e 5 marcadores de figura. `plannedAt` vazio: a data é decisão do Marcos.
+- Depende de #55 (marcação `data-path-*`) e #56 (`<div data-poll>`) para renderizar; a enquete `testou-ideia-nova-com-registro` precisa ser criada no painel. Nada foi gravado em banco.
+- Teste: `tests/content/pensar-fora-da-caixa.test.mjs` (6): limites de metadados, ABNT, regras editoriais, marcação de caminhos e enquete, figuras e FAQ.
+
 ## 29/11/2026 · P-28 · Enquete anônima de 1 clique (backend)
 
 - Novo: coleção `polls` e rotas `/api/polls`. Público: `GET /:key` e `POST /:key/vote` (soma 1 na opção, atômico). Painel: `GET/POST /admin` e `PATCH/DELETE /admin/:id`, com registro de ações (`poll.create`, `poll.update`, `poll.delete`).
