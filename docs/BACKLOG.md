@@ -207,7 +207,7 @@ Cada item cobre as regras do SISTEMA.md que ainda não ganharam teste nas fases 
   - R-SEASON, R-TRASH, R-REV e cron (publica vencidos, restaurar agendado vencido vira
     rascunho, retoma envios).
 
-- [x] **TEST-06 · Assinantes, públicos, comentários, vitrine** · `blog-backend` · M — ✅ **concluída em 28/11/2026 (merge na main, deploy ok):** PR #36 (87 testes; bug: nome de público diferencia acento, contra a R-LIST-01; teste marcado `it.fails` até decidir entre migrar o índice ou mudar a regra)
+- [x] **TEST-06 · Assinantes, públicos, comentários, vitrine** · `blog-backend` · M — ✅ **concluída em 28/11/2026 (merge na main, deploy ok):** PR #36 (87 testes; bug: nome de público diferencia acento, contra a R-LIST-01; teste marcado `it.fails` até decidir entre migrar o índice ou mudar a regra; **03/12/2026: decidido migrar o índice**, PR `fix/r-list-01-acentos` com `scripts/migrate-audience-name-index.js`)
   - R-SUB, R-LIST, R-COM, R-VIT, R-ENG, incluindo os limites de taxa.
 
 - [x] **TEST-07 · Front: utilitários e editor** · `blog-front` · M — ✅ **concluída em 28/11/2026 (merge na main, deploy ok):** blog-front PR #35 (77 testes, nenhum bug)

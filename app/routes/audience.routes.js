@@ -30,7 +30,7 @@ const NAME_TAKEN = "Já existe um público com esse nome";
 // Nome repetido: avisa se o outro está na lixeira (dá para restaurar em vez de recriar)
 async function nameTakenMessage(name) {
   const other = await AudienceList.findOne({ name, deletedAt: { $ne: null } })
-    .collation({ locale: "pt", strength: 2 })
+    .collation(AudienceList.NAME_COLLATION)
     .lean();
   return other ? `${NAME_TAKEN} na lixeira. Restaure-o ou escolha outro nome.` : NAME_TAKEN;
 }
