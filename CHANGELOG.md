@@ -2,6 +2,15 @@
 
 Formato livre, mais recente primeiro. Mudança de regra de negócio também vai em `docs/SISTEMA.md`.
 
+## 03/12/2026 · Redirecionador /r e blog satélite
+
+- **Redirecionador de cliques do prospect0101** (PR #85; par: blog-front #70):
+  - `GET /r/:token` confere o HMAC (`REDIRECT_SECRET`), só redireciona para hosts permitidos e grava o clique em `linkclicks` sem IP;
+  - `GET /api/r/clicks` (Bearer `REDIRECT_PULL_TOKEN`) entrega os cliques ao prospect0101;
+  - sem as variáveis, todo `/r` volta para o blog sem registrar, e o pull responde 503 (conferido em produção em 03/12);
+  - detalhes em `docs/OPERACAO.md`.
+- **Blog satélite (Blogger)** ganha seção própria no `llms.txt` (PR #84; par: blog-front #69).
+
 ## 03/12/2026 · R-LIST-01 · Nome de público sem diferenciar acento
 
 - **Índice do nome dos públicos:** de `name_1` (strength 2) para `name_unico_sem_acento` (strength 1, ignora maiúsculas e acentos), com nome próprio para os dois conviverem durante a troca. A mensagem "na lixeira" usa a mesma regra.
