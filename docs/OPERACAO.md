@@ -30,9 +30,30 @@ do front ficam em `Front Admin/blog-panel/docs/OPERACAO.md`.
   todos os posts publicados) são gerados do banco a cada acesso, em
   `app/routes/sitemap.routes.js`. Publicar um post já atualiza os dois; a
   CDN guarda por até 5 minutos. **Não existe passo manual.**
+- **Sitemap em índice por tipo:** `/sitemap.xml` lista `/sitemap-posts.xml`,
+  `/sitemap-temas.xml` (temas e seasons) e `/sitemap-paginas.xml`. O `lastmod` vem de
+  `contentUpdatedAt` (senão `publishedAt`), a data da última mudança em título, texto, resumo,
+  resposta direta ou FAQ; nunca do `updatedAt`. `/pre-diagnostico` e `/sobre` não têm `lastmod`.
+  Correção técnica em lote (links, UTM) pelo painel/API: mande `edicaoMenor: true` no
+  `PUT /api/posts/:id` (ou no corpo do restaurar versão) e a data não muda. Posts publicados antes
+  do campo: `npx cross-env NODE_ENV=production node scripts/backfill-content-updated-at.js`
+  (dry run; `--apply` grava; também como `npm run backfill:content-updated-at`). Deploy: backend
+  antes do front.
+  **Script `scripts/update-published.js`** (aplica `content.html` e SEO do `post.json` em posts publicados):
+  por padrão **não mexe** em `contentUpdatedAt`, então o sitemap e o `/llms-full.txt` continuam com a
+  data anterior. Para avançar a data (mudança que o leitor percebe), rode com
+  `--avancar-data-conteudo` junto de `--apply`: grava a data atual só nos posts em que o **texto lido** mudou
+  (título, conteúdo sem contar tags HTML, resumo, resposta direta ou FAQ; mesma comparação do backfill).
+  Mudança só de tags, tema, SEO ou links mantém a data. A simulação mostra o motivo
+  (`texto mudou` ou `só metadados: data mantida`). `--help` lista as opções.
 - Só entra conteúdo público: post publicado e fora da lixeira, season com ao
   menos um episódio publicado. Qualquer campo novo nesses arquivos precisa
   respeitar o mesmo filtro.
+- **Tamanho do `/llms-full.txt` (OPS-02):** a Vercel corta a resposta em 4,5 MB. Conferir com
+  `curl -sI https://api.blog.marck0101.com.br/llms-full.txt` (header `X-Llms-Full-Bytes`).
+  Passando de 2 MB (`LLMS_FULL_WARN_BYTES` em `app/services/llms.service.js`), o email
+  diário de pendências traz "llms-full.txt grande": é a hora de dividir por ano (ver
+  `docs/BACKLOG.md`). A montagem do texto mora nesse service; a rota só serve.
 - `app/config/siteFaq.js` é a **fonte única** do FAQ da home e de `/seasons`
   (OPS-01). Sai em `GET /api/site/faq` (público, CDN 1h) e alimenta o
   `/llms-full.txt`. O front lê daí na página, no schema FAQPage e no prerender,
@@ -113,6 +134,21 @@ Passo do Marcos (uma vez):
    do cron `google: "ok"`.
 
 Só escopos de leitura são pedidos. Os dados do Search Console chegam com cerca de 3 dias de atraso.
+
+## IP no banco (P-27 S2, LGPD)
+
+**Regra:** nenhuma coleção guarda IP cru. O limite de tentativas (`RateLimit`) e o registro de ações usam só o HMAC curto do IP (16 hexadecimais), com chave `JWT_SECRET`, que já existe na Vercel. Nenhuma variável nova. Se `JWT_SECRET` mudar, os hashes mudam: o limite recomeça do zero e o `ipHash` antigo deixa de bater com um IP conhecido (efeito aceitável). Regra completa: SISTEMA.md, R-AUD-08.
+
+**Dados antigos:** até o deploy deste ajuste, a coleção `ratelimits` guardava chaves `acao:IP`. Elas têm TTL, então **somem sozinhas em até 60 minutos depois do deploy** (a maior janela é a de "esqueci a senha", 1 h; o Mongo roda a limpeza a cada 60 s). Não é preciso migrar nada. Para conferir ou apagar na hora, o Marcos roda no PowerShell, a partir da pasta do blog-backend:
+
+```powershell
+node scripts/clean-ratelimit-ip.js --prod            # simulação: só conta por ação, não grava nem imprime IP
+node scripts/clean-ratelimit-ip.js --prod --apply    # apaga as chaves com IP cru
+```
+
+Apagar uma chave libera aquele IP da janela atual (efeito mínimo). Sem `--prod`, o script age no banco DEV.
+
+**Fora do nosso código:** o log de requisições da Vercel e o IP que o Atlas vê nas conexões são da plataforma, não do blog; o aplicativo não escreve IP em `console.*`.
 
 ## Backup e restauração (P-27 S1)
 

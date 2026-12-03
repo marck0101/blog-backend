@@ -4,6 +4,7 @@ const Comment = require("../../models/comment.model");
 const Campaign = require("../../models/campaign.model");
 const PostDailyStat = require("../../models/postDailyStat.model");
 const revisions = require("../../services/postRevision.service");
+const { applyContentUpdatedAt } = require("../../utils/contentDate");
 const audit = require("../../services/audit.service");
 const { seasonExists } = require("../../services/season.service");
 const { pingPost } = require("../../services/indexnow.service");
@@ -65,6 +66,8 @@ exports.create = async (req, res, next) => {
 
     normalizePlannedAt(data);
     syncPublished(data);
+    delete data.edicaoMenor; // só vale na edição
+    applyContentUpdatedAt(data, null);
 
     const post = await BlogPost.create(data);
     await keepSinglePillar(post);
@@ -176,7 +179,7 @@ exports.update = async (req, res, next) => {
     normalizeLinks(data, req.params.id);
 
     const existing = await BlogPost.findById(req.params.id)
-      .select("status publishedAt plannedAt content slug cluster")
+      .select("status publishedAt contentUpdatedAt plannedAt title excerpt directAnswer faq content slug cluster")
       .lean();
 
     const validationError = validatePost(data, false, existing);
@@ -199,6 +202,11 @@ exports.update = async (req, res, next) => {
     normalizePlannedAt(data);
     syncPublished(data);
     pickLinkedIn(data);
+
+    // Data de conteúdo: só muda se o que o leitor lê mudou (e não é edição menor)
+    const edicaoMenor = data.edicaoMenor === true;
+    delete data.edicaoMenor;
+    applyContentUpdatedAt(data, existing, { edicaoMenor });
 
     // Post sem histórico: o estado de antes vira a v1 antes de ser alterado
     await revisions.ensureBaseline(req.params.id);

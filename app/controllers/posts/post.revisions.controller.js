@@ -4,6 +4,7 @@ const revisions = require("../../services/postRevision.service");
 const { seasonExists } = require("../../services/season.service");
 const { pingPost } = require("../../services/indexnow.service");
 const { sanitizeHtml } = require("../../utils/sanitizeHtml");
+const { applyContentUpdatedAt } = require("../../utils/contentDate");
 const { validatePost, withRelatedForEditor, revisionAuthor } = require("./post.rules");
 
 /**
@@ -67,7 +68,7 @@ exports.restoreRevision = async (req, res, next) => {
       return res.status(404).json({ error: "Versão não encontrada" });
     }
 
-    const existing = await BlogPost.findById(req.params.id).select("status plannedAt content slug season").lean();
+    const existing = await BlogPost.findById(req.params.id).select("status publishedAt contentUpdatedAt plannedAt title excerpt directAnswer faq content slug season").lean();
     if (!existing) {
       return res.status(404).json({ error: "Post não encontrado" });
     }
@@ -92,6 +93,9 @@ exports.restoreRevision = async (req, res, next) => {
     if (validationError) {
       return res.status(422).json({ error: validationError });
     }
+
+    // Restaurar texto diferente do atual muda a data de conteúdo; `edicaoMenor: true` no corpo evita
+    applyContentUpdatedAt(fields, existing, { edicaoMenor: req.body?.edicaoMenor === true });
 
     await revisions.ensureBaseline(req.params.id);
 
