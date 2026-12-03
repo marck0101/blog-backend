@@ -297,6 +297,9 @@ Itens anotados em paralelo, na `main`, durante o trabalho de SEO/IA. Regras de o
   - Caminho: atualizar o `firebase-admin` quando sair versão corrigida. **Não** rodar
     `npm audit fix --force` (troca versões principais e pode quebrar o upload de imagens).
 
+- [x] **OPS-05 · Aviso crítico do `cross-spawn` (dependência de desenvolvimento)** · `blog-backend` · P · 03/12/2026: `cross-spawn` 7.0.6 → 7.1.2 (via `cross-env`) com `npm audit fix`, só no `package-lock.json`.
+  - Sobra 1 aviso moderado do `minimatch` 10.2.6 dentro do `nodemon` (o `nodemon` pede `^10.2.1`; a correção é o 11). Só desenvolvimento local, não vai para a Vercel; o `npm audit fix --force` rebaixaria o `nodemon`. Esperar versão nova do `nodemon`.
+
 - [ ] **OPS-04 · Conferir se `scripts/fix-updated-at.js` rodou em produção** · `blog-backend` · P
   - Até 09/10/2026 cada visualização alterava o `updatedAt` do post (bug corrigido). Em
     06/11/2026 o sitemap mostra datas variadas, então o bug parou; não dá para saber de fora
@@ -475,7 +478,7 @@ vêm com o prefixo `blog-front`. Quando houver os dois lados, o deploy é backen
 
 **Em PR, aguardando merge:** nenhum (02/12/2026).
 
-**Sem PR nem commit encontrado neste levantamento:** OPS-03 e OPS-04 (acima, seguem abertos); a decisão do Marcos sobre o `provider` dos serviços e o link do Perfil da Empresa (P-20261201-09) não dependem do backend.
+**Sem PR nem commit encontrado neste levantamento:** OPS-04 (acima, segue aberto; a OPS-03 foi resolvida pelo PR #77); a decisão do Marcos sobre o `provider` dos serviços e o link do Perfil da Empresa (P-20261201-09) não dependem do backend.
 
 ---
 
