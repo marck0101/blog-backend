@@ -52,6 +52,14 @@ describe("capa automática: SVG", () => {
     expect(svg.match(/<svg/g)).toHaveLength(1);
   });
 
+  it("caminhos sem NaN (opentype.js 2.0 arredondava errado e cortava o rótulo e o rodapé)", () => {
+    for (const theme of ["claro", "escuro"]) {
+      const svg = buildCoverSvg({ ...base, title: LONG, theme });
+      expect(svg).not.toMatch(/NaN|undefined|Infinity/);
+      for (const [, d] of svg.matchAll(/ d="([^"]*)"/g)) expect(d).toMatch(/^[MLQCZ0-9. -]+$/);
+    }
+  });
+
   it("usa os tokens da marca, sem degradê", () => {
     const claro = buildCoverSvg({ ...base, theme: "claro" });
     const escuro = buildCoverSvg({ ...base, theme: "escuro" });

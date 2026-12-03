@@ -107,14 +107,30 @@ function formatDate(value) {
   return `${Number(parts.day)} ${MONTHS[Number(parts.month) - 1]} ${parts.year}`;
 }
 
+// Serializa o caminho para o atributo d do SVG, com 2 casas decimais.
+// Não usamos path.toPathData(): no opentype.js 2.0.0 o arredondamento gera "NaN"
+// quando a parte decimal é minúscula (ex.: 9.000000000000002 vira 1.7e-15 e a
+// conta com "e+2" quebra), e o sharp para de desenhar o caminho nesse ponto.
+// Mesmo formato da 1.x: inteiro sem casas, resto com toFixed(2).
+const num = (v) => (Math.round(v) === v ? String(v) : v.toFixed(2));
+function pathData(p) {
+  return p.commands
+    .map((c) => {
+      if (c.type === "Z") return "Z";
+      const vals = c.type === "C" ? [c.x1, c.y1, c.x2, c.y2, c.x, c.y] : c.type === "Q" ? [c.x1, c.y1, c.x, c.y] : [c.x, c.y];
+      return c.type + vals.map((v, i) => (i > 0 && v >= 0 ? " " : "") + num(v)).join("");
+    })
+    .join("");
+}
+
 function pathEl(f, text, x, y, size, fill, letterSpacing = 0) {
   if (!text) return "";
-  if (!letterSpacing) return `<path d="${f.getPath(text, x, y, size).toPathData(2)}" fill="${fill}"/>`;
+  if (!letterSpacing) return `<path d="${pathData(f.getPath(text, x, y, size))}" fill="${fill}"/>`;
   // espaçamento entre letras (rótulo mono): posiciona glifo a glifo
   let cx = x;
   const d = [];
   for (const ch of Array.from(text)) {
-    d.push(f.getPath(ch, cx, y, size).toPathData(2));
+    d.push(pathData(f.getPath(ch, cx, y, size)));
     cx += f.getAdvanceWidth(ch, size) + letterSpacing;
   }
   return `<path d="${d.join(" ")}" fill="${fill}"/>`;

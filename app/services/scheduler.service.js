@@ -30,6 +30,7 @@ async function runDailyJobs(now = new Date()) {
       post.status = "published";
       post.published = true;
       post.publishedAt = now;
+      post.contentUpdatedAt = now; // primeira publicação: data de conteúdo = publicação
       await post.save();
       summary.published.push(post.title);
     } catch (err) {
