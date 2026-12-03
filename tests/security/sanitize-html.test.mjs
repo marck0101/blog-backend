@@ -39,6 +39,47 @@ describe("sanitizeHtml", () => {
     }
   });
 
+  describe("leitura em caminhos (P-28)", () => {
+    const html =
+      '<div data-path-choice="p1" data-path-step="1"><p><strong>Hipótese?</strong></p><ul><li><a href="#caminho-a">A</a></li></ul></div>' +
+      '<section id="caminho-a" data-path="p1" data-path-branch="a"><h2 id="titulo-a">A</h2><p><a href="#final">fim</a></p></section>' +
+      '<section id="final" data-path="p1" data-path-end="final"><h3 id="x-1">Fim</h3></section>';
+
+    it("mantém a marcação do bloco de escolha e dos caminhos", () => {
+      const clean = sanitizeHtml(html);
+      for (const piece of [
+        '<div data-path-choice="p1" data-path-step="1">', '<section id="caminho-a" data-path="p1" data-path-branch="a">',
+        '<section id="final" data-path="p1" data-path-end="final">', '<h2 id="titulo-a">', '<h3 id="x-1">', 'href="#caminho-a"',
+      ]) {
+        expect(clean).toContain(piece);
+      }
+      expect(sanitizeHtml(clean)).toBe(clean);
+    });
+
+    it("outros atributos continuam saindo", () => {
+      const clean = sanitizeHtml('<section onclick="x()" data-foo="1" class="y" id="a"><div id="b" data-path="p1" onmouseover="x()">t</div><p id="c">p</p></section>');
+      // div sem data-poll nem data-path-* válido perde a tag (R-POLL-04); o texto fica
+      expect(clean).toBe("<section id=\"a\">t<p>p</p></section>");
+    });
+
+    it.each([
+      ['id com aspas', '<section id="a&quot; onclick=&quot;alert(1)">x</section>'],
+      ["id com javascript:", '<section id="javascript:alert(1)">x</section>'],
+      ["id maiúsculo", '<h2 id="Abc">x</h2>'],
+      ["id com espaço", '<section id="a b">x</section>'],
+      ["id longo", `<section id="${"a".repeat(41)}">x</section>`],
+      ["data-path inválido", '<section data-path="<img>">x</section>'],
+      ["data-path-step inválido", '<div data-path-step="1;2">x</div>'],
+    ])("rejeita %s", (_, bad) => {
+      const clean = sanitizeHtml(bad);
+      expect(clean).not.toMatch(/\sid=|data-path|alert|onclick/);
+    });
+
+    it("script dentro de section continua removido", () => {
+      expect(sanitizeHtml('<section id="a"><script>alert(1)</script>ok</section>')).toBe('<section id="a">ok</section>');
+    });
+  });
+
   it("link que abre em outra aba ganha noopener", () => {
     expect(sanitizeHtml('<a href="https://x.com" target="_blank">x</a>')).toContain('rel="noopener noreferrer"');
   });

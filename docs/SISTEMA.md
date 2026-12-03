@@ -299,6 +299,10 @@ Pasta `content/` + scripts (ver `content/_modelo/GUIA.md`):
   campos de formulário. É a segunda camada, para conteúdo antigo e versões do histórico.
 - **R-HTML-04** Recurso novo no editor (vídeo, embed…) exige incluir a tag na lista de
   permitidos, com teste em `tests/security/sanitize-html.test.mjs` — senão ela some ao salvar.
+- **R-HTML-05** Leitura em caminhos (P-28): `<section>` e `<div>` passam, só com `id`, `data-path`,
+  `data-path-branch`, `data-path-end` (section) e `data-path-choice`, `data-path-step` (div);
+  `id` também em `h2` e `h3`. O valor precisa casar com `[a-z0-9-]{1,40}`, senão o atributo some.
+  Âncoras `href="#..."` já passavam. Qualquer outro atributo continua saindo.
 - Conteúdo já gravado: `scripts/sanitize-content.js` (relatório; `--apply` limpa o que tem risco).
 
 ---

@@ -50,6 +50,13 @@ Formato livre, mais recente primeiro. Mudança de regra de negócio também vai 
 - `decoding="async"` não entra, porque o sanitizador não aceita esse atributo em `img`.
 - Aplicar com `scripts/update-published.js` (o Marcos, com OK). Não muda status, data, título nem slug, e guarda a versão anterior nas revisões.
 
+## 29/11/2026 · P-28 · Leitura em caminhos: marcação aceita pelo sanitizador
+
+- `app/utils/sanitizeHtml.js` passa a aceitar `<section>` (`id`, `data-path`, `data-path-branch`, `data-path-end`), `<div>` (`data-path-choice`, `data-path-step`) e `id` em `h2`/`h3`. Valores só com `[a-z0-9-]{1,40}`; fora disso o atributo é removido. O resto não muda.
+- Regra R-HTML-05 em `docs/SISTEMA.md`. Testes em `tests/security/sanitize-html.test.mjs` (permitido, outros atributos removidos, tentativas de injeção).
+- Recurso novo `paths` ("Leitura em caminhos") em `app/config/features.js`, ligado por padrão; liga e desliga em Recursos.
+- O front (`feat/lab-caminhos`) usa essa marcação. **O backend vai antes do front.**
+
 ## 29/11/2026 · P-27 S1 · Backup e teste de restauração
 
 - Novo: `scripts/backup-db.js` (só lê a origem). Exporta todas as coleções em EJSON compactado, com um `manifest.json` que traz contagens, índices e sha256, sem a URI. Recusa uma pasta de saída dentro do repositório, porque o backup tem dado pessoal.
