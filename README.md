@@ -61,6 +61,8 @@ Todas estão em [.env.example](.env.example), com explicação. Resumo:
 | `LINKEDIN_CLIENT_ID`, `LINKEDIN_CLIENT_SECRET`, `LINKEDIN_REDIRECT_URI` | Post automático no LinkedIn | LinkedIn indisponível |
 | `FIREBASE_STORAGE_BUCKET` + credencial | Upload de imagens | Upload indisponível (503) |
 | `TRACKING_SECRET` | Assina links rastreados dos emails | Usa `JWT_SECRET` |
+| `REDIRECT_SECRET` | Confere os links `/r/<token>` do prospect0101 (32+ caracteres) | Todo `/r` volta para o blog, sem registrar |
+| `REDIRECT_PULL_TOKEN` | Bearer do `GET /api/r/clicks` (prospect0101 puxa os cliques) | Rota fechada (503) |
 
 ## Scripts (`scripts/`)
 
