@@ -9,7 +9,8 @@ const { forgetPublic } = require("../../app/routes/settings.routes");
 // O banco é limpo entre testes; a memória de 30 s da leitura pública também
 beforeEach(() => forgetPublic());
 
-const ALL_ON = { skins: true, terminalOffer: true, toc: true, readingProgress: true, readingHistory: true, suggestions: true, paths: true, polls: true };
+// Tudo ligado, menos o modo tutorial do painel, que nasce desligado
+const ALL_ON = { skins: true, terminalOffer: true, toc: true, readingProgress: true, readingHistory: true, suggestions: true, paths: true, polls: true, adminTutorial: false };
 
 // Recursos do blog ligados/desligados pelo painel
 describe("recursos do blog", () => {
@@ -31,6 +32,25 @@ describe("recursos do blog", () => {
 
     const back = await admin.patch("/api/settings/features").send({ toc: true, skins: false });
     expect(back.body.features).toEqual({ ...ALL_ON, skins: false });
+  });
+
+  it("modo tutorial do painel nasce desligado, liga e persiste", async () => {
+    expect((await api().get("/api/settings/features")).body.features.adminTutorial).toBe(false);
+    const admin = await asAdmin();
+    expect((await admin.get("/api/settings/features/admin")).body.features.adminTutorial).toBe(false);
+
+    const on = await admin.patch("/api/settings/features").send({ adminTutorial: true });
+    expect(on.status).toBe(200);
+    expect(on.body.features).toEqual({ ...ALL_ON, adminTutorial: true });
+    expect((await admin.get("/api/settings/features/admin")).body.features.adminTutorial).toBe(true);
+    forgetPublic();
+    expect((await api().get("/api/settings/features")).body.features.adminTutorial).toBe(true);
+
+    // desligar outro recurso não mexe nele; desligar de volta restaura o clássico
+    expect((await admin.patch("/api/settings/features").send({ toc: false })).body.features.adminTutorial).toBe(true);
+    const off = await admin.patch("/api/settings/features").send({ adminTutorial: false });
+    expect(off.body.features.adminTutorial).toBe(false);
+    expect((await admin.patch("/api/settings/features").send({ adminTutorial: "sim" })).status).toBe(422);
   });
 
   it("sem login não altera", async () => {

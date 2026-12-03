@@ -29,6 +29,13 @@ Formato livre, mais recente primeiro. Mudança de regra de negócio também vai 
 - Depende de #55 (marcação `data-path-*`) e #56 (`<div data-poll>`) para renderizar; a enquete `testou-ideia-nova-com-registro` precisa ser criada no painel. Nada foi gravado em banco.
 - Teste: `tests/content/pensar-fora-da-caixa.test.mjs` (6): limites de metadados, ABNT, regras editoriais, marcação de caminhos e enquete, figuras e FAQ.
 
+## 29/11/2026 · P-30 · Modo tutorial do painel (opcional)
+
+- Novo recurso `adminTutorial` em `app/config/features.js`, em **Recursos do blog** (`/admin/recursos`, "Modo tutorial do painel"). **Global** (vale para quem entra no painel; não é por usuário, o que exigiria mudar o modelo de usuário) e **desligado por padrão**: o padrão vem da config, sem "ausente = ligado" no backend.
+- Ligado, o front mostra a visão nova (menu em 4 grupos com descrição, botão "?" e Comece aqui); desligado, o painel fica como antes do P-27 A. A rota `PATCH /api/settings/features` e a leitura pública passam a aceitar e devolver a chave nova.
+- **Deploy: backend antes do front.** Sem a chave no backend, o `PATCH` do front para `adminTutorial` seria ignorado e o painel não persistiria o estado.
+- Testes: `tests/settings/features.test.mjs` (padrão desligado, liga, persiste, recusa valor que não é true/false).
+
 ## 29/11/2026 · P-28 · Enquete anônima de 1 clique (backend)
 
 - Novo: coleção `polls` e rotas `/api/polls`. Público: `GET /:key` e `POST /:key/vote` (soma 1 na opção, atômico). Painel: `GET/POST /admin` e `PATCH/DELETE /admin/:id`, com registro de ações (`poll.create`, `poll.update`, `poll.delete`).
