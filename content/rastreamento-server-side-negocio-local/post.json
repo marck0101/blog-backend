@@ -1,0 +1,35 @@
+{
+  "title": "Rastreamento server-side para negócio local: vale a pena?",
+  "slug": "rastreamento-server-side-negocio-local",
+  "excerpt": "Navegador × servidor, API de Conversões da Meta, conversões otimizadas do Google e LinkedIn: quando vale, o esforço e o consentimento da LGPD.",
+  "category": "trafego",
+  "cluster": "trafego-pago-medido",
+  "isPillar": false,
+  "tags": [
+    "rastreamento server-side",
+    "api de conversoes",
+    "conversoes otimizadas",
+    "lgpd"
+  ],
+  "directAnswer": "Rastreamento server-side é enviar a conversão do seu sistema direto para a plataforma de anúncios, sem depender só do navegador. Para negócios locais costuma valer quando a venda fecha fora do site, começando pela API de Conversões da Meta e pelas conversões otimizadas do Google. O servidor não dispensa o consentimento da LGPD.",
+  "file": "content.html",
+  "plannedAt": null,
+  "faq": [
+    {
+      "question": "O que é rastreamento server-side em linguagem simples?",
+      "answer": "É a conversão ser avisada pelo seu sistema (servidor) à plataforma de anúncios, e não só por um código rodando no navegador do cliente. A Meta, o Google e o LinkedIn têm formas oficiais de receber esse aviso."
+    },
+    {
+      "question": "Rastrear pelo servidor dispensa o aviso de cookies e o consentimento?",
+      "answer": "Não. Nome, e-mail e telefone continuam sendo dado pessoal pela LGPD, venham do navegador ou do servidor. O Google Ads também exige que o anunciante informe o compartilhamento e obtenha consentimento onde a lei exigir."
+    },
+    {
+      "question": "Preciso de GTM server-side para usar a API de Conversões da Meta?",
+      "answer": "Não necessariamente. A documentação da Meta permite ativar a API para eventos de site em um clique a partir de um Pixel existente. O GTM server-side é outra peça, com servidor e custo recorrente de hospedagem."
+    },
+    {
+      "question": "Por onde começar num negócio local?",
+      "answer": "Revise o aviso de cookies e a política de privacidade, defina o evento que importa (a venda, não o clique), ative a API da Meta junto do Pixel com o mesmo event_id e avalie as conversões otimizadas do Google antes de montar servidor próprio."
+    }
+  ]
+}

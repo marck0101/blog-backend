@@ -58,7 +58,8 @@ describe("sanitizeHtml", () => {
 
     it("outros atributos continuam saindo", () => {
       const clean = sanitizeHtml('<section onclick="x()" data-foo="1" class="y" id="a"><div id="b" data-path="p1" onmouseover="x()">t</div><p id="c">p</p></section>');
-      expect(clean).toBe("<section id=\"a\"><div>t</div><p>p</p></section>");
+      // div sem data-poll nem data-path-* válido perde a tag (R-POLL-04); o texto fica
+      expect(clean).toBe("<section id=\"a\">t<p>p</p></section>");
     });
 
     it.each([
@@ -138,5 +139,42 @@ describe("rotas limpam o HTML ao salvar", () => {
     expect(looksDangerous(created.body.content)).toBe(false);
     const updated = await admin.patch(`/api/campaigns/${created.body._id}`).send({ content: evil });
     expect(looksDangerous(updated.body.content)).toBe(false);
+  });
+});
+
+// R-POLL-04: o único div permitido é o marcador da enquete
+describe("sanitizeHtml: enquete", () => {
+  it("mantém <div data-poll> com chave válida", () => {
+    expect(sanitizeHtml('<p>a</p><div data-poll="uso-de-utm"></div>')).toBe('<p>a</p><div data-poll="uso-de-utm"></div>');
+  });
+
+  it.each([
+    ['<div data-poll="A b">texto</div>', "texto"],
+    ['<div data-poll="ab">texto</div>', "texto"],
+    ['<div data-poll="x\" onclick=\"a">texto</div>', "texto"],
+    ['<div data-x="1" data-path="b" id="z">texto</div>', "texto"],
+    ['<p data-poll="uso-de-utm" data-path="a">texto</p>', "<p>texto</p>"],
+  ])("remove o que não é marcador de enquete: %s", (html, expected) => {
+    expect(sanitizeHtml(html)).toBe(expected);
+  });
+
+  it("não deixa outros atributos no div da enquete", () => {
+    expect(sanitizeHtml('<div data-poll="uso-de-utm" id="x" onclick="a()" style="color:red" data-path="y"></div>')).toBe(
+      '<div data-poll="uso-de-utm"></div>'
+    );
+  });
+});
+// OPS-03 (02/12/2026): sanitize-html 2.18.2 com htmlparser2 10 (override, CommonJS na Vercel).
+// Payloads dos avisos GHSA-jxwj-j7wr-gfrw, GHSA-x3q4-9hxx-gx8m, GHSA-cv27-6wvh-8x7j e GHSA-2rjc-9xvg-45j7.
+describe("sanitizeHtml: avisos do sanitize-html 2.17", () => {
+  it.each([
+    '<textarea></textarea/><img src=x onerror=alert(1)></textarea>',
+    '<p><noscript></p><img src=x onerror=alert(1)></noscript></p>',
+    '<meta http-equiv="refresh" content="0;url=javascript:alert(1)">',
+    '<![CDATA[<noscript>]]><img src=x onerror=alert(1)>',
+    '<svg><a><animate attributeName="href" values="javascript:alert(1)"/><text>x</text></a></svg>',
+  ])("não deixa evento nem javascript: %s", (html) => {
+    const out = sanitizeHtml(html);
+    expect(out).not.toMatch(/onerror|javascript:|<meta|<noscript|<svg|<textarea/i);
   });
 });

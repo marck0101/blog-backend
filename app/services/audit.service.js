@@ -1,6 +1,6 @@
-const crypto = require("crypto");
 const AdminAuditLog = require("../models/adminAuditLog.model");
 const { clientIp } = require("../utils/sanitize");
+const { hashIp } = require("../utils/ipHash");
 
 /**
  * Registro de ações do admin (SEC-09, R-AUD-*).
@@ -17,12 +17,6 @@ const META_KEYS_MAX = 10;
 const META_STRING_MAX = 80;
 // Chaves de meta que nunca entram, mesmo que alguém passe sem querer (R-AUD-04)
 const FORBIDDEN_META = /token|password|senha|secret|cookie|authorization|email|phone|telefone|cpf|cnpj|name|nome/i;
-
-// IP vira HMAC curto: dá para comparar com um IP conhecido, não para ler o IP
-function hashIp(ip) {
-  const key = process.env.JWT_SECRET || "audit";
-  return crypto.createHmac("sha256", key).update(String(ip)).digest("hex").slice(0, 16);
-}
 
 const clip = (value, max) => (value == null ? null : String(value).slice(0, max));
 

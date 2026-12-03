@@ -4,34 +4,34 @@
     {
       "seasonOrder": 0,
       "file": "00-processo-nomenclatura-utm.html",
-      "title": "Nomenclatura de campanhas e UTM: o padrão da mídia paga",
+      "title": "Nomenclatura de campanhas e UTM: o padrão que vira a fita métrica da conta",
       "slug": "midia-paga-na-pratica-processo-nomenclatura-utm",
-      "excerpt": "Como transformei o processo de mídia paga em checklists por canal e objetivo, e o padrão de nomenclatura e UTM que uso em todas as campanhas.",
+      "excerpt": "Por que padronizar nomes de campanhas, conjuntos e anúncios, como eles viram UTM e mostram onde a campanha melhorou ou quebrou.",
       "category": "trafego",
       "cluster": "trafego-pago-medido",
       "tags": [
         "nomenclatura de campanhas",
         "utm",
         "google analytics",
-        "processo"
+        "histórico de campanhas"
       ],
-      "directAnswer": "Um padrão de nomenclatura de campanhas define a ordem fixa dos blocos no nome: sigla, plataforma e canal, etapa do funil, objetivo e produto, separados por sublinhado e sem acento. O mesmo nome vira utm_campaign, e o do anúncio vira utm_content, e assim o Google Analytics mostra exatamente qual campanha e qual criativo trouxeram cada visita.",
+      "directAnswer": "Padronizar o nome de campanhas, conjuntos e anúncios, sempre em blocos na mesma ordem e sem acento, permite montar dashboards, comparar públicos e ver que o mesmo criativo rende diferente em conjuntos diferentes. Quando o nome vira utm_campaign e utm_content, a UTM funciona como fita métrica: mede cada criativo e guarda o histórico para achar onde a campanha quebrou.",
       "faq": [
         {
-          "question": "Preciso de UTM nas campanhas do Google Ads?",
-          "answer": "Com a codificação automática ativa e o Google Ads vinculado ao GA4, não: o gclid já leva campanha, grupo e palavra-chave, e no GA4 ele tem prioridade sobre a UTM manual. A UTM faz diferença na Meta, no LinkedIn, no e-mail e em links fora do Google."
+          "question": "Por que padronizar o nome das campanhas?",
+          "answer": "Porque o padrão deixa o nome virar colunas de um dashboard (plataforma, funil, objetivo, produto) e mostra quais públicos foram usados. Sem ele, o mesmo criativo em dois conjuntos aparece com nomes diferentes e a diferença de resultado passa despercebida."
         },
         {
-          "question": "Por que não usar acento no nome da campanha?",
-          "answer": "Porque o nome vai para a URL como UTM. Acento e espaço viram códigos como %C3%A1 e %20, que dificultam a leitura e o filtro no relatório."
+          "question": "Preciso de UTM nas campanhas do Google Ads?",
+          "answer": "Com a codificação automática ativa e o Google Ads vinculado ao GA4, não: ela é priorizada em relação à UTM manual no GA4 (Google, 2026). A UTM manual faz diferença na Meta, no LinkedIn, no e-mail e em links fora do Google."
         },
         {
           "question": "Facebook e facebook contam como a mesma origem no GA4?",
-          "answer": "Não. O GA4 trata valores escritos de forma diferente como origens diferentes. Escolha uma grafia por plataforma e use sempre a mesma."
+          "answer": "Não. Os valores de UTM diferenciam maiúsculas de minúsculas, então cada grafia vira uma linha no relatório. O Google recomenda uma convenção única, com minúsculas como padrão. Por isso deixo a Meta preencher a origem sozinha (fb ou ig) e escrevo o meio sempre igual: paid-social."
         },
         {
-          "question": "Como saber por que o resultado de uma campanha mudou?",
-          "answer": "Registrando toda alteração numa planilha com data, campanha, o que mudou, por quê e quem validou. Sem esse registro, a resposta depende da memória de quem mexeu."
+          "question": "Como a UTM ajuda a descobrir por que o resultado de uma campanha mudou?",
+          "answer": "Cada visita guarda o nome da campanha e do anúncio. Com isso dá para voltar no tempo e ver em que semana, conjunto e criativo a curva mudou. Somada a uma planilha de alterações, o aprendizado fica registrado e o erro não se repete."
         }
       ]
     },
@@ -610,6 +610,41 @@
         {
           "question": "Como saber se os leads do LinkedIn são bons?",
           "answer": "Pergunte ao comercial quantos contatos viraram conversa e depois cliente. CPL baixo com contatos que não compram é desperdício; o que decide é o CPA real."
+        }
+      ]
+    },
+    {
+      "seasonOrder": 19,
+      "file": "19-documentar-processo.html",
+      "title": "Documentar o processo de mídia paga: onde registrar, quem cobra e como treinar quem chega",
+      "slug": "documentar-processo-midia-paga",
+      "excerpt": "Onde registrar o padrão de campanhas, como montar um processo que pode ser cobrado e o que o colaborador novo precisa achar.",
+      "category": "trafego",
+      "cluster": "trafego-pago-medido",
+      "tags": [
+        "documentação de processos",
+        "mídia paga",
+        "padrão de nomenclatura",
+        "onboarding"
+      ],
+      "directAnswer": "Registre o padrão numa página única, na ferramenta que a equipe já usa, com dono, data de revisão e histórico de versões. Para cobrar o processo, defina quem faz, quando faz, como faz e quem revisa. Para o colaborador novo, inclua roteiro do primeiro dia, glossário de nomes e histórico de mudanças.",
+      "plannedAt": null,
+      "faq": [
+        {
+          "question": "Onde é melhor registrar o processo de mídia paga: wiki, Word ou PowerPoint?",
+          "answer": "Na ferramenta que a equipe já abre todo dia, com busca e histórico. Wiki ou sistema interno costumam servir melhor para manter atualizado; PowerPoint é bom para treinamento, mas multiplica cópias. O essencial é uma única fonte da verdade e um dono."
+        },
+        {
+          "question": "O que um processo documentado precisa ter para poder ser cobrado?",
+          "answer": "Quem faz, quando faz, como faz e quem revisa. A revisão por outra pessoa, com um campo de validado registrado, é o que transforma a regra em prática e deixa visível quando ela foi pulada."
+        },
+        {
+          "question": "O que o colaborador novo precisa encontrar no primeiro dia?",
+          "answer": "Um roteiro de primeiro dia, um glossário com o significado de cada bloco do nome e o histórico de mudanças da conta. Com isso ele entende o que cada campanha faz sem interromper o time."
+        },
+        {
+          "question": "O histórico de versões do Google Docs e do Notion ajuda a documentar?",
+          "answer": "Sim. No Google Docs, editores veem versões anteriores, restauram e criam versões nomeadas (limite de 40 por documento). No Notion, o histórico mostra quem mudou e permite restaurar, mas quanto dá para voltar depende do plano."
         }
       ]
     }

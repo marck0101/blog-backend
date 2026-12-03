@@ -9,6 +9,7 @@ const FEATURES = {
   readingHistory: true, // Posts lidos e % de leitura (só no navegador do leitor)
   suggestions: true, // Caixinha de sugestões dos leitores (/sugestoes e o link no rodapé)
   paths: true, // Leitura em caminhos: posts com escolhas mostram um caminho por vez (P-28)
+  polls: true, // Enquetes anônimas de 1 clique dentro dos posts
 };
 
 const FEATURE_NAMES = Object.keys(FEATURES);
