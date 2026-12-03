@@ -100,6 +100,46 @@ Formato livre, mais recente primeiro. Mudança de regra de negócio também vai 
 - **Links para posts ainda não publicados:** ficam em `LINKS-PENDENTES.md`, na pasta de cada post. O sanitizador apaga comentários HTML.
 - O excerpt do ep. 0, do ep. 19 e do post de IA foi encurtado para até 160 caracteres, como exige o import.
 
+## 29/11/2026 · P-26 F · Conversões offline nos posts de 21/12 e 28/12
+
+- `funil-do-clique-a-venda-com-utm`: nova seção 7, "Conversões offline", com 3 subseções: o que fica invisível sem UTM (Figura 4, do Cowork, com valores ilustrativos de 30% × 85%), como devolver a venda ao Google Ads e à Meta, e o que mostram os casos públicos. A conclusão passa a ser a seção 8.
+- `como-saber-se-o-cliente-veio-do-anuncio-whatsapp`: nova seção 8 com a mesma figura e as mesmas fontes. As seções seguintes vão para 9 a 11, e a referência do Google passa a 2026a.
+- **Fontes conferidas em 29 nov. 2026:**
+  - Ajuda do Google Ads sobre a importação de conversões offline: a recomendação das conversões otimizadas para leads, a mediana de 10% (a página não informa amostra nem período) e a passagem para a API Data Manager a partir de 15 jun. 2026;
+  - API de Conversões da Meta;
+  - caso Sansiri no Think with Google (dez. 2023): +43% em leads qualificados e −48% no custo por aquisição, como resultado relatado pelo Google.
+- `tests/content/abnt.test.mjs`: o teste passa a aceitar coautores na referência (ex.: "HASKO, M.; CHNG, M.").
+
+## 29/11/2026 · P-24 · Lote 1: os 8 agendados de 07/12 a 25/01 no padrão ABNT, com fontes revisadas e figuras
+
+- `login-antes-do-dado` (18/01): 6 seções e 2 figuras. Verizon: "credenciais comprometidas" e "violações". O prazo de 3 dias úteis da ANPD foi conferido na página oficial (Resolução CD/ANPD nº 15/2024), que agora tem link e data de acesso. O artigo 18 da LGPD passa a ser citado. `plannedAt` passa a 18/01.
+- `como-aparecer-no-chatgpt-negocio-local` (25/01): 10 seções e 3 figuras, numeradas na ordem em que aparecem. As 24 horas da OpenAI valem só para a busca (OAI-SearchBot). No Search Console, os recursos de IA entram "misturados ao resto". A resposta direta deixa de dizer que menções "reforçam". As fontes sem data passam a [2026?].
+
+- `como-saber-se-o-cliente-veio-do-anuncio-whatsapp` (28/12): 10 seções e 3 figuras.
+  - A janela de 7 dias da Meta passa a ser descrita como está na Central de Ajuda.
+  - Os prazos ("quatro semanas", "menos de uma hora", "dez minutos") viraram opinião ou foram suavizados, também nos FAQs 2 e 3.
+  - As perguntas frequentes que já estavam no corpo ficaram como seção sem número.
+- `pilar-engenharia-no-marketing` (04/01): 6 seções e 3 figuras.
+  - A codificação automática passa a levar "campanha e custo", sem palavra-chave.
+  - Stack Overflow: "respondentes" e "desenvolvedores profissionais".
+  - METR: a métrica é o tempo das tarefas concluídas com 50% de acerto; dobra a cada ~7 meses entre 2019 e 2025 e a cada ~4 meses desde 2023.
+  - O e-mail de alerta e o horário das 9h foram conferidos no código (`app/services/alerts.service.js`, `app/config/schedule.js`).
+  - `plannedAt` passa a 04/01, que é a data do painel.
+- `painel-de-vendas-para-dono-de-negocio` (11/01): 9 seções e 3 figuras.
+  - Os exemplos em R$ viraram "X".
+  - A faixa do amarelo ficou em 10% em todo o texto.
+  - "eventos-chave" virou "eventos principais", com a referência em português.
+  - As fontes sem data passam a [2026?], conforme a NBR 6023:2018.
+- O teste `tests/content/abnt.test.mjs` passa a cobrir os 6 posts. Ele aceita PERGUNTAS FREQUENTES e PARA CONTINUAR LENDO como seções sem número, livro impresso sem data de acesso e citação com [2026?].
+
+- `como-aparecer-no-google-maps` (14/12): 12 seções e 3 figuras. Das 33 afirmações, 24 ficaram como estavam, 1 teve a fonte corrigida (o desempenho do perfil passa a citar 2026h) e 8 viraram opinião assumida ou foram suavizadas (por exemplo, "três lugares" virou "alguns lugares"). As referências passam a seguir a NBR 6023, com acesso em 29 nov. 2026.
+- `funil-do-clique-a-venda-com-utm` (21/12): 7 seções e 3 figuras. "Evento de conversão" virou "evento principal" (GOOGLE, 2026f, referência nova); o funil passa a usar o detalhamento por uma dimensão, e o WhatsApp é registrado como evento, por exemplo, pelo GTM. A data de referência no `post.json` passou para 21/12, que é a do painel.
+
+- `content/pilar-site-rapido-seguro-encontravel` (agendado para 07/12): seções numeradas de 1 INTRODUÇÃO a 7 CONCLUSÃO, citações (AUTOR, ano), 3 figuras com título e fonte, e REFERÊNCIAS com acesso em 29 nov. 2026. A revisão de fontes está em `C:devsaidasseodados
+evisao-fontes`: 17 afirmações conferidas e 3 reescritas como opinião (arquitetura e llms.txt, também no FAQ 4); a medição passa a dizer "página do blog", com a data de cada medida; o link da OWASP foi corrigido.
+- Figuras sobem pelo painel (Firebase, 1200 px, WebP de 22 a 27 KB).
+- Novo teste `tests/content/abnt.test.mjs`, que confere numeração, figuras, citação e referência nos posts convertidos.
+
 ## 28/11/2026 · P-15 · Rascunhos de Meta Ads e LinkedIn Ads expandidos
 
 - Conteúdo: os 11 rascunhos da season `midia-paga-na-pratica` (08 a 18) passam de 128-326 para 1.010-1.611 palavras, com FAQ (4), tags, resposta direta e link para o pilar de tráfego.

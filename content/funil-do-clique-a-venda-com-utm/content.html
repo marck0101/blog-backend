@@ -1,54 +1,52 @@
+<h2>1 INTRODUÇÃO</h2><p>Para saber onde o funil perde mais, é preciso seguir a mesma pessoa do clique no anúncio até a venda, etapa por etapa, e contar quantas passam de uma para a outra. A UTM marca de onde a pessoa veio, o Google Analytics 4 mostra o que ela fez no site, e o CRM ou a planilha de vendas mostra se ela comprou. Sem ligar os três, cada área olha um pedaço e ninguém vê onde o dinheiro escapa.</p>
 
-<p>Para saber onde o funil perde mais, é preciso seguir a mesma pessoa do clique no anúncio até a venda, etapa por etapa, e contar quantas passam de uma para a outra. A UTM marca de onde a pessoa veio, o Google Analytics 4 mostra o que ela fez no site, e o CRM ou a planilha de vendas mostra se ela comprou. Sem ligar os três, cada área olha um pedaço e ninguém vê onde o dinheiro escapa.</p>
-
-<h2>As etapas do funil, do clique à venda</h2>
+<h2>2 AS ETAPAS DO FUNIL, DO CLIQUE À VENDA</h2>
 
 <ol>
   <li><strong>Impressão e clique:</strong> o anúncio apareceu e alguém clicou. Medido na plataforma de mídia.</li>
-  <li><strong>Visita:</strong> a página abriu de fato. Medida no GA4. A diferença entre cliques e visitas costuma ser página lenta ou gente que desiste antes de carregar.</li>
-  <li><strong>Contato:</strong> formulário enviado, clique no WhatsApp, ligação. Medido no GA4 como evento de conversão.</li>
+  <li><strong>Visita:</strong> a página abriu de fato. Medida no GA4. Na minha experiência, a diferença entre cliques e visitas costuma ser página lenta ou gente que desiste antes de carregar.</li>
+  <li><strong>Contato:</strong> formulário enviado, clique no WhatsApp, ligação. Medido no GA4 como evento principal, o que antes se chamava conversão (GOOGLE, 2026f).</li>
   <li><strong>Oportunidade:</strong> o contato virou conversa real com o comercial. Medida no CRM ou na planilha.</li>
   <li><strong>Venda:</strong> o contrato ou o pedido fechou. Medida no CRM, no ERP ou na loja.</li>
 </ol>
 
-<p>A pergunta não é só quantos chegaram ao fim. É em qual passagem a queda é maior que o esperado, porque é ali que a próxima ação rende mais.</p>
+<p>A pergunta não é só quantos chegaram ao fim. É em qual passagem a queda é maior que o esperado, porque é ali que a próxima ação rende mais. A Figura 1 resume as etapas e onde cada uma é medida.</p><p><strong>Figura 1 – Do clique à venda em cinco etapas</strong></p><img src="https://storage.googleapis.com/blog-post-storage.firebasestorage.app/covers/1795989605698.webp" alt="Funil de cinco etapas do clique no anúncio à venda, com a ferramenta que mede cada etapa: mídia, GA4, CRM ou planilha" width="1200" height="578" loading="lazy" /><p><em>Fonte: elaborado pelo autor (2026).</em></p>
 
-<h2>Como a UTM liga mídia, site e vendas</h2>
+<h2>3 COMO A UTM LIGA MÍDIA, SITE E VENDAS</h2>
 
-<p>A UTM são os parâmetros no fim do link do anúncio que dizem ao Google Analytics de onde veio a visita: origem, mídia, campanha, conteúdo e termo (Google, 2026a). Com um padrão de nomes, o mesmo texto da campanha aparece na plataforma, no GA4 e no relatório final. O padrão completo está em <a href="/blog/midia-paga-na-pratica-processo-nomenclatura-utm">nomenclatura de campanhas e UTM</a>.</p>
+<p>A UTM são os parâmetros no fim do link do anúncio que dizem ao Google Analytics de onde veio a visita: origem, mídia, campanha, conteúdo e termo (GOOGLE, 2026a). Com um padrão de nomes, o mesmo texto da campanha aparece na plataforma, no GA4 e no relatório final. O padrão completo está em <a href="/blog/midia-paga-na-pratica-processo-nomenclatura-utm">nomenclatura de campanhas e UTM</a>.</p>
 
 <p>Dois cuidados:</p>
 
 <ul>
-  <li>No Google Ads ligado ao GA4, a codificação automática já faz esse trabalho e tem prioridade sobre a UTM manual (Google, 2026b). A UTM manual é para Meta, LinkedIn, e-mail e outros links.</li>
+  <li>No Google Ads ligado ao GA4, a codificação automática já faz esse trabalho e tem prioridade sobre a UTM manual (GOOGLE, 2026b). A UTM manual é para Meta, LinkedIn, e-mail e outros links.</li>
   <li>Escreva origem e mídia sempre do mesmo jeito. "Facebook" e "facebook" viram duas linhas diferentes no relatório.</li>
 </ul>
 
-<h2>Levar a UTM até a venda</h2>
+<h2>4 LEVAR A UTM ATÉ A VENDA</h2>
 
-<p>O GA4 mostra o caminho até o contato, mas a venda quase sempre acontece fora do site: no WhatsApp, por telefone, numa reunião. Para não perder a origem nessa passagem:</p>
+<p>O GA4 mostra o caminho até o contato, mas a venda quase sempre acontece fora do site: no WhatsApp, por telefone, numa reunião. Para não perder a origem nessa passagem, como mostra a Figura 2:</p><p><strong>Figura 2 – Como a UTM chega até a venda</strong></p><img src="https://storage.googleapis.com/blog-post-storage.firebasestorage.app/covers/1795989608481.webp" alt="Fluxo da UTM do link do anúncio ao GA4 e, por formulário ou WhatsApp, até a coluna origem do CRM e o custo por venda" width="1200" height="578" loading="lazy" /><p><em>Fonte: elaborado pelo autor (2026).</em></p>
 
 <ul>
   <li><strong>Formulário:</strong> campos ocultos que guardam a UTM da visita e vão junto com o nome e o telefone para o CRM ou a planilha.</li>
-  <li><strong>WhatsApp:</strong> registrar o clique no botão como evento no GA4 e, se possível, mandar uma mensagem inicial com o nome da campanha, para o atendente saber de onde veio.</li>
+  <li><strong>WhatsApp:</strong> registrar o clique no botão como evento no GA4 (por exemplo, pelo GTM) e, se possível, mandar uma mensagem inicial com o nome da campanha, para o atendente saber de onde veio.</li>
   <li><strong>Venda:</strong> quando o negócio fecha, marcar no CRM a origem que veio do formulário. É essa coluna que permite calcular o custo por venda de cada campanha, e não só o custo por contato.</li>
 </ul>
 
-<h2>Montar o funil no GA4</h2>
+<h2>5 MONTAR O FUNIL NO GA4</h2>
 
-<p>A análise de funil do GA4 mostra as etapas que as pessoas percorrem até concluir uma tarefa e em quais delas elas desistem (Google, 2026c). Para um site de geração de contatos, um funil simples:</p>
+<p>A análise de funil do GA4 mostra as etapas que as pessoas percorrem até concluir uma tarefa e em quais delas elas desistem (GOOGLE, 2026c). Para um site de geração de contatos, um funil simples:</p>
 
 <ol>
   <li>visualização da página de destino;</li>
-  <li>rolagem ou clique no botão principal;</li>
-  <li>envio do formulário (o GA4 tem o evento <code>form_submit</code> na medição otimizada; Google, 2026e) ou clique no WhatsApp;</li>
-  <li>o evento de conversão, como <code>generate_lead</code>, um dos eventos recomendados pelo Google (Google, 2026d).</li>
+  <li>rolagem (evento <code>scroll</code>) ou clique no botão principal, se ele foi registrado como evento;</li>
+  <li>envio do formulário (o GA4 tem o evento <code>form_submit</code> na medição otimizada, se a opção estiver ligada; GOOGLE, 2026e) ou clique no WhatsApp;</li>
+  <li>o evento principal, como <code>generate_lead</code>, um dos eventos recomendados pelo Google (GOOGLE, 2026d).</li>
 </ol>
 
-<p>Separe o funil por origem e por campanha. Um canal com muitas visitas e poucos contatos aponta para a página ou para o público; um canal com muitos contatos e poucas vendas aponta para a qualidade do contato ou para o atendimento.</p>
+<p>Use o detalhamento do funil por uma dimensão, como origem ou campanha. Um canal com muitas visitas e poucos contatos aponta para a página ou para o público; um canal com muitos contatos e poucas vendas aponta para a qualidade do contato ou para o atendimento.</p>
 
-<h2>Onde o funil costuma perder, e o que olhar</h2>
-
+<h2>6 ONDE O FUNIL COSTUMA PERDER, E O QUE OLHAR</h2><p>Na minha experiência, estas são as quedas mais comuns e o que olhar em cada uma (Figura 3):</p><p><strong>Figura 3 – Onde o funil perde e o que olhar</strong></p><img src="https://storage.googleapis.com/blog-post-storage.firebasestorage.app/covers/1795989611328.webp" alt="Quatro quedas do funil, da causa provável ao que conferir: página lenta, formulário, atendimento e UTM perdida no CRM" width="1200" height="578" loading="lazy" /><p><em>Fonte: elaborado pelo autor (2026).</em></p>
 <ul>
   <li><strong>Muito clique, pouca visita:</strong> página lenta no celular. Veja <a href="/blog/pagespeed-e-clarity-como-decido-o-que-otimizar-primeiro">PageSpeed e Clarity</a>.</li>
   <li><strong>Muita visita, pouco contato:</strong> a página não responde o que o anúncio prometeu, ou o formulário pede coisa demais.</li>
@@ -56,20 +54,38 @@
   <li><strong>Venda que ninguém sabe de onde veio:</strong> a UTM se perdeu no caminho para o CRM.</li>
 </ul>
 
-<h2>Mostrar o funil para quem decide</h2>
+<h2>7 CONVERSÕES OFFLINE: QUANDO A VENDA FECHA NO WHATSAPP OU NO BALCÃO</h2>
+<p>Em muitos negócios locais, o anúncio leva a pessoa ao WhatsApp ou ao telefone, e a venda fecha lá, longe do site. Para o Google Ads e para a Meta, essa venda não existe, a menos que alguém conte a eles. É isso que se chama conversão offline: a venda que aconteceu fora do site e que você devolve à plataforma depois.</p>
+<h3>7.1 O que fica invisível sem UTM</h3>
+<p>Sem UTM no link e sem uma marca na mensagem, boa parte das vendas que começam no WhatsApp chega sem origem. Na Figura 4, com valores ilustrativos, só 30% das vendas têm origem conhecida sem UTM; com UTM no site e a marca na mensagem, a fatia sobe para 85%. Não é um caso real, é a lógica: venda sem origem não entra no custo por venda, e a verba acaba indo para o canal que aparece, não para o que vende.</p><p><strong>Figura 4 – Vendas no WhatsApp com e sem UTM</strong></p><img src="https://storage.googleapis.com/blog-post-storage.firebasestorage.app/covers/1795995322616.webp" alt="Comparação ilustrativa de vendas no WhatsApp com origem conhecida: 30% sem UTM e 85% com UTM." width="1200" height="420" loading="lazy" /><p><em>Fonte: elaborado pelo autor (2026). Valores ilustrativos.</em></p>
+<h3>7.2 Como devolver a venda para a plataforma</h3>
+<ul>
+<li><strong>Google Ads:</strong> a importação de conversões offline guarda o gclid de cada lead e, quando a venda fecha, devolve esse identificador ao Google Ads com a conversão. A mesma página recomenda começar pelas conversões otimizadas para leads, que usam o e-mail ou o telefone que a pessoa informou, e avisa que esses envios passam para a API Data Manager a partir de 15 de junho de 2026. Confira na sua conta como está hoje (GOOGLE, 2026g).</li>
+<li><strong>Meta:</strong> a API de Conversões leva para a Meta os eventos que saem do seu servidor, do site ou do CRM, como uma venda fechada (META, 2026).</li>
+<li><strong>Sem integração nenhuma:</strong> uma coluna "origem" na planilha de vendas já fecha a conta do custo por venda por canal, mesmo sem devolver nada à plataforma.</li>
+</ul>
+<h3>7.3 O que os casos públicos mostram</h3>
+<p>Os números públicos que encontrei vêm do próprio Google, então leia como resultado relatado pelo fornecedor, não como promessa. Na Ajuda do Google Ads, os anunciantes que enviaram dados próprios, como e-mail e telefone, junto com o gclid tiveram mediana de 10% mais conversões do que os que usaram só a importação padrão. A página não informa período nem amostra (GOOGLE, 2026g). No caso da Sansiri, empresa do setor imobiliário publicada no Think with Google, ligar o CRM ao Google Ads aumentou em 43% o volume de leads qualificados e reduziu em 48% o custo por aquisição; a própria página avisa que os resultados variam de anunciante para anunciante (HASKO; CHNG, 2023).</p>
+<p>Na minha opinião, para um negócio local o maior ganho vem antes da integração: anotar a origem de cada venda já muda a decisão de onde pôr a verba. A integração vem depois, quando o volume justifica.</p>
+
+<h2>8 CONCLUSÃO: MOSTRAR O FUNIL PARA QUEM DECIDE</h2>
 
 <p>O funil só ajuda se o dono do negócio olhar para ele. No painel, a primeira linha é o custo por venda de cada canal; o funil vem logo abaixo, para explicar o número. Como montar esse painel em linguagem de negócio está em <a href="/blog/cliente-nao-compra-tecnologia-compra-o-problema-resolvido">Cliente não compra tecnologia</a>, e o checklist técnico, com login e dados protegidos, está em <a href="/blog/dashboards-com-ia-checklist-seguranca-ux">Dashboards com IA</a>.</p>
 
-<p>É o primeiro relatório que monto para negócios locais do noroeste do Rio Grande do Sul antes de mexer na verba: saber onde o funil perde vale mais do que aumentar o investimento no topo.</p>
+<p>É o primeiro relatório que monto para negócios locais do noroeste do Rio Grande do Sul antes de mexer na verba: na minha opinião, saber onde o funil perde vale mais do que aumentar o investimento no topo.</p>
 
-<h2>Referências</h2>
+<h2>REFERÊNCIAS</h2>
 
-<p>GOOGLE. Criadores de URLs: coletar dados da campanha com URLs personalizados. <strong>Ajuda do Google Analytics</strong>, [<em>s. l.</em>], 2026a. Disponível em: <a href="https://support.google.com/analytics/answer/10917952?hl=pt-BR" target="_blank" rel="noopener noreferrer">https://support.google.com/analytics/answer/10917952?hl=pt-BR</a>. Acesso em: 26 nov. 2026.</p>
+<p>GOOGLE. Criadores de URLs: coletar dados da campanha com URLs personalizados. <strong>Ajuda do Google Analytics</strong>, [<em>s. l.</em>], 2026a. Disponível em: <a href="https://support.google.com/analytics/answer/10917952?hl=pt-BR" target="_blank" rel="noopener noreferrer">https://support.google.com/analytics/answer/10917952?hl=pt-BR</a>. Acesso em: 29 nov. 2026.</p>
 
-<p>GOOGLE. Sobre a codificação automática. <strong>Ajuda do Google Ads</strong>, [<em>s. l.</em>], 2026b. Disponível em: <a href="https://support.google.com/google-ads/answer/3095550?hl=pt-BR" target="_blank" rel="noopener noreferrer">https://support.google.com/google-ads/answer/3095550?hl=pt-BR</a>. Acesso em: 26 nov. 2026.</p>
+<p>GOOGLE. Sobre a codificação automática. <strong>Ajuda do Google Ads</strong>, [<em>s. l.</em>], 2026b. Disponível em: <a href="https://support.google.com/google-ads/answer/3095550?hl=pt-BR" target="_blank" rel="noopener noreferrer">https://support.google.com/google-ads/answer/3095550?hl=pt-BR</a>. Acesso em: 29 nov. 2026.</p>
 
-<p>GOOGLE. [GA4] Análise detalhada de funil. <strong>Ajuda do Google Analytics</strong>, [<em>s. l.</em>], 2026c. Disponível em: <a href="https://support.google.com/analytics/answer/9327974?hl=pt-BR" target="_blank" rel="noopener noreferrer">https://support.google.com/analytics/answer/9327974?hl=pt-BR</a>. Acesso em: 26 nov. 2026.</p>
+<p>GOOGLE. [GA4] Análise detalhada de funil. <strong>Ajuda do Google Analytics</strong>, [<em>s. l.</em>], 2026c. Disponível em: <a href="https://support.google.com/analytics/answer/9327974?hl=pt-BR" target="_blank" rel="noopener noreferrer">https://support.google.com/analytics/answer/9327974?hl=pt-BR</a>. Acesso em: 29 nov. 2026.</p>
 
-<p>GOOGLE. [GA4] Eventos recomendados. <strong>Ajuda do Google Analytics</strong>, [<em>s. l.</em>], 2026d. Disponível em: <a href="https://support.google.com/analytics/answer/9267735?hl=pt-BR" target="_blank" rel="noopener noreferrer">https://support.google.com/analytics/answer/9267735?hl=pt-BR</a>. Acesso em: 26 nov. 2026.</p>
+<p>GOOGLE. [GA4] Eventos recomendados. <strong>Ajuda do Google Analytics</strong>, [<em>s. l.</em>], 2026d. Disponível em: <a href="https://support.google.com/analytics/answer/9267735?hl=pt-BR" target="_blank" rel="noopener noreferrer">https://support.google.com/analytics/answer/9267735?hl=pt-BR</a>. Acesso em: 29 nov. 2026.</p>
 
-<p>GOOGLE. Eventos de medição otimizada. <strong>Ajuda do Google Analytics</strong>, [<em>s. l.</em>], 2026e. Disponível em: <a href="https://support.google.com/analytics/answer/9216061?hl=pt-BR" target="_blank" rel="noopener noreferrer">https://support.google.com/analytics/answer/9216061?hl=pt-BR</a>. Acesso em: 26 nov. 2026.</p>
+<p>GOOGLE. Eventos de medição otimizada. <strong>Ajuda do Google Analytics</strong>, [<em>s. l.</em>], 2026e. Disponível em: <a href="https://support.google.com/analytics/answer/9216061?hl=pt-BR" target="_blank" rel="noopener noreferrer">https://support.google.com/analytics/answer/9216061?hl=pt-BR</a>. Acesso em: 29 nov. 2026.</p>
+<p>GOOGLE. [GA4] Sobre os eventos principais. <strong>Ajuda do Google Analytics</strong>, [<em>s. l.</em>], 2026f. Disponível em: <a href="https://support.google.com/analytics/answer/9267568?hl=pt-BR" target="_blank" rel="noopener noreferrer">https://support.google.com/analytics/answer/9267568?hl=pt-BR</a>. Acesso em: 29 nov. 2026.</p>
+<p>GOOGLE. About offline conversion imports. <strong>Google Ads Help</strong>, [<em>s. l.</em>], 2026g. Disponível em: <a href="https://support.google.com/google-ads/answer/2998031?hl=en" target="_blank" rel="noopener noreferrer">https://support.google.com/google-ads/answer/2998031?hl=en</a>. Acesso em: 29 nov. 2026.</p>
+<p>HASKO, M.; CHNG, M. Your key to greater marketing efficiency: linking lead generation to AI-powered optimisation. <strong>Think with Google</strong>, [<em>s. l.</em>], dez. 2023. Disponível em: <a href="https://business.google.com/in/think/marketing-strategies/ai-lead-generation-first-party-data/" target="_blank" rel="noopener noreferrer">https://business.google.com/in/think/marketing-strategies/ai-lead-generation-first-party-data/</a>. Acesso em: 29 nov. 2026.</p>
+<p>META. Conversions API. <strong>Meta for Developers</strong>, [<em>s. l.</em>], 2026. Disponível em: <a href="https://developers.facebook.com/docs/marketing-api/conversions-api/" target="_blank" rel="noopener noreferrer">https://developers.facebook.com/docs/marketing-api/conversions-api/</a>. Acesso em: 29 nov. 2026.</p>
