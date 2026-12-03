@@ -332,7 +332,7 @@ Itens anotados em paralelo, na `main`, durante o trabalho de SEO/IA. Regras de o
   principal desde 10/11/2026, sem dados antes disso) serve para atribuir a assinatura à
   página e conferir o funil.
 
-- [ ] **PERF-01 · Clientes do Google + coleta diária** · `blog-backend` · M — **em PR** (branch `feat/perf-01-02-coleta-google`; falta o passo do Marcos em OPERACAO.md, "Desempenho (Google)")
+- [ ] **PERF-01 · Clientes do Google + coleta diária** · `blog-backend` · M — 🟡 **no ar desde 02/12/2026** (PR #67). Sem credencial a etapa fica desligada (`google: "desligado"` no cron). **Falta o passo do Marcos** em OPERACAO.md, "Desempenho (Google)": `GOOGLE_SERVICE_ACCOUNT_JSON`, `GA4_PROPERTY_ID` e `GSC_SITE_URL` na Vercel, e conferir `google: "ok"` no dia seguinte
   - `app/services/google/`: autenticação da conta de serviço (arquivo ou variável), GA4
     `runReport` e Search Console `searchAnalytics.query`.
   - Modelo novo com um documento por dia, fonte e `pagePath`, e o `post` associado quando o
@@ -349,7 +349,7 @@ Itens anotados em paralelo, na `main`, durante o trabalho de SEO/IA. Regras de o
   - **Pronto quando:** o cron grava os dados de ontem; rodar duas vezes não duplica; sem
     credencial, a etapa é pulada com aviso e não dá erro 500.
 
-- [ ] **PERF-02 · API de desempenho** · `blog-backend` · P · depende de PERF-01 — **em PR** (mesma branch; `GET /api/dashboard/performance` feita, falta o `POST .../refresh`)
+- [ ] **PERF-02 · API de desempenho** · `blog-backend` · P · depende de PERF-01 — 🟡 `GET /api/dashboard/performance` **no ar** (PR #67). **Falta o `POST /api/dashboard/performance/refresh`** (botão "Atualizar agora", com login e limite de frequência), não implementado
   - `GET /api/dashboard/performance?days=30|90|365`, com login: resumo comparado ao período
     anterior, totais por categoria e por post (somando leituras e favoritos do
     `PostDailyStat`) e data da última coleta.
@@ -357,7 +357,7 @@ Itens anotados em paralelo, na `main`, durante o trabalho de SEO/IA. Regras de o
   - **Pronto quando:** testes cobrem a agregação por categoria, um post sem dados do Google e
     a rota sem sessão (401).
 
-- [ ] **PERF-03 · Página "Desempenho" no painel** · `blog-front` · M · depende de PERF-02
+- [ ] **PERF-03 · Página "Desempenho" no painel** · `blog-front` · M · depende de PERF-02 — 🟡 **no ar** (blog-front PR #59, 02/12/2026). Pronto quando abrir com dados reais (depende da credencial da PERF-01)
   - Página nova, com link a partir de Métricas e o mesmo seletor 30/90/365.
   - Resumo (visitantes, visualizações, tempo médio, assinaturas, cliques do Google), tabela
     por categoria e tabela por post (com link para editar), ordenáveis como as de Métricas.
@@ -365,7 +365,7 @@ Itens anotados em paralelo, na `main`, durante o trabalho de SEO/IA. Regras de o
   - **Pronto quando:** a página abre com dados reais em produção e funciona no tema escuro e
     no celular.
 
-- [ ] **PERF-04 · "Quase lá no Google" + funil da newsletter** · os dois · P · depende de PERF-03 — **backend em PR** (branch `feat/perf-04-quase-la`, sobre a `feat/perf-01-02-coleta-google`): `GET /api/dashboard/performance/quase-la` e `GET /api/dashboard/performance/funil-newsletter?days=30|90|365`, com testes dos limiares. **Falta o front** (as duas seções na página Desempenho)
+- [ ] **PERF-04 · "Quase lá no Google" + funil da newsletter** · os dois · P · depende de PERF-03 — 🟡 **no ar** (PR #68 + blog-front PR #60, 02/12/2026); `GET .../performance/quase-la` e `.../funil-newsletter`. Marcar `[x]` quando as seções mostrarem dados reais
   - Buscas na posição 4–20 com impressões relevantes, com o post e um botão "Editar post".
   - Funil: `newsletter_cta_click` → `newsletter_form_start` → `generate_lead` (GA4),
     comparado com os assinantes novos do banco no período. A diferença indica testes ou
@@ -373,7 +373,7 @@ Itens anotados em paralelo, na `main`, durante o trabalho de SEO/IA. Regras de o
   - **Pronto quando:** as duas seções aparecem na página, com regra e limiares cobertos por
     teste.
 
-- [ ] **PERF-05 · PageSpeed semanal + saúde técnica** · os dois · P · depende de PERF-01 — **backend em PR** (branch `feat/perf-05-pagespeed`, sobre a `feat/perf-04-quase-la`): rodízio de 1–2 URLs por dia na rotina diária (home + 5 posts mais vistos, no máximo 1 medição por URL a cada 7 dias) e `GET /api/dashboard/performance/saude-tecnica`. Campo = **média** dos eventos web-vitals no GA4 (não o p75). Falta a `PAGESPEED_API_KEY` (passo do Marcos em OPERACAO.md) e o front
+- [ ] **PERF-05 · PageSpeed semanal + saúde técnica** · os dois · P · depende de PERF-01 — 🟡 **no ar** (PR #69 + blog-front PR #61, 02/12/2026): rodízio de 1–2 URLs por dia (home + 5 posts mais vistos, no máximo 1 medição por URL a cada 7 dias), cabe nos 60 s do Hobby. Campo = **média** dos eventos web-vitals no GA4 (não o p75). **Falta a `PAGESPEED_API_KEY`** (passo do Marcos em OPERACAO.md)
   - PageSpeed (celular) só da home e dos ~5 posts mais vistos, **uma vez por semana** (cada
     chamada leva cerca de 20 s). Verificar o plano da Vercel: no Hobby, só crons diários e
     funções de até 60 s, então pode ser preciso rodar um URL por dia em rodízio ou como passo
@@ -462,16 +462,18 @@ vêm com o prefixo `blog-front`. Quando houver os dois lados, o deploy é backen
 - [x] **OPS-02 · monitor do tamanho do `/llms-full.txt`** · `blog-backend` — PR #71 (02/12/2026; o item OPS-02 segue aberto pelo plano de dividir por ano)
 - [x] **Dependências** — PR #17 (grupo "menores"), #62 e #70 (`opentype.js` 2.0.0, com correção do `NaN` na capa automática), #63 (`mongodb-memory-server` 11.4.0) e #72 (`websocket-driver` 0.8.3, `npm audit` crítico), os quatro últimos em 02/12/2026
 
-**Em PR, aguardando merge:**
+**Mergeados em 02/12/2026 (noite), com a main trazida para cada branch e a CI verde:**
 
-- [ ] **Laboratório de experiências (P-28):** sanitizador aceita a marcação da leitura em caminhos — PR #55 (par no blog-front: #47). A enquete (PR #56) já está na main.
-- [ ] **Desempenho no painel (PERF-01 a PERF-05), em PR:** backend #67 (coleta diária do Google e API, PERF-01/02), #68 (PERF-04) e #69 (PERF-05), com o front #59 (PERF-03), #60 e #61. Os itens PERF seguem abertos até o merge.
-- [ ] **Modo tutorial do painel como recurso opcional (P-30)** · os dois — PR #57 + blog-front PR #49.
-- [ ] **Diagnóstico do painel admin (P-27, fase 1)** · docs — PR #51.
-- [ ] **Padrão ABNT do blog adaptado à web (P-24, proposta)** — PR #48; **lote 1 do P-24** (8 posts agendados de 07/12 a 25/01) — PR #49.
-- [ ] **Série de mídia paga (P-26):** ep. 0 reescrito e 4 posts novos — PR #50.
-- [ ] **Post-piloto "pensar fora da caixa" (P-28)** — PR #58; **ep. 0 com width, height e lazy nas imagens** — PR #61.
-- [ ] **`schedule-post` recusa link de season e tema que daria 404** — PR #59; **script de exportação de posts para revisão (só leitura)** — PR #60.
+- [x] **Desempenho no painel (PERF-01 a PERF-05)** · os dois — backend #67, #68 e #69 + blog-front #59, #60 e #61 (os itens PERF seguem `[ ]` até a credencial do Google e a chave do PageSpeed; a PERF-02 ainda sem o `refresh`).
+- [x] **Laboratório de experiências (P-28): leitura em caminhos** · os dois — PR #55 + blog-front PR #47. O sanitizador junta as duas regras de `div`: só passa o marcador da enquete (`data-poll`) ou a escolha/passo do caminho (`data-path-*`); outro `div` perde a tag e o texto fica. Fichas da fase 1: blog-front PR #43.
+- [x] **Modo tutorial do painel como recurso opcional (P-30)** · os dois — PR #57 + blog-front PR #49. Nasce **desligado** (`adminTutorial: false`); liga em Recursos do blog.
+- [x] **Diagnóstico do painel admin (P-27, fase 1)** · docs — PR #51 (02/12/2026, antes deste levantamento).
+- [x] **Padrão ABNT do blog adaptado à web (P-24)** — PR #48; **lote 1 do P-24** (8 posts de 07/12 a 25/01) — PR #49.
+- [x] **Série de mídia paga (P-26):** ep. 0 reescrito e 4 posts novos — PR #50.
+- [x] **Post-piloto "pensar fora da caixa" (P-28)** — PR #58 (rascunho; a enquete `testou-ideia-nova-com-registro` precisa ser criada no painel); **ep. 0 com width, height e lazy nas imagens** — PR #61.
+- [x] **`schedule-post` recusa link de season e tema que daria 404** — PR #59; **script de exportação de posts para revisão (só leitura)** — PR #60 (ambos em 02/12/2026).
+
+**Em PR, aguardando merge:** nenhum (02/12/2026).
 
 **Sem PR nem commit encontrado neste levantamento:** OPS-03 e OPS-04 (acima, seguem abertos); a decisão do Marcos sobre o `provider` dos serviços e o link do Perfil da Empresa (P-20261201-09) não dependem do backend.
 
