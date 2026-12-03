@@ -35,6 +35,8 @@ Object.assign(process.env, {
   GOOGLE_SERVICE_ACCOUNT_FILE: "",
   GA4_PROPERTY_ID: "",
   GSC_SITE_URL: "",
+  // Sem chave do PageSpeed: a medição semanal fica desligada
+  PAGESPEED_API_KEY: "",
 });
 delete process.env.VERCEL;
 

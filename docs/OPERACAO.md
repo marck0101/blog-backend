@@ -151,6 +151,54 @@ Só escopos de leitura são pedidos. Os dados do Search Console chegam com cerca
   `ctaClicks`/`formStarts` quando a coleta reprocessa (últimos 7 dias), então o funil fica completo
   a partir da primeira coleta com esta versão.
 
+## Saúde técnica (PageSpeed) — PERF-05
+
+A rotina diária mede no PageSpeed Insights (celular, só a categoria desempenho) a home e os 5
+posts no ar com mais visualizações no GA4 nos últimos 28 dias (sem dados do GA4, completa com o
+contador interno de leituras). Cada URL tem **no máximo uma medição a cada 7 dias** (contados
+pelo dia em Brasília) e as medições ficam em `PageSpeedRun` (uma por tentativa).
+
+Por que em rodízio: no plano Hobby da Vercel só há cron diário e a função tem até 60 s; cada
+chamada do PageSpeed leva ~20 s. A etapa só começa uma chamada se o tempo-limite inteiro dela
+(30 s) cabe antes de 45 s contados do início da rotina, e faz no máximo 2 por dia. Na prática,
+1 URL por dia: as 6 URLs passam em ~6 dias. Falha do Google vira erro da rotina (email de
+pendências), grava a tentativa e manda a URL para o fim da fila, sem contar como medição.
+
+`GET /api/dashboard/performance/saude-tecnica` (com login, só lê o banco) devolve:
+
+```
+{ configurado, campoConfigurado, estrategia: "mobile", intervaloDias: 7,
+  paginas: [{ url, pagePath, tipo: "home" | "post", post: { _id, title, slug } | null,
+    laboratorio: { nota, lcpMs, cls, tbtMs, fcpMs, inpMs: null, medidoEm } | null,
+    ultimaTentativa: { em, ok, erro } | null, proximaMedicao: "YYYY-MM-DD" | null,
+    campo: { fonte: "ga4", tipo: "media", periodo: { inicio, fim },
+             lcpMs: { media, amostras } | null, inpMs: {...} | null, cls: {...} | null } | null,
+    campoMotivo: string | null }] }
+```
+
+- `laboratorio` é a última medição que deu certo; INP não existe em laboratório (precisa de
+  interação real), por isso vem `null` e o TBT faz as vezes dele.
+- `campo` vem dos eventos `LCP`, `INP` e `CLS` que o front já manda ao GA4 (biblioteca
+  web-vitals), coletados na mesma rotina do PERF-01 (`WebVitalsField`, retrato de 28 dias, sem
+  variável nova). **É a média dos visitantes, não o p75** que o Google usa para "bom/ruim": a
+  GA4 Data API só soma o valor do evento e conta os eventos, não calcula percentil. Para o p75
+  seria preciso registrar `metric_value` como métrica personalizada no GA4 ou usar o BigQuery.
+  Sem eventos na página ou sem GA4, `campo: null` e `campoMotivo` explica.
+
+Variável na Vercel (backend): `PAGESPEED_API_KEY`. Sem ela, a etapa fica desligada (aviso único
+no log, `pagespeed: "desligado"` no resumo do cron) e nada quebra.
+
+Passo do Marcos (uma vez):
+
+1. No Google Cloud (pode ser o mesmo projeto da conta de serviço do PERF-01), APIs e serviços,
+   Biblioteca: ativar a **PageSpeed Insights API**.
+2. APIs e serviços, Credenciais, Criar credenciais, **Chave de API**.
+3. Editar a chave: em "Restrições de API", restringir a **PageSpeed Insights API** (só ela). Não
+   precisa de restrição de aplicativo (a chamada sai do servidor).
+4. Na Vercel (projeto do backend), criar `PAGESPEED_API_KEY` com a chave e fazer novo deploy.
+   No dia seguinte, conferir no log do cron `pagespeed: "ok"`. A cota gratuita (25 mil
+   chamadas/dia) sobra: são ~1 a 2 por dia.
+
 ## IP no banco (P-27 S2, LGPD)
 
 **Regra:** nenhuma coleção guarda IP cru. O limite de tentativas (`RateLimit`) e o registro de ações usam só o HMAC curto do IP (16 hexadecimais), com chave `JWT_SECRET`, que já existe na Vercel. Nenhuma variável nova. Se `JWT_SECRET` mudar, os hashes mudam: o limite recomeça do zero e o `ipHash` antigo deixa de bater com um IP conhecido (efeito aceitável). Regra completa: SISTEMA.md, R-AUD-08.

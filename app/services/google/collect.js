@@ -1,9 +1,10 @@
 const BlogPost = require("../../models/blogpost.model");
 const PerformanceDaily = require("../../models/performanceDaily.model");
 const SearchQueryPage = require("../../models/searchQueryPage.model");
+const WebVitalsField = require("../../models/webVitalsField.model");
 const { addDays, dayKey } = require("../../utils/dates");
 const { hasCredential } = require("./serviceAccount");
-const { fetchGa4Pages, FUNNEL_FIELDS } = require("./analytics");
+const { fetchGa4Pages, fetchGa4Vitals, FUNNEL_FIELDS } = require("./analytics");
 const { fetchGscPages, fetchGscQueries } = require("./searchConsole");
 
 /**
@@ -37,6 +38,7 @@ function settings(env = process.env) {
 function createGoogleClient({ propertyId, siteUrl }) {
   return {
     ga4: propertyId ? (range) => fetchGa4Pages({ propertyId, ...range }) : null,
+    ga4Vitals: propertyId ? (range) => fetchGa4Vitals({ propertyId, ...range }) : null,
     gsc: siteUrl ? (range) => fetchGscPages({ siteUrl, ...range }) : null,
     gscQueries: siteUrl ? (range) => fetchGscQueries({ siteUrl, ...range }) : null,
   };
@@ -109,6 +111,24 @@ async function saveQueries(rows, range, index, collectedAt) {
   return rows.length;
 }
 
+/** Retrato dos Core Web Vitals de campo (PERF-05), mesmo esquema do saveQueries */
+async function saveVitals(rows, range, collectedAt) {
+  if (rows.length) {
+    await WebVitalsField.bulkWrite(
+      rows.map((r) => ({
+        updateOne: {
+          filter: { pagePath: r.pagePath },
+          update: { $set: { lcp: r.lcp, inp: r.inp, cls: r.cls, ...range, collectedAt } },
+          upsert: true,
+        },
+      })),
+      { ordered: false }
+    );
+  }
+  await WebVitalsField.deleteMany({ collectedAt: { $ne: collectedAt } });
+  return rows.length;
+}
+
 /**
  * Devolve { status: "desligado" | "ok" | "parcial", ga4, gsc, gscQueries, errors }.
  * Uma fonte que falha não impede a outra; os erros voltam em `errors`.
@@ -141,6 +161,14 @@ async function collectPerformance({ now = new Date(), days = REPROCESS_DAYS, cli
       summary.gscQueries = await saveQueries(await google.gscQueries(queryRange), queryRange, index, now);
     } catch (err) {
       summary.errors.push(`Search Console (buscas): ${err.message}`);
+    }
+  }
+  // Core Web Vitals de campo (PERF-05): mesma janela de 28 dias, uma chamada a mais
+  if (google.ga4Vitals) {
+    try {
+      summary.ga4Vitals = await saveVitals(await google.ga4Vitals(queryRange), queryRange, now);
+    } catch (err) {
+      summary.errors.push(`GA4 (Web Vitals): ${err.message}`);
     }
   }
   if (summary.errors.length) summary.status = "parcial";
