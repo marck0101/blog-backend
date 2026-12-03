@@ -2,6 +2,11 @@
 
 Formato livre, mais recente primeiro. Mudança de regra de negócio também vai em `docs/SISTEMA.md`.
 
+## 03/12/2026 · PERF-02 · "Atualizar agora" no Desempenho
+
+- `POST /api/dashboard/performance/refresh` (com login): roda na hora a coleta do GA4 e do Search Console da rotina diária (o PageSpeed fica de fora). Limite de 3 por hora pelo `ratelimit.service` (429 com `Retry-After`); sem credencial do Google = 409.
+- Nova ação `performance.refresh` no registro de ações (R-AUD-01). `docs/OPERACAO.md`, seção "Desempenho (Google)". Testes em `tests/dashboard/performanceRefresh.test.mjs`.
+
 ## 02/12/2026 · Sitemap em índice, IndexNow do tema, monitor do llms-full e dependências
 
 - Sitemap em índice por tipo com `lastmod` real a partir do novo campo `contentUpdatedAt` (PR #64; flag `edicaoMenor`, script `backfill-content-updated-at.js`, `docs/OPERACAO.md`).

@@ -349,7 +349,7 @@ Itens anotados em paralelo, na `main`, durante o trabalho de SEO/IA. Regras de o
   - **Pronto quando:** o cron grava os dados de ontem; rodar duas vezes não duplica; sem
     credencial, a etapa é pulada com aviso e não dá erro 500.
 
-- [ ] **PERF-02 · API de desempenho** · `blog-backend` · P · depende de PERF-01 — 🟡 `GET /api/dashboard/performance` **no ar** (PR #67). **Falta o `POST /api/dashboard/performance/refresh`** (botão "Atualizar agora", com login e limite de frequência), não implementado
+- [ ] **PERF-02 · API de desempenho** · `blog-backend` · P · depende de PERF-01 — 🟡 `GET /api/dashboard/performance` **no ar** (PR #67); `POST /api/dashboard/performance/refresh` (botão "Atualizar agora", login, 3 por hora) **em PR** (03/12/2026). Marcar `[x]` quando a coleta rodar com a credencial
   - `GET /api/dashboard/performance?days=30|90|365`, com login: resumo comparado ao período
     anterior, totais por categoria e por post (somando leituras e favoritos do
     `PostDailyStat`) e data da última coleta.
@@ -464,7 +464,7 @@ vêm com o prefixo `blog-front`. Quando houver os dois lados, o deploy é backen
 
 **Mergeados em 02/12/2026 (noite), com a main trazida para cada branch e a CI verde:**
 
-- [x] **Desempenho no painel (PERF-01 a PERF-05)** · os dois — backend #67, #68 e #69 + blog-front #59, #60 e #61 (os itens PERF seguem `[ ]` até a credencial do Google e a chave do PageSpeed; a PERF-02 ainda sem o `refresh`).
+- [x] **Desempenho no painel (PERF-01 a PERF-05)** · os dois — backend #67, #68 e #69 + blog-front #59, #60 e #61 (os itens PERF seguem `[ ]` até a credencial do Google e a chave do PageSpeed; o `refresh` da PERF-02 em PR à parte).
 - [x] **Laboratório de experiências (P-28): leitura em caminhos** · os dois — PR #55 + blog-front PR #47. O sanitizador junta as duas regras de `div`: só passa o marcador da enquete (`data-poll`) ou a escolha/passo do caminho (`data-path-*`); outro `div` perde a tag e o texto fica. Fichas da fase 1: blog-front PR #43.
 - [x] **Modo tutorial do painel como recurso opcional (P-30)** · os dois — PR #57 + blog-front PR #49. Nasce **desligado** (`adminTutorial: false`); liga em Recursos do blog.
 - [x] **Diagnóstico do painel admin (P-27, fase 1)** · docs — PR #51 (02/12/2026, antes deste levantamento).

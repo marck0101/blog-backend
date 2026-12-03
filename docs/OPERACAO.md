@@ -135,6 +135,14 @@ Passo do Marcos (uma vez):
 
 Só escopos de leitura são pedidos. Os dados do Search Console chegam com cerca de 3 dias de atraso.
 
+**"Atualizar agora" (PERF-02):** `POST /api/dashboard/performance/refresh` (com login) roda na hora
+a mesma coleta do GA4 e do Search Console da rotina (últimos 7 dias + buscas de 28 dias + Web
+Vitals). O PageSpeed fica de fora: tem cota e prazo próprios na rotina. Limite de **3 por hora**
+(`REFRESH_MAX`/`REFRESH_WINDOW_MIN` em `app/routes/dashboard.routes.js`, mesmo `ratelimit.service`
+do login; passou do limite = 429 com `Retry-After`). Sem credencial = 409. Resposta: `status`
+(`ok`/`parcial`), contagens por fonte, `errors` e `ultimaColeta`. Entra no registro de ações como
+`performance.refresh`.
+
 **PERF-04 (mesma coleta, sem variável nova):**
 
 - "Quase lá no Google": a rotina também grava em `SearchQueryPage` as buscas × página dos últimos
