@@ -87,6 +87,19 @@ Formato livre, mais recente primeiro. Mudança de regra de negócio também vai 
 
 - Novo `docs/padrao-abnt-blog.md`: seções numeradas (NBR 6024), citações (NBR 10520:2023), figuras com título e fonte, REFERÊNCIAS (NBR 6023:2018) e onde as figuras ficam hospedadas (Firebase Storage, pelo painel ou `scripts/upload-image.js`). Só documento: nenhum post foi alterado. A aplicação em massa espera a aprovação do Marcos (2 decisões no próprio doc).
 
+## 29/11/2026 · P-26 · Série de mídia paga: ep. 0 reescrito e 4 posts novos
+
+- **Ep. 0 reescrito** (`midia-paga-na-pratica-processo-nomenclatura-utm`): um negócio fictício do começo ao fim (a clínica odontológica CLX) e uma figura por tópico, 11 no total. Explica por que padronizar (dashboards e públicos), mostra a UTM como fita métrica e traz 4 situações do dia a dia. Saiu a frase sobre o gclid que a documentação não confirma.
+- **Posts novos, todos como rascunho e sem data:**
+  - `documentar-processo-midia-paga` (ep. 19 da season);
+  - `utm-meta-google-linkedin-ads`;
+  - `rastreamento-server-side-negocio-local`, que usa uma escola de idiomas como exemplo;
+  - `ia-para-analisar-campanhas-prompts-ferramentas`, que traz um prompt pronto.
+- **Formato:** todos seguem o padrão ABNT e as regras editoriais de `docs/padrao-abnt-blog.md` (seção 4A). As regras de plataforma foram conferidas na documentação oficial em 29 nov. 2026.
+- **Figuras:** `{{FIGURA-n}}`/`{{ALTURA-n}}` até o upload. Os SPECs estão em `dados\imagens\SPEC-<slug>.md`.
+- **Links para posts ainda não publicados:** ficam em `LINKS-PENDENTES.md`, na pasta de cada post. O sanitizador apaga comentários HTML.
+- O excerpt do ep. 0, do ep. 19 e do post de IA foi encurtado para até 160 caracteres, como exige o import.
+
 ## 28/11/2026 · P-15 · Rascunhos de Meta Ads e LinkedIn Ads expandidos
 
 - Conteúdo: os 11 rascunhos da season `midia-paga-na-pratica` (08 a 18) passam de 128-326 para 1.010-1.611 palavras, com FAQ (4), tags, resposta direta e link para o pilar de tráfego.

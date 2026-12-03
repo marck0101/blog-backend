@@ -1,0 +1,35 @@
+{
+  "title": "UTM no Meta Ads, no Google Ads e no LinkedIn Ads",
+  "slug": "utm-meta-google-linkedin-ads",
+  "excerpt": "Como configurar UTM e parâmetros dinâmicos no Meta, no Google e no LinkedIn, o que cada plataforma faz bem e como devolver conversões de qualidade para ela.",
+  "category": "trafego",
+  "cluster": "trafego-pago-medido",
+  "isPillar": false,
+  "tags": [
+    "utm",
+    "meta ads",
+    "google ads",
+    "linkedin ads"
+  ],
+  "directAnswer": "Em cada plataforma a UTM tem um caminho: no Meta, marcadores como {{campaign.name}} e {{campaign.id}} (o nome fica congelado na publicação); no Google, gclid automático e ValueTrack como {campaignid}, que entrega ID, não nome; no LinkedIn, parâmetros dinâmicos como CAMPAIGN_NAME. Leve sempre o ID junto com o nome.",
+  "file": "content.html",
+  "plannedAt": null,
+  "faq": [
+    {
+      "question": "Preciso colocar UTM no Google Ads se a codificação automática está ligada?",
+      "answer": "Na minha experiência, vale colocar. No GA4 a codificação automática tem prioridade sobre a marcação manual, mas a UTM continua útil para planilha e CRM, que leem a URL."
+    },
+    {
+      "question": "Por que o nome da campanha na UTM do Meta não muda quando eu renomeio?",
+      "answer": "Segundo a documentação da Meta, ao publicar o objeto ela guarda um registro dos nomes, e os marcadores de nome usam esse registro, não o valor atual. Leve também o ID."
+    },
+    {
+      "question": "O Google Ads entrega o nome da campanha na UTM?",
+      "answer": "A lista de parâmetros ValueTrack da página oficial traz {campaignid}, com o ID, e não um parâmetro com o nome. Por isso se usa o nome digitado ou uma tabela ID para nome."
+    },
+    {
+      "question": "A UTM basta para as plataformas otimizarem melhor?",
+      "answer": "Não. A UTM serve à sua análise. Para a plataforma aprender, é preciso enviar de volta conversões de qualidade, como consulta realizada, por API de conversões ou importação offline."
+    }
+  ]
+}
