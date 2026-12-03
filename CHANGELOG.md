@@ -2,6 +2,10 @@
 
 Formato livre, mais recente primeiro. Mudança de regra de negócio também vai em `docs/SISTEMA.md`.
 
+## 03/12/2026 · OPS-05 · `cross-spawn` 7.1.2
+
+- `npm audit fix`: `cross-spawn` 7.0.6 → 7.1.2 (aviso crítico, dependência de desenvolvimento via `cross-env`). Só o `package-lock.json`. Fica 1 aviso moderado do `minimatch` dentro do `nodemon` (só desenvolvimento local), registrado na OPS-05 do backlog.
+
 ## 03/12/2026 · PERF-02 · "Atualizar agora" no Desempenho
 
 - `POST /api/dashboard/performance/refresh` (com login): roda na hora a coleta do GA4 e do Search Console da rotina diária (o PageSpeed fica de fora). Limite de 3 por hora pelo `ratelimit.service` (429 com `Retry-After`); sem credencial do Google = 409.
