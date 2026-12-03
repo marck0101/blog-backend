@@ -13,11 +13,14 @@ const ACTIONS = [
   "subscriber.update",
   "subscriber.delete",
   "season.delete",
+  "poll.create",
+  "poll.update",
+  "poll.delete",
   "linkedin.share",
   "auth.login_success",
   "auth.login_failure",
 ];
-const TARGET_TYPES = ["post", "campaign", "subscriber", "season", "auth"];
+const TARGET_TYPES = ["post", "campaign", "subscriber", "season", "poll", "auth"];
 const RETENTION_DAYS = 365;
 
 const AdminAuditLogSchema = new mongoose.Schema(

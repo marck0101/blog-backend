@@ -72,6 +72,8 @@ SubscriberSchema.index({ email: 1 });
 SubscriberSchema.index({ token: 1 });
 SubscriberSchema.index({ status: 1, tier: 1 });
 SubscriberSchema.index({ createdAt: 1 });
+// Cancelados no período (painel de métricas)
+SubscriberSchema.index({ status: 1, unsubscribedAt: 1 });
 SubscriberSchema.index({ lists: 1, status: 1 });
 
 // Sem next(): o mongoose 9 tirou o callback dos ganchos
