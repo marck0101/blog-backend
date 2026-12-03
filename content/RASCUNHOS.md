@@ -1,24 +1,44 @@
 # Rascunhos: inventário e fila
 
-Atualizado em 26/11/2026. Fonte: os arquivos desta pasta. Os rascunhos que só existem no painel ainda não estão aqui (a lista fica com o Marcos).
+Atualizado em 03/12/2026 (agenda) e 26/11/2026 (inventário). Fonte: os arquivos desta pasta. Os rascunhos que só existem no painel ainda não estão aqui (a lista fica com o Marcos).
 
 Meta: um post por segunda (rotina das 9h), sempre 3 agendados à frente. Calendário completo no plano (Claude Doc "Plano SEO, GEO e clusters", seção Calendário editorial).
 
-## Agenda em produção (26/11/2026)
+## Agenda em produção (conferida em 03/12/2026)
 
-Agendados no banco de produção com `scripts/schedule-post.js` (status planned, 08:50 de Brasília; a rotina das 9h publica). Para mudar, use o painel (calendário) ou rode o script de novo.
+Lida do banco de produção em 02/12/2026 com a revisão só leitura (status `planned`). Resultado: 14 publicados, 25 agendados, 21 rascunhos. Os 25 agendados estão todos às 08:50 de Brasília, um por segunda, sem aviso interno no texto, sem link que daria 404 na data e sem campo faltando. Para mudar, use o painel (calendário) ou `scripts/schedule-post.js`.
 
-| Data | Post | Observação |
+A agenda proposta na seção R8.3 abaixo **foi aplicada**; esta tabela substitui a de 26/11.
+
+| Data | Post | Tema / season |
 |---|---|---|
-| 30/11 | Nomenclatura de campanhas e UTM (ep. 0 da Mídia paga na prática) | sem a Figura 1: o Firebase não tem credencial no .env local; dá para subir `figura-00-nome-vira-utm.webp` pelo painel |
-| 07/12 | Site rápido, seguro e encontrável (pilar) | só linka posts já publicados |
-| 14/12 | Onde o funil perde mais: do clique à venda com UTM | linka o ep. 0 (no ar desde 30/11) |
-| 21/12 | Automação de marketing com código (pilar) | tirei a menção ao alerta de fila curta, que ainda não está no ar |
-| 28/12 | Login antes do dado | season Segurança, episódio 12 |
-| 04/01 a 25/01 | Segurança é pauta de diretoria, episódios 1 a 4 (revisados, com capa) | episódios 5 a 10 agendados em março |
-| 01/02 a 22/02 | Bastidores do blog: Segurança de verdade num blog pessoal, SEO e GEO, Como eu sei se um post está funcionando, Como construí o marck0101 | exportados do painel para content/painel-*, revisados (ver painel-*/post.json) |
-| 01/03 a 05/04 | Segurança é pauta de diretoria, episódios 5 a 10 | revisados, com capa |
-| livre | ep. 1 da Mídia paga (Google Ads do zero) entra quando os 3 prints existirem; depois pilar de Tráfego e ep. 2 | o script recusa texto com [A COMPLETAR] |
+| 07/12 | Site rápido, seguro e encontrável: guia para negócios locais (pilar) | site-rapido-e-encontravel |
+| 14/12 | Como aparecer no Google Maps | site-rapido-e-encontravel |
+| 21/12 | Onde o funil perde mais: do clique à venda com UTM | dashboards-e-bi |
+| 28/12 | Como saber se o cliente veio do anúncio no WhatsApp | trafego-pago-medido |
+| 04/01 | Automação de marketing com código: o que vale a pena (pilar) | engenharia-no-marketing |
+| 11/01 | Painel de vendas para dono de negócio: 7 números por semana | dashboards-e-bi |
+| 18/01 | Login antes do dado: segurança e LGPD em dashboards | Segurança, ep. 12 |
+| 25/01 | Como aparecer no ChatGPT: guia para negócios locais | site-rapido-e-encontravel |
+| 01/02 | Hacker não é o vilão | Segurança, ep. 1 |
+| 08/02 | Follow-up de orçamento pelo WhatsApp sem incomodar | engenharia-no-marketing |
+| 15/02 | Confidencialidade, Integridade e Disponibilidade | Segurança, ep. 2 |
+| 22/02 | Quanto investir em anúncio no primeiro mês | trafego-pago-medido |
+| 01/03 | Por que o alvo preferido é a diretoria | Segurança, ep. 3 |
+| 08/03 | Reativar clientes antigos pelo WhatsApp sem parecer spam | engenharia-no-marketing |
+| 15/03 | O ataque que entra pela recepção | Segurança, ep. 4 |
+| 22/03 | Segurança de verdade num blog pessoal (bastidores) | site-rapido-e-encontravel |
+| 29/03 | SEO, GEO e os detalhes invisíveis (bastidores) | site-rapido-e-encontravel |
+| 05/04 | Como eu sei se um post está funcionando (bastidores) | site-rapido-e-encontravel |
+| 12/04 | Como construí o marck0101 (bastidores) | site-rapido-e-encontravel |
+| 19/04 a 24/05 | Segurança é pauta de diretoria, ep. 5 a 10 (um por semana) | Segurança |
+
+Decisões e observações:
+
+- **Numeração da season Segurança mantida** (decisão do Marcos, 02/12/2026): o ep. 11 (já publicado) e o ep. 12 (18/01) saem antes do ep. 1 e ficam como extras, no fim da lista da season. A revisão acusa "ordem fora da data" por isso; não é erro.
+- Ritmo da season: ep. 1 a 4 a cada duas semanas (alternando com os comerciais), ep. 5 a 10 semanais.
+- Fora da agenda: `como-deixar-o-site-mais-rapido-no-celular` (escrito em 28/11, sem data) e o ep. 1 da Mídia paga (espera os 3 prints). A próxima data livre é 31/05.
+- O último publicado foi o ep. 0 da Mídia paga, em 29/11 às 23:42 (publicação manual, não pela rotina).
 
 ## R8.3: posts com intenção de compra (27/11/2026)
 
@@ -39,7 +59,7 @@ Rascunhos prontos, sem [A COMPLETAR] e sem data no post.json (`plannedAt: null`)
 
 Os 8 estão escritos (os 4 últimos em 27/11, PR seguinte ao #29; o de performance em 28/11), um por serviço do catálogo. Ainda sem data na agenda abaixo.
 
-**Agenda proposta** (aplicar no painel, no calendário; a ordem relativa dos posts já agendados não muda):
+**Agenda proposta** (aplicada no painel; a agenda atual está na seção acima):
 
 | Data | Post |
 |---|---|
