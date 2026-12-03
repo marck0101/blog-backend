@@ -6,6 +6,7 @@ const alertsEmail = require("../templates/alerts.email");
 const { getStatus: linkedinStatus } = require("./linkedin.service");
 const { unsentPostNotices } = require("./campaign.service");
 const { FRONTEND_URL } = require("../config/urls");
+const { buildLlmsFull, llmsFullSize, formatMB } = require("./llms.service");
 
 /**
  * Alertas da rotina diária (SEC-07): o que precisa de ação e hoje só aparece
@@ -114,6 +115,21 @@ async function collectAlerts(summary = {}, now = new Date()) {
       "Sugestões paradas",
       `${staleSuggestions} sugestão(ões) em Novas há mais de ${SUGGESTION_STALE_DAYS} dias. Responda, planeje ou arquive.`,
       panel("/admin/sugestoes")
+    );
+  }
+
+  // 10. /llms-full.txt perto do limite de 4,5 MB da Vercel (OPS-02): passou de 2 MB,
+  // dividir por ano ou gerar estático (docs/BACKLOG.md). Monta o arquivo uma vez por dia.
+  // Falha ao medir não derruba o resto do resumo
+  const llms = await buildLlmsFull()
+    .then(({ txt, posts }) => llmsFullSize(txt, posts))
+    .catch((err) => console.error("[alerts] llms-full:", err.message));
+  if (llms?.warn) {
+    add(
+      "atenção",
+      "llms-full.txt grande",
+      `O /llms-full.txt tem ${formatMB(llms.bytes)} com ${llms.posts} posts (aviso a partir de ${formatMB(llms.warnBytes)}; a Vercel corta em ${formatMB(llms.limitBytes)}). Hora de dividir por ano (OPS-02).`,
+      panel("/admin")
     );
   }
 

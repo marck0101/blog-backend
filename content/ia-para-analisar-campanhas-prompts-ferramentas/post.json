@@ -1,0 +1,35 @@
+{
+  "title": "IA para analisar campanhas: prompts e ferramentas",
+  "slug": "ia-para-analisar-campanhas-prompts-ferramentas",
+  "excerpt": "Um prompt pronto para a IA ler o CSV das campanhas, as regras para ela reconhecer o mesmo anúncio e as ferramentas para juntar os dados.",
+  "category": "trafego",
+  "cluster": "trafego-pago-medido",
+  "isPillar": false,
+  "tags": [
+    "ia para campanhas",
+    "prompt",
+    "looker studio",
+    "nomenclatura de campanhas"
+  ],
+  "directAnswer": "Para a IA analisar campanhas com confiança, o arquivo exportado precisa trazer o ID do criativo ou o hash da imagem e os nomes precisam seguir um padrão, porque só assim ela sabe que o mesmo anúncio em conjuntos diferentes é um só. O prompt deve trazer regras de normalização e mandar a IA dizer quando não tem certeza.",
+  "file": "content.html",
+  "plannedAt": null,
+  "faq": [
+    {
+      "question": "Como a IA sabe que o mesmo anúncio está em conjuntos diferentes?",
+      "answer": "Por um identificador (ID do criativo, hash da imagem ou ID do vídeo) ou por um nome no padrão. Sem nenhum dos dois, ela só consegue chutar, e o prompt deve mandá-la marcar o caso como sem chave ou incerto."
+    },
+    {
+      "question": "Posso colar a lista de leads na IA para analisar campanhas?",
+      "answer": "Não com dado pessoal. A LGPD pede o tratamento do mínimo necessário, e para analisar campanha nome e telefone não são necessários. Apague essas colunas, e qualquer dado de saúde identificável, antes de anexar o arquivo."
+    },
+    {
+      "question": "Preciso pagar por uma ferramenta para juntar os dados?",
+      "answer": "Para começar, não. Dá para exportar o CSV do gerenciador, normalizar numa planilha e, se quiser painel, usar o Looker Studio, que a documentação oficial descreve como ferramenta sem custo. Conectores pagos só compensam quando a exportação manual vira gargalo."
+    },
+    {
+      "question": "A IA pode errar os números da análise?",
+      "answer": "Pode. Por isso o prompt exige a linha de origem de cada número e a frase NÃO TENHO CERTEZA quando faltar dado. Recalcule dois ou três valores à mão antes de pausar um anúncio ou mudar verba."
+    }
+  ]
+}

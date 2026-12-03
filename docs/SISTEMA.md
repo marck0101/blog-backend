@@ -782,7 +782,7 @@ Olhe nesta ordem, 7 e 30 dias depois da publicação:
 - Toda rota do painel confere: sessão válida, 2FA concluído, usuário ativo e `admin`.
 - **CSRF**: ação que altera dados só é aceita vinda de origem do painel (lista em
   `config/origins.js`).
-- **Rate limit** no banco (funciona entre instâncias serverless): login 10/15 min, 2FA
+- **Rate limit** no banco (funciona entre instâncias serverless; o IP nunca é gravado, só HMAC curto, R-AUD-08): login 10/15 min, 2FA
   5/15 min, esqueci a senha 5/h, inscrição 5/30 min, comentário 5/10 min, engajamento
   60/10 min.
 - "Esqueci a senha" responde igual para email existente ou não; token vale 1 h.
@@ -956,7 +956,7 @@ precisar mudar a regra, mude ali (e o teste correspondente).
 | Entrada vinda de fora | `app/utils/sanitize.js` (`str`, `escapeRegex`) | — |
 | Formato do que cada rota recebe (esquemas) | `app/validation/` (`validate`, `<área>.schemas.js`) | — |
 | Email, categorias, ids (regras de validação) | `app/utils/validators.js` (`isEmail`, `categoriesError`, `isIdList`) | — |
-| Limite de tentativas | `app/services/ratelimit.service.js` | — |
+| Limite de tentativas (IP só como HMAC, R-AUD-08) | `app/services/ratelimit.service.js`, `app/utils/ipHash.js` | — |
 | Alertas para o admin | `app/services/alerts.service.js` | — |
 | Regras do post (o que o editor grava, validação, status, publicação) | `app/controllers/posts/post.rules.js` | `src/utils/postStatus.js` |
 | Inscrição vinda de formulário público (newsletter, sugestões) | `app/services/subscription.service.js` (`subscribeEmail`) | — |
@@ -1153,6 +1153,9 @@ reenviar atualiza), `JobRun` (execução de rotina; some sozinha após 90 dias),
 - **R-COCKPIT-04 Estado da rotina:** `falhou` se a falha é mais nova que o último ok;
   `rodando` se há início há menos de 30 min; `atrasada` se agora > último ok + esperado +
   folga (ou nunca deu sinal); senão `ok`. Cada fonte só dá sinal de vida das rotinas dela.
+  Rotina que **nunca deu sinal** (`neverRan`) é "não conectada" (item C1): na página Hoje ela
+  conta em `automacoes.naoConectada`, fica fora de `atrasada` e não vira item de ação
+  (decisão de 29/11/2026, P-27 I).
 - **R-COCKPIT-05 Cron do blog:** `/api/cron/daily` registra a própria execução (`blog-cron-daily`)
   por dentro, sem HTTP. Erro na rotina (`summary.errors`) conta como `fail`; falha ao registrar
   nunca derruba o cron.
@@ -1245,10 +1248,22 @@ Fluxo: o site busca a lista uma vez, e **só depois do consentimento de cookies*
 
 Coleção `adminauditlogs` (`app/models/adminAuditLog.model.js`), gravada por `app/services/audit.service.js`. Serve para saber quem fez o quê e quando (outro autor no futuro, ou conta invadida). Registra **a ação, nunca o conteúdo**.
 
-**R-AUD-01.** Ações registradas: `post.publish`, `post.unpublish`, `post.trash`, `post.restore`, `post.delete_permanent`, `campaign.send` (só o 1º lote, com `audienceSize`), `campaign.retry` (`failed`), `subscriber.update` (só mudança de plano `tier` ou `status`), `subscriber.delete`, `season.delete`, `linkedin.share` (publicação manual), `auth.login_success` e `auth.login_failure` (senha errada, 2º fator errado, conta Google sem acesso). Só ação que deu certo entra (exceto falha de login). Publicar/tirar do ar vale ao criar ou editar com mudança de status pelo painel; a rotina automática (cron) não é ação do admin e não entra.
+**R-AUD-01.** Ações registradas: `post.publish`, `post.unpublish`, `post.trash`, `post.restore`, `post.delete_permanent`, `campaign.send` (só o 1º lote, com `audienceSize`), `campaign.retry` (`failed`), `subscriber.update` (só mudança de plano `tier` ou `status`), `subscriber.delete`, `season.delete`, `poll.create`, `poll.update`, `poll.delete`, `linkedin.share` (publicação manual), `auth.login_success` e `auth.login_failure` (senha errada, 2º fator errado, conta Google sem acesso). Só ação que deu certo entra (exceto falha de login). Publicar/tirar do ar vale ao criar ou editar com mudança de status pelo painel; a rotina automática (cron) não é ação do admin e não entra.
 **R-AUD-02.** Gravar o registro **nunca lança**: se o banco falhar, o erro vai para o log do servidor (`[AUDIT]`) e a ação do admin segue normalmente. Em contrapartida, uma ação pode ficar sem registro nessa falha.
 **R-AUD-03.** Cada entrada guarda: `action`, `actor` (`userId` e `email` do admin logado; vazio em falha de login), `target` (`type`, `id` e `label` curto de até 120 caracteres: slug do post, assunto do envio, slug da season), `ipHash`, `userAgent` (até 120 caracteres), `at` e `meta` (até 10 chaves, só número, booleano ou texto de até 80 caracteres).
 **R-AUD-04.** Dado pessoal mínimo (LGPD): **assinante só por id**, nunca email nem nome (o id deixa de apontar para alguém quando o cadastro é excluído, R-SUB-07). Nunca entram token, senha, cookie, código do 2º fator, conteúdo de post ou de envio, nem o email digitado em login que falhou. O serviço descarta chaves de `meta` com nome sensível (`token`, `password`, `secret`, `email`, `name`...).
 **R-AUD-05.** O IP não é gravado: vira `ipHash`, HMAC-SHA256 (chave `JWT_SECRET`) cortado em 16 hexadecimais. Dá para comparar com um IP conhecido (calcular o mesmo hash), não para ler o IP. Trocar `JWT_SECRET` invalida a comparação com entradas antigas.
+**R-AUD-08.** **Limite de tentativas sem IP cru** (LGPD, P-27 S2). `ratelimit.service` (login, 2FA, esqueci a senha, inscrição, comentário, sugestão, engajamento, enquete, relatório de CSP e entrada do Cockpit) grava a chave como `acao:<HMAC de 16 hexadecimais>`, o mesmo HMAC do `ipHash` (`app/utils/ipHash.js`, chave `JWT_SECRET`). O documento `RateLimit` não tem outro dado, não liga a comentário, sugestão, usuário nem voto, e some sozinho ao fim da janela (TTL em `expiresAt`, no máximo 60 min). Contagens e janelas não mudam. Comentários, sugestões, inscritos e enquetes não guardam IP. Chaves antigas com IP cru: `scripts/clean-ratelimit-ip.js` (ver `docs/OPERACAO.md`, "IP no banco").
 **R-AUD-06.** Entradas expiram sozinhas **365 dias** depois (índice TTL em `at`). Não há rota para editar ou apagar entradas.
 **R-AUD-07.** `GET /api/admin/audit` (login do painel): `page` (padrão 1), `limit` (1 a 100, padrão 20), `action` (uma das ações acima) e `from`/`to` (`AAAA-MM-DD`, dias inteiros em Brasília). Do mais novo para o mais antigo. Resposta `{ entries, total, page, totalPages }`. Parâmetro inválido: 422. Sem tela no painel ainda (próximo passo: página `/admin/auditoria` no blog-front).
+
+## 27. Enquete anônima de 1 clique (laboratório, P-20261129-28)
+
+Coleção `polls` (`app/models/poll.model.js`), rotas em `app/routes/poll.routes.js`. Uma pergunta com 2 a 4 opções dentro do post, marcada no conteúdo por `<div data-poll="chave"></div>`. Ficha do experimento: `docs/laboratorio/04-enquetes.md` no blog-front.
+
+**R-POLL-01.** **Só agregado.** O servidor guarda por enquete: `key`, `question`, `options` (`id` a/b/c/d pela posição, `label`, `count`), `active` e as datas da própria enquete. **Não guarda IP, cookie de identificação, user-agent nem a hora de cada voto.** O voto é um `$inc` atômico na contagem da opção; nada liga um voto a uma pessoa. O teste confere as chaves do documento depois de votar.
+**R-POLL-02.** **Limiar de 20 votos.** A API pública devolve `percentages` (por id da opção, inteiros) só quando o total é **≥ 20**. Abaixo disso, `percentages: null` e a contagem por opção não sai da API pública (só o `total`). O painel vê a contagem sempre.
+**R-POLL-03.** **Limite por IP:** 5 votos a cada 10 minutos, somando todas as enquetes (`ratelimit.service`, ação `poll`). Como todas as ações do limite (R-AUD-08), a chave guarda o IP só como HMAC curto (`app/utils/ipHash.js`), com expiração sozinha ao fim da janela. A chave fica no `RateLimit`, nunca junto da enquete. Estourou: 429 com `Retry-After`. Votar de novo no mesmo navegador é barrado só no front (`localStorage`, `poll:<chave>`); o servidor não sabe quem votou.
+**R-POLL-04.** **Rotas.** Público: `GET /api/polls/:key` (pergunta, opções, `total`, `percentages`; cache `s-maxage=60`) e `POST /api/polls/:key/vote` com `{ optionId }` (201 com o resultado e `voted`; 404 enquete inexistente, inativa ou recurso desligado; 422 opção inválida). Painel (login): `GET/POST /api/polls/admin`, `PATCH/DELETE /api/polls/admin/:id`. A chave segue `[a-z0-9-]{3,60}` (e `admin` é reservada). Depois de criada, a chave e a **quantidade** de opções não mudam (os votos seguem a posição); dá para editar a pergunta, o texto das opções e ligar/desligar. Criar, editar e excluir entram no registro de ações (`poll.create`, `poll.update`, `poll.delete`). O sanitizador de HTML aceita só `<div data-poll="chave">` com chave nesse formato; qualquer outro `div` e outros `data-*` continuam sendo removidos.
+**R-POLL-05.** **Recurso `polls`** em Recursos do blog (padrão ligado). Desligado: a API pública responde 404 e o post não mostra a enquete.
+**R-POLL-06.** **Texto LGPD** (mostrado ao lado da enquete): "Voto anônimo: guardamos só quantas pessoas escolheram cada opção." Sem dado pessoal, o voto não depende do aceite de cookies. O resultado nunca é apresentado como pesquisa (votos repetidos de quem insiste são possíveis).
