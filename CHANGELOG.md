@@ -2,6 +2,15 @@
 
 Formato livre, mais recente primeiro. Mudança de regra de negócio também vai em `docs/SISTEMA.md`.
 
+## 03/12/2026 · Redirecionador /r e blog satélite
+
+- **Redirecionador de cliques do prospect0101** (PR #85; par: blog-front #70):
+  - `GET /r/:token` confere o HMAC (`REDIRECT_SECRET`), só redireciona para hosts permitidos e grava o clique em `linkclicks` sem IP;
+  - `GET /api/r/clicks` (Bearer `REDIRECT_PULL_TOKEN`) entrega os cliques ao prospect0101;
+  - sem as variáveis, todo `/r` volta para o blog sem registrar, e o pull responde 503 (conferido em produção em 03/12);
+  - detalhes em `docs/OPERACAO.md`.
+- **Blog satélite (Blogger)** ganha seção própria no `llms.txt` (PR #84; par: blog-front #69).
+
 ## 03/12/2026 · OPS-04 encerrada · `fix-updated-at.js` removido
 
 - O script de 09/10 voltava o `updatedAt` dos posts publicados para a data de publicação. Desde o PR #64 as datas públicas vêm do `contentUpdatedAt`, então ele não corrige mais nada visível, e rodar `--apply` hoje apagaria as datas de edições legítimas. Para conferir datas de conteúdo, use `scripts/backfill-content-updated-at.js` (backlog, OPS-04).

@@ -473,7 +473,30 @@ vêm com o prefixo `blog-front`. Quando houver os dois lados, o deploy é backen
 - [x] **Post-piloto "pensar fora da caixa" (P-28)** — PR #58 (rascunho; a enquete `testou-ideia-nova-com-registro` precisa ser criada no painel); **ep. 0 com width, height e lazy nas imagens** — PR #61.
 - [x] **`schedule-post` recusa link de season e tema que daria 404** — PR #59; **script de exportação de posts para revisão (só leitura)** — PR #60 (ambos em 02/12/2026).
 
-**Em PR, aguardando merge:** nenhum (02/12/2026).
+**Mergeados em 03/12/2026:**
+
+- [x] **Agenda real de produção no RASCUNHOS** — PR #79 (25 agendados; numeração da season Segurança mantida).
+- [x] **PERF-02 · "Atualizar agora" no Desempenho** · os dois — PR #80 + blog-front PR #67 (3 por hora; 409 sem credencial).
+- [x] **OPS-05, OPS-04, SEC-02 e TEST-08** — PR #81, #82 e #83 + blog-front PR #68 (itens acima).
+- [x] **Blog satélite** · os dois — PR #84 (`llms.txt`) + blog-front PR #69 (navegação no HTML pré-renderizado e `sameAs`).
+- [x] **Redirecionador /r de cliques do prospect0101** · os dois — PR #85 + blog-front PR #70. No ar, mas desligado até as variáveis (ver abaixo).
+
+**Em PR, aguardando merge:** nenhum (03/12/2026).
+
+**Decisões e passos do Marcos (03/12/2026):**
+
+- [ ] **Redirecionador:**
+  - criar `REDIRECT_SECRET` (32+) e `REDIRECT_PULL_TOKEN` (24+) na Vercel do backend, com os mesmos valores no `.env` do prospect0101;
+  - os links devem usar `blog.marck0101.com.br/r/...`: o domínio raiz `marck0101.com.br` é outro projeto e responde 200 em `/r/...`, sem redirecionar.
+- [ ] **Backfill de `contentUpdatedAt`:** o dry run de 03/12 preencheria 14 posts. 12 deles ficariam com 26/11 (11:17 a 11:26), data de uma revisão em lote (provável padrão ABNT, P-24). Se essa data serve como "conteúdo atualizado", rodar com `--apply`; se não, o script precisa ignorar essa revisão antes.
+- [ ] **R-LIST-01 (nome de público e acentos):** o índice único usa collation strength 2 (ignora maiúsculas, não acentos), contra o SISTEMA.md. Há duas saídas:
+  - migrar o índice em produção para strength 1;
+  - mudar a regra para "sem diferenciar maiúsculas".
+
+  O teste `it.fails` em `tests/audiences/rules.test.mjs` marca o ponto.
+- [ ] **Desempenho:** credenciais do Google e `PAGESPEED_API_KEY` na Vercel (PERF-01 a 05).
+- [ ] **Enquete `testou-ideia-nova-com-registro`:** criar no painel.
+- [ ] **Rascunho `conferencia-de-tag-manager-antes-de-confiar-nos-numeros`:** está só no backup `C:\dev\blog\_backup-checkout-2026-12-03`; decidir se entra no repositório.
 
 **Sem PR nem commit encontrado neste levantamento:** OPS-04 (acima, segue aberto; a OPS-03 foi resolvida pelo PR #77); a decisão do Marcos sobre o `provider` dos serviços e o link do Perfil da Empresa (P-20261201-09) não dependem do backend.
 
