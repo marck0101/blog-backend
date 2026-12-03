@@ -13,25 +13,17 @@ function pathOf(page) {
   }
 }
 
-/** [{ day, pagePath, clicks, impressions, ctr, position }] */
-async function fetchGscPages({ siteUrl, startDate, endDate }) {
-  const url = `https://searchconsole.googleapis.com/webmasters/v3/sites/${encodeURIComponent(siteUrl)}/searchAnalytics/query`;
-  const body = await googlePost(url, [SCOPES.searchConsole], {
-    startDate,
-    endDate,
-    dimensions: ["date", "page"],
-    rowLimit: 25000,
-  });
+/**
+ * Soma linhas que caem na mesma chave (ex.: a mesma página com e sem barra final):
+ * cliques e impressões somam, posição vira média ponderada por impressões.
+ */
+function mergeRows(rows, keyOf) {
   const merged = new Map();
-  for (const r of body.rows || []) {
-    const day = r.keys?.[0] || "";
-    const pagePath = pathOf(r.keys?.[1] || "");
-    const key = `${day}|${pagePath}`;
-    const row = { day, pagePath, clicks: r.clicks || 0, impressions: r.impressions || 0, position: r.position || 0 };
+  for (const row of rows) {
+    const key = keyOf(row);
     const cur = merged.get(key);
-    if (!cur) merged.set(key, row);
+    if (!cur) merged.set(key, { ...row });
     else {
-      // mesma página com URLs diferentes (ex.: com e sem barra final): posição média ponderada
       const imp = cur.impressions + row.impressions;
       cur.position = imp ? (cur.position * cur.impressions + row.position * row.impressions) / imp : cur.position;
       cur.clicks += row.clicks;
@@ -41,4 +33,37 @@ async function fetchGscPages({ siteUrl, startDate, endDate }) {
   return [...merged.values()].map((r) => ({ ...r, ctr: r.impressions ? r.clicks / r.impressions : 0 }));
 }
 
-module.exports = { fetchGscPages, pathOf };
+const queryUrl = (siteUrl) =>
+  `https://searchconsole.googleapis.com/webmasters/v3/sites/${encodeURIComponent(siteUrl)}/searchAnalytics/query`;
+
+const metricsOf = (r) => ({ clicks: r.clicks || 0, impressions: r.impressions || 0, position: r.position || 0 });
+
+/** [{ day, pagePath, clicks, impressions, ctr, position }] */
+async function fetchGscPages({ siteUrl, startDate, endDate }) {
+  const body = await googlePost(queryUrl(siteUrl), [SCOPES.searchConsole], {
+    startDate,
+    endDate,
+    dimensions: ["date", "page"],
+    rowLimit: 25000,
+  });
+  const rows = (body.rows || []).map((r) => ({ day: r.keys?.[0] || "", pagePath: pathOf(r.keys?.[1] || ""), ...metricsOf(r) }));
+  return mergeRows(rows, (r) => `${r.day}|${r.pagePath}`);
+}
+
+/**
+ * Busca × página no período inteiro, sem quebra por dia (PERF-04, "Quase lá").
+ * [{ query, pagePath, clicks, impressions, ctr, position }]
+ */
+async function fetchGscQueries({ siteUrl, startDate, endDate }) {
+  const body = await googlePost(queryUrl(siteUrl), [SCOPES.searchConsole], {
+    startDate,
+    endDate,
+    dimensions: ["query", "page"],
+    rowLimit: 25000,
+  });
+  // Sem barra final: /blog/x e /blog/x/ são o mesmo post e viram uma linha só
+  const rows = (body.rows || []).map((r) => ({ query: r.keys?.[0] || "", pagePath: pathOf(r.keys?.[1] || "").replace(/(.)\/+$/, "$1"), ...metricsOf(r) }));
+  return mergeRows(rows.filter((r) => r.query), (r) => JSON.stringify([r.query, r.pagePath]));
+}
+
+module.exports = { fetchGscPages, fetchGscQueries, pathOf };

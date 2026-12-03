@@ -93,16 +93,21 @@ describe("coleta do Google (PERF-01)", () => {
       calls.push(String(url));
       const json = (b) => ({ ok: true, json: async () => b });
       if (String(url).includes("oauth2")) return json({ access_token: "tk", expires_in: 3600 });
-      const lead = JSON.parse(init.body).dimensionFilter;
+      const events = JSON.parse(init.body).dimensionFilter;
+      const ev = (page, name, value) => ({ dimensionValues: [{ value: "20261130" }, { value: page }, { value: name }], metricValues: [{ value }] });
       return json({
-        rows: lead
-          ? [{ dimensionValues: [{ value: "20261130" }, { value: "/blog/a" }], metricValues: [{ value: "2" }] }]
+        rows: events
+          ? [ev("/blog/a", "generate_lead", "2"), ev("/blog/a", "newsletter_cta_click", "9"), ev("/blog/a", "newsletter_form_start", "4"), ev("/", "newsletter_cta_click", "3"), ev("/blog/a", "outro_evento", "50")]
           : [{ dimensionValues: [{ value: "20261130" }, { value: "/blog/a" }], metricValues: ["7", "5", "4", "90", "1"].map((value) => ({ value })) }],
       });
     });
     try {
       const rows = await fetchGa4Pages({ propertyId: "123", startDate: "2026-11-30", endDate: "2026-11-30" });
-      expect(rows).toEqual([{ day: "2026-11-30", pagePath: "/blog/a", views: 7, sessions: 5, users: 4, engagementSeconds: 90, keyEvents: 1, leads: 2 }]);
+      expect(rows).toEqual([
+        { day: "2026-11-30", pagePath: "/blog/a", views: 7, sessions: 5, users: 4, engagementSeconds: 90, keyEvents: 1, ctaClicks: 9, formStarts: 4, leads: 2 },
+        // Página só com evento do funil (sem linha nas métricas gerais) também entra
+        { day: "2026-11-30", pagePath: "/", views: 0, sessions: 0, users: 0, engagementSeconds: 0, keyEvents: 0, ctaClicks: 3, formStarts: 0, leads: 0 },
+      ]);
       expect(calls.some((u) => u.includes("properties/123:runReport"))).toBe(true);
     } finally {
       process.env.GOOGLE_SERVICE_ACCOUNT_JSON = env;

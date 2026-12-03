@@ -365,7 +365,7 @@ Itens anotados em paralelo, na `main`, durante o trabalho de SEO/IA. Regras de o
   - **Pronto quando:** a página abre com dados reais em produção e funciona no tema escuro e
     no celular.
 
-- [ ] **PERF-04 · "Quase lá no Google" + funil da newsletter** · os dois · P · depende de PERF-03
+- [ ] **PERF-04 · "Quase lá no Google" + funil da newsletter** · os dois · P · depende de PERF-03 — **backend em PR** (branch `feat/perf-04-quase-la`, sobre a `feat/perf-01-02-coleta-google`): `GET /api/dashboard/performance/quase-la` e `GET /api/dashboard/performance/funil-newsletter?days=30|90|365`, com testes dos limiares. **Falta o front** (as duas seções na página Desempenho)
   - Buscas na posição 4–20 com impressões relevantes, com o post e um botão "Editar post".
   - Funil: `newsletter_cta_click` → `newsletter_form_start` → `generate_lead` (GA4),
     comparado com os assinantes novos do banco no período. A diferença indica testes ou

@@ -20,12 +20,21 @@ function parseRows(body, metricNames) {
   });
 }
 
+// Funil da newsletter (PERF-04): nome do evento no GA4 → campo gravado
+const FUNNEL_EVENTS = {
+  newsletter_cta_click: "ctaClicks",
+  newsletter_form_start: "formStarts",
+  generate_lead: "leads",
+};
+const FUNNEL_FIELDS = Object.values(FUNNEL_EVENTS);
+const emptyFunnel = () => Object.fromEntries(FUNNEL_FIELDS.map((f) => [f, 0]));
+
 /**
- * [{ day, pagePath, views, sessions, users, engagementSeconds, keyEvents, leads }]
- * Duas chamadas: métricas gerais e o evento generate_lead por página.
+ * [{ day, pagePath, views, sessions, users, engagementSeconds, keyEvents, ctaClicks, formStarts, leads }]
+ * Duas chamadas: métricas gerais e os eventos do funil da newsletter por página.
  */
 async function fetchGa4Pages({ propertyId, startDate, endDate }) {
-  const [general, leads] = await Promise.all([
+  const [general, events] = await Promise.all([
     googlePost(reportUrl(propertyId), [SCOPES.analytics], {
       dateRanges: [{ startDate, endDate }],
       dimensions: [{ name: "date" }, { name: "pagePath" }],
@@ -40,24 +49,29 @@ async function fetchGa4Pages({ propertyId, startDate, endDate }) {
     }),
     googlePost(reportUrl(propertyId), [SCOPES.analytics], {
       dateRanges: [{ startDate, endDate }],
-      dimensions: [{ name: "date" }, { name: "pagePath" }],
+      dimensions: [{ name: "date" }, { name: "pagePath" }, { name: "eventName" }],
       metrics: [{ name: "eventCount" }],
-      dimensionFilter: { filter: { fieldName: "eventName", stringFilter: { matchType: "EXACT", value: "generate_lead" } } },
+      dimensionFilter: { filter: { fieldName: "eventName", inListFilter: { values: Object.keys(FUNNEL_EVENTS) } } },
       limit: 10000,
     }),
   ]);
 
   const merged = new Map();
   for (const r of parseRows(general, ["views", "sessions", "users", "engagementSeconds", "keyEvents"])) {
-    merged.set(`${r.day}|${r.pagePath}`, { ...r, leads: 0 });
+    merged.set(`${r.day}|${r.pagePath}`, { ...r, ...emptyFunnel() });
   }
-  for (const r of parseRows(leads, ["leads"])) {
-    const key = `${r.day}|${r.pagePath}`;
-    const current = merged.get(key);
-    if (current) current.leads = r.leads;
-    else merged.set(key, { day: r.day, pagePath: r.pagePath, views: 0, sessions: 0, users: 0, engagementSeconds: 0, keyEvents: 0, leads: r.leads });
+  for (const row of events.rows || []) {
+    const day = toDay(row.dimensionValues?.[0]?.value || "");
+    const pagePath = row.dimensionValues?.[1]?.value || "";
+    const field = FUNNEL_EVENTS[row.dimensionValues?.[2]?.value];
+    if (!field) continue;
+    const key = `${day}|${pagePath}`;
+    if (!merged.has(key)) {
+      merged.set(key, { day, pagePath, views: 0, sessions: 0, users: 0, engagementSeconds: 0, keyEvents: 0, ...emptyFunnel() });
+    }
+    merged.get(key)[field] += Number(row.metricValues?.[0]?.value) || 0;
   }
   return [...merged.values()];
 }
 
-module.exports = { fetchGa4Pages };
+module.exports = { fetchGa4Pages, FUNNEL_EVENTS, FUNNEL_FIELDS };
