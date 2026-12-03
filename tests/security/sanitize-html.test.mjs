@@ -39,6 +39,47 @@ describe("sanitizeHtml", () => {
     }
   });
 
+  describe("leitura em caminhos (P-28)", () => {
+    const html =
+      '<div data-path-choice="p1" data-path-step="1"><p><strong>Hipótese?</strong></p><ul><li><a href="#caminho-a">A</a></li></ul></div>' +
+      '<section id="caminho-a" data-path="p1" data-path-branch="a"><h2 id="titulo-a">A</h2><p><a href="#final">fim</a></p></section>' +
+      '<section id="final" data-path="p1" data-path-end="final"><h3 id="x-1">Fim</h3></section>';
+
+    it("mantém a marcação do bloco de escolha e dos caminhos", () => {
+      const clean = sanitizeHtml(html);
+      for (const piece of [
+        '<div data-path-choice="p1" data-path-step="1">', '<section id="caminho-a" data-path="p1" data-path-branch="a">',
+        '<section id="final" data-path="p1" data-path-end="final">', '<h2 id="titulo-a">', '<h3 id="x-1">', 'href="#caminho-a"',
+      ]) {
+        expect(clean).toContain(piece);
+      }
+      expect(sanitizeHtml(clean)).toBe(clean);
+    });
+
+    it("outros atributos continuam saindo", () => {
+      const clean = sanitizeHtml('<section onclick="x()" data-foo="1" class="y" id="a"><div id="b" data-path="p1" onmouseover="x()">t</div><p id="c">p</p></section>');
+      // div sem data-poll nem data-path-* válido perde a tag (R-POLL-04); o texto fica
+      expect(clean).toBe("<section id=\"a\">t<p>p</p></section>");
+    });
+
+    it.each([
+      ['id com aspas', '<section id="a&quot; onclick=&quot;alert(1)">x</section>'],
+      ["id com javascript:", '<section id="javascript:alert(1)">x</section>'],
+      ["id maiúsculo", '<h2 id="Abc">x</h2>'],
+      ["id com espaço", '<section id="a b">x</section>'],
+      ["id longo", `<section id="${"a".repeat(41)}">x</section>`],
+      ["data-path inválido", '<section data-path="<img>">x</section>'],
+      ["data-path-step inválido", '<div data-path-step="1;2">x</div>'],
+    ])("rejeita %s", (_, bad) => {
+      const clean = sanitizeHtml(bad);
+      expect(clean).not.toMatch(/\sid=|data-path|alert|onclick/);
+    });
+
+    it("script dentro de section continua removido", () => {
+      expect(sanitizeHtml('<section id="a"><script>alert(1)</script>ok</section>')).toBe('<section id="a">ok</section>');
+    });
+  });
+
   it("link que abre em outra aba ganha noopener", () => {
     expect(sanitizeHtml('<a href="https://x.com" target="_blank">x</a>')).toContain('rel="noopener noreferrer"');
   });
@@ -98,5 +139,42 @@ describe("rotas limpam o HTML ao salvar", () => {
     expect(looksDangerous(created.body.content)).toBe(false);
     const updated = await admin.patch(`/api/campaigns/${created.body._id}`).send({ content: evil });
     expect(looksDangerous(updated.body.content)).toBe(false);
+  });
+});
+
+// R-POLL-04: o único div permitido é o marcador da enquete
+describe("sanitizeHtml: enquete", () => {
+  it("mantém <div data-poll> com chave válida", () => {
+    expect(sanitizeHtml('<p>a</p><div data-poll="uso-de-utm"></div>')).toBe('<p>a</p><div data-poll="uso-de-utm"></div>');
+  });
+
+  it.each([
+    ['<div data-poll="A b">texto</div>', "texto"],
+    ['<div data-poll="ab">texto</div>', "texto"],
+    ['<div data-poll="x\" onclick=\"a">texto</div>', "texto"],
+    ['<div data-x="1" data-path="b" id="z">texto</div>', "texto"],
+    ['<p data-poll="uso-de-utm" data-path="a">texto</p>', "<p>texto</p>"],
+  ])("remove o que não é marcador de enquete: %s", (html, expected) => {
+    expect(sanitizeHtml(html)).toBe(expected);
+  });
+
+  it("não deixa outros atributos no div da enquete", () => {
+    expect(sanitizeHtml('<div data-poll="uso-de-utm" id="x" onclick="a()" style="color:red" data-path="y"></div>')).toBe(
+      '<div data-poll="uso-de-utm"></div>'
+    );
+  });
+});
+// OPS-03 (02/12/2026): sanitize-html 2.18.2 com htmlparser2 10 (override, CommonJS na Vercel).
+// Payloads dos avisos GHSA-jxwj-j7wr-gfrw, GHSA-x3q4-9hxx-gx8m, GHSA-cv27-6wvh-8x7j e GHSA-2rjc-9xvg-45j7.
+describe("sanitizeHtml: avisos do sanitize-html 2.17", () => {
+  it.each([
+    '<textarea></textarea/><img src=x onerror=alert(1)></textarea>',
+    '<p><noscript></p><img src=x onerror=alert(1)></noscript></p>',
+    '<meta http-equiv="refresh" content="0;url=javascript:alert(1)">',
+    '<![CDATA[<noscript>]]><img src=x onerror=alert(1)>',
+    '<svg><a><animate attributeName="href" values="javascript:alert(1)"/><text>x</text></a></svg>',
+  ])("não deixa evento nem javascript: %s", (html) => {
+    const out = sanitizeHtml(html);
+    expect(out).not.toMatch(/onerror|javascript:|<meta|<noscript|<svg|<textarea/i);
   });
 });

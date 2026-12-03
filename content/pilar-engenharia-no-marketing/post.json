@@ -14,7 +14,7 @@
   ],
   "directAnswer": "Automação de marketing com código serve para tirar do caminho o trabalho repetitivo que atrasa a decisão: rastreamento configurado sem depender de outro time, dashboards ligados direto nas APIs das plataformas e rotinas que rodam sozinhas, como publicação agendada e alertas. A IA acelera tudo isso, mas precisa de alguém que saiba revisar o resultado.",
   "file": "content.html",
-  "plannedAt": "2026-12-21T08:50:00-03:00",
+  "plannedAt": "2027-01-04T08:50:00-03:00",
   "faq": [
     {
       "question": "O que dá para automatizar no marketing com código?",
@@ -22,7 +22,7 @@
     },
     {
       "question": "Preciso saber programar para automatizar o marketing?",
-      "answer": "Para tarefas simples, ferramentas prontas resolvem. Para rastreamento confiável e dashboards com dados de clientes, ter alguém que entenda de código evita erro de dado e vazamento."
+      "answer": "Para tarefas simples, ferramentas prontas resolvem. Para rastreamento confiável e dashboards com dados de clientes, na minha experiência, ter alguém que entenda de código evita erro de dado e vazamento."
     },
     {
       "question": "A IA substitui o desenvolvedor na automação?",

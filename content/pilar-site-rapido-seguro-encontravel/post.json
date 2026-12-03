@@ -30,7 +30,7 @@
     },
     {
       "question": "O /llms.txt melhora a posição no Google?",
-      "answer": "Não. O Google informou em junho de 2026 que não usa o arquivo na busca. Ele pode ajudar outros assistentes de IA a entender o site."
+      "answer": "Não. O Google informou em junho de 2026 que não usa o arquivo na busca. Alguns serviços de IA podem usá-lo, sem garantia de efeito."
     }
   ]
 }

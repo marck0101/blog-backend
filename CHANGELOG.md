@@ -2,6 +2,177 @@
 
 Formato livre, mais recente primeiro. Mudança de regra de negócio também vai em `docs/SISTEMA.md`.
 
+## 03/12/2026 · OPS-04 encerrada · `fix-updated-at.js` removido
+
+- O script de 09/10 voltava o `updatedAt` dos posts publicados para a data de publicação. Desde o PR #64 as datas públicas vêm do `contentUpdatedAt`, então ele não corrige mais nada visível, e rodar `--apply` hoje apagaria as datas de edições legítimas. Para conferir datas de conteúdo, use `scripts/backfill-content-updated-at.js` (backlog, OPS-04).
+
+## 03/12/2026 · OPS-05 · `cross-spawn` 7.1.2
+
+- `npm audit fix`: `cross-spawn` 7.0.6 → 7.1.2 (aviso crítico, dependência de desenvolvimento via `cross-env`). Só o `package-lock.json`. Fica 1 aviso moderado do `minimatch` dentro do `nodemon` (só desenvolvimento local), registrado na OPS-05 do backlog.
+
+## 03/12/2026 · PERF-02 · "Atualizar agora" no Desempenho
+
+- `POST /api/dashboard/performance/refresh` (com login): roda na hora a coleta do GA4 e do Search Console da rotina diária (o PageSpeed fica de fora). Limite de 3 por hora pelo `ratelimit.service` (429 com `Retry-After`); sem credencial do Google = 409.
+- Nova ação `performance.refresh` no registro de ações (R-AUD-01). `docs/OPERACAO.md`, seção "Desempenho (Google)". Testes em `tests/dashboard/performanceRefresh.test.mjs`.
+
+## 02/12/2026 · Sitemap em índice, IndexNow do tema, monitor do llms-full e dependências
+
+- Sitemap em índice por tipo com `lastmod` real a partir do novo campo `contentUpdatedAt` (PR #64; flag `edicaoMenor`, script `backfill-content-updated-at.js`, `docs/OPERACAO.md`).
+- IndexNow também avisa a página do tema do post (PR #65).
+- Monitor do tamanho do `/llms-full.txt`: header `X-Llms-Full-Bytes` e item no email de pendências acima de 2 MB (PR #71, OPS-02).
+- Dependências: `websocket-driver` 0.8.3, por causa do `npm audit` crítico (PR #72); `mongodb-memory-server` 11.4.0 (PR #63).
+- Dependências: `sanitize-html` 2.17.5 → 2.18.2 (4 avisos moderados de XSS), com `overrides` que mantém o `htmlparser2` 10 (CommonJS); o 12 é só ESM e derruba a API na Vercel (ver 85526b5). Saída idêntica nos 75 arquivos de `content/`; o teste de boot da Vercel passa. Payloads dos avisos em `tests/security/sanitize-html.test.mjs`. Ao subir o runtime da Vercel para aceitar `require()` de ESM, tirar o override.
+
+## 02/12/2026 · P-27 S2 · Limite de tentativas sem IP cru (LGPD)
+
+- `ratelimit.service` deixa de gravar o IP: a chave do `RateLimit` passa de `acao:IP` para `acao:<HMAC de 16 hex>`, o mesmo HMAC do `ipHash` do registro de ações (chave `JWT_SECRET`, sem variável nova). Vale para login, 2FA, esqueci a senha, inscrição, comentário, sugestão, engajamento, enquete, CSP e Cockpit. Contagens e janelas iguais; o TTL em `expiresAt` já existia.
+- Novo `app/utils/ipHash.js` (`hashIp`, antes dentro de `audit.service`, que segue exportando). A enquete deixa de montar a requisição falsa só para isso.
+- Novo `scripts/clean-ratelimit-ip.js` (simulação por padrão, `--apply` apaga) para chaves antigas com IP cru. Elas também somem sozinhas em até 60 min. `docs/OPERACAO.md`, seção "IP no banco".
+- Regra R-AUD-08 em `docs/SISTEMA.md`. Testes em `tests/security/ratelimit-ip.test.mjs`; `tests/cockpit/ingest.test.mjs` usa a chave com hash.
+
+## 30/11/2026 · P-31 · Exportar posts para revisão (só leitura)
+
+- Novo: `scripts/export-posts.js` grava `<pasta>/<slug>/post.json` (formato do `import-draft`) e `content.html` dos posts com uma tag (ex.: `--tag em-revisao`) ou com os slugs dados. Só lê o banco. Não sobrescreve pasta existente sem `--force`, e dentro do repositório só aceita `content/`.
+- Motivo: o Cowork não consegue copiar o HTML pelo painel (a proteção do navegador barra), e a revisão da série de Google Ads precisa do texto fora do banco.
+- Testes: `tests/scripts/export-posts.test.mjs` (3).
+
+## 29/11/2026 · P-28 · Post-piloto do laboratório (rascunho)
+
+- Novo rascunho: `content/pensar-fora-da-caixa-testar-documentar-medir` ("Pensar fora da caixa: testar, documentar e medir"), com dois caminhos de leitura, uma enquete de 1 clique e 5 marcadores de figura. `plannedAt` vazio: a data é decisão do Marcos.
+- Depende de #55 (marcação `data-path-*`) e #56 (`<div data-poll>`) para renderizar; a enquete `testou-ideia-nova-com-registro` precisa ser criada no painel. Nada foi gravado em banco.
+- Teste: `tests/content/pensar-fora-da-caixa.test.mjs` (6): limites de metadados, ABNT, regras editoriais, marcação de caminhos e enquete, figuras e FAQ.
+
+## 29/11/2026 · P-30 · Modo tutorial do painel (opcional)
+
+- Novo recurso `adminTutorial` em `app/config/features.js`, em **Recursos do blog** (`/admin/recursos`, "Modo tutorial do painel"). **Global** (vale para quem entra no painel; não é por usuário, o que exigiria mudar o modelo de usuário) e **desligado por padrão**: o padrão vem da config, sem "ausente = ligado" no backend.
+- Ligado, o front mostra a visão nova (menu em 4 grupos com descrição, botão "?" e Comece aqui); desligado, o painel fica como antes do P-27 A. A rota `PATCH /api/settings/features` e a leitura pública passam a aceitar e devolver a chave nova.
+- **Deploy: backend antes do front.** Sem a chave no backend, o `PATCH` do front para `adminTutorial` seria ignorado e o painel não persistiria o estado.
+- Testes: `tests/settings/features.test.mjs` (padrão desligado, liga, persiste, recusa valor que não é true/false).
+
+## 29/11/2026 · P-28 · Enquete anônima de 1 clique (backend)
+
+- Novo: coleção `polls` e rotas `/api/polls`. Público: `GET /:key` e `POST /:key/vote` (soma 1 na opção, atômico). Painel: `GET/POST /admin` e `PATCH/DELETE /admin/:id`, com registro de ações (`poll.create`, `poll.update`, `poll.delete`).
+- Anônimo por desenho: só a contagem por opção. Sem IP, cookie, user-agent nem hora de voto. Porcentagem só com 20 votos ou mais (`percentages: null` antes disso).
+- Limite de 5 votos por IP a cada 10 minutos, com o IP só como hash curto que expira sozinho.
+- Recurso novo `polls` em Recursos do blog (padrão ligado). Sanitizador: passa `<div data-poll="chave">`; outros `div` e `data-*` seguem removidos.
+- Regras em `docs/SISTEMA.md`, seção 27 (R-POLL-01 a 06). Testes em `tests/polls/polls.test.mjs`.
+- O front (`feat/lab-enquete`) usa estas rotas. **O backend vai antes do front.**
+
+## 02/12/2026 · update-published · data de conteúdo só com opção
+
+- `scripts/update-published.js` ganha `--avancar-data-conteudo`: com `--apply`, grava `contentUpdatedAt` = agora, só nos posts em que o texto lido mudou (título, conteúdo sem tags HTML, resumo, resposta direta, FAQ; mesma comparação do backfill). Só tags, tema, SEO ou links mantêm a data, e a simulação mostra o motivo (muda o `lastmod` do sitemap e o "Atualizado em" do `/llms-full.txt`). **Sem a opção a data não muda**, que já era o comportamento (o script nunca mexeu nesse campo); agora é regra explícita, documentada e testada.
+- Novo `--help`. A parte que fala com o banco virou `processItems`, testável com Mongo em memória.
+- `docs/OPERACAO.md` descreve a opção. Testes em `tests/scripts/update-published.test.mjs`.
+
+## 01/12/2026 · Dependência · opentype.js 2.0.0
+
+- Atualiza `opentype.js` de 1.3.4 para 2.0.0 (substitui o PR #62 do Dependabot).
+- Na 2.0.0, `path.toPathData(2)` às vezes escreve `NaN` no caminho (bug no arredondamento de números como 9.000000000000002). O sharp para de desenhar nesse ponto, e a capa automática saía com o rótulo e o rodapé cortados. `coverCard.service.js` agora monta o atributo `d` por conta própria, no mesmo formato da 1.x. A capa sai igual, pixel a pixel, à gerada com a 1.3.4.
+- Teste novo em `tests/utils/coverCard.test.mjs`: nenhum caminho com `NaN`.
+
+## 30/11/2026 · P-31 · Ep. 0: tamanho e carregamento das imagens
+
+- `content/ep0-imagens-dimensoes/`: o HTML publicado de `midia-paga-na-pratica-processo-nomenclatura-utm` com `width="1200"` e a altura real nas 7 figuras, mais `loading="lazy"` da 2ª em diante. A 1ª continua carregando logo. Fora das `<img>`, o texto é idêntico ao publicado.
+- `decoding="async"` não entra, porque o sanitizador não aceita esse atributo em `img`.
+- Aplicar com `scripts/update-published.js` (o Marcos, com OK). Não muda status, data, título nem slug, e guarda a versão anterior nas revisões.
+
+## 29/11/2026 · P-28 · Leitura em caminhos: marcação aceita pelo sanitizador
+
+- `app/utils/sanitizeHtml.js` passa a aceitar `<section>` (`id`, `data-path`, `data-path-branch`, `data-path-end`), `<div>` (`data-path-choice`, `data-path-step`) e `id` em `h2`/`h3`. Valores só com `[a-z0-9-]{1,40}`; fora disso o atributo é removido. O resto não muda.
+- Regra R-HTML-05 em `docs/SISTEMA.md`. Testes em `tests/security/sanitize-html.test.mjs` (permitido, outros atributos removidos, tentativas de injeção).
+- Recurso novo `paths` ("Leitura em caminhos") em `app/config/features.js`, ligado por padrão; liga e desliga em Recursos.
+- O front (`feat/lab-caminhos`) usa essa marcação. **O backend vai antes do front.**
+
+## 29/11/2026 · P-27 S1 · Backup e teste de restauração
+
+- Novo: `scripts/backup-db.js` (só lê a origem). Exporta todas as coleções em EJSON compactado, com um `manifest.json` que traz contagens, índices e sha256, sem a URI. Recusa uma pasta de saída dentro do repositório, porque o backup tem dado pessoal.
+- Novo: `scripts/restore-db.js`, que restaura num banco de teste e confere o sha256 e as contagens. Recusa um destino igual ao DEV ou ao PROD, ou sem "restore"/"teste" no nome. Sem `--apply`, só simula.
+- `docs/OPERACAO.md`, seção "Backup e restauração": o que conferir no Atlas, a rotina semanal, o teste mensal com tabela de registro e o que fazer em desastre.
+- Testes: `tests/scripts/backup-restore.test.mjs` (5).
+
+## 29/11/2026 · P-27 I · Cockpit: rotina não conectada não é atraso
+
+- `GET /api/cockpit/hoje`: as rotinas que nunca deram sinal (`neverRan`: prospecção, benchmark e o bot de relatórios, ainda sem o item C1) deixam de contar como `atrasada` e de virar item em "Precisa de ação". Elas passam a contar no campo novo `automacoes.naoConectada`. Os outros campos continuam iguais.
+- A regra entra em R-COCKPIT-04 (`docs/SISTEMA.md`). Testes em `tests/cockpit/hoje.test.mjs`.
+- O front (blog-front, `feat/i-cockpit-rotulos`) mostra "Não conectada". **O backend vai antes do front.**
+
+## 29/11/2026 · P-27 M1 · Métricas que carregam
+
+- `/api/metrics/overview` e `/api/metrics/engagement` deixam de travar o painel. Formato das respostas igual ao de antes (testes em `tests/metrics/metrics.test.mjs`).
+- Envios: `Campaign.trackedStatsSince()` faz em `$aggregate` a mesma conta do `stats()` (entregues, abertos, cliques, cancelamentos, taxas) sem carregar o array `recipients`. A conta das taxas é uma só (`withRates`), usada pelo documento e pela agregação.
+- Engajamento: as somas por post e por canal saem de `$group` no Mongo, em vez de ler todas as linhas diárias de `PostDailyStat` e somar no Node.
+- Cancelados no período: o primeiro filtro agora é indexável (`status` + `unsubscribedAt`, com `updatedAt` só para cancelados antigos sem a data). Mesma regra de antes. Novo índice `{ status: 1, unsubscribedAt: 1 }` em `Subscriber` (cria sozinho no próximo deploy).
+- Cache em memória de 60 s por rota e por `?days` (`app/utils/ttlCache.js`), por instância, só para 200 e só depois do login. Cabeçalho `X-Cache: HIT|MISS`. `METRICS_CACHE_TTL_MS` muda o prazo (0 desliga); em teste fica desligado. Consequência: número novo pode levar até 1 minuto para aparecer.
+- Front correspondente: timeout de 20 s nessas duas chamadas e botão "Tentar de novo". Sem mudança de regra de negócio.
+
+## 29/11/2026 · P-31 · Agendar post: links de season e de tema
+
+- `scripts/schedule-post.js` passa a recusar o agendamento quando o texto linka `/seasons/<slug>` ou `/temas/<slug>` (relativo ou com o domínio do blog) e essa página daria 404 na data: season inexistente, tema fora de `app/config/clusters.js`, ou nenhum post publicado (ou agendado até a mesma data) na season/tema. O próprio post conta: o ep. 0 que estreia a season no mesmo dia não é barrado.
+- Mesma regra do `publicOne` das rotas de season e de tema. Só leitura no banco; nada muda nos posts já agendados.
+- Testes: `tests/scripts/schedule-post.test.mjs` (2 novos) e `tests/scripts/schedule-post-hubs.test.mjs` (banco em memória).
+
+## 29/11/2026 · P-27 · Diagnóstico do painel admin (fase 1)
+
+- Novo: `docs/sprint-admin/diagnostico.md`, com notas de 0 a 3 e evidências para 8 itens: clareza, dados que faltam, segurança, testes, desempenho online, indexação, relatórios internos e automações do Cockpit. Termina com o backlog priorizado da fase 2, que o Marcos aprova antes de qualquer código.
+- Sem mudança de código.
+
+## 29/11/2026 · P-24 · Padrão ABNT do blog (proposta)
+
+- Novo `docs/padrao-abnt-blog.md`: seções numeradas (NBR 6024), citações (NBR 10520:2023), figuras com título e fonte, REFERÊNCIAS (NBR 6023:2018) e onde as figuras ficam hospedadas (Firebase Storage, pelo painel ou `scripts/upload-image.js`). Só documento: nenhum post foi alterado. A aplicação em massa espera a aprovação do Marcos (2 decisões no próprio doc).
+
+## 29/11/2026 · P-26 · Série de mídia paga: ep. 0 reescrito e 4 posts novos
+
+- **Ep. 0 reescrito** (`midia-paga-na-pratica-processo-nomenclatura-utm`): um negócio fictício do começo ao fim (a clínica odontológica CLX) e uma figura por tópico, 11 no total. Explica por que padronizar (dashboards e públicos), mostra a UTM como fita métrica e traz 4 situações do dia a dia. Saiu a frase sobre o gclid que a documentação não confirma.
+- **Posts novos, todos como rascunho e sem data:**
+  - `documentar-processo-midia-paga` (ep. 19 da season);
+  - `utm-meta-google-linkedin-ads`;
+  - `rastreamento-server-side-negocio-local`, que usa uma escola de idiomas como exemplo;
+  - `ia-para-analisar-campanhas-prompts-ferramentas`, que traz um prompt pronto.
+- **Formato:** todos seguem o padrão ABNT e as regras editoriais de `docs/padrao-abnt-blog.md` (seção 4A). As regras de plataforma foram conferidas na documentação oficial em 29 nov. 2026.
+- **Figuras:** `{{FIGURA-n}}`/`{{ALTURA-n}}` até o upload. Os SPECs estão em `dados\imagens\SPEC-<slug>.md`.
+- **Links para posts ainda não publicados:** ficam em `LINKS-PENDENTES.md`, na pasta de cada post. O sanitizador apaga comentários HTML.
+- O excerpt do ep. 0, do ep. 19 e do post de IA foi encurtado para até 160 caracteres, como exige o import.
+
+## 29/11/2026 · P-26 F · Conversões offline nos posts de 21/12 e 28/12
+
+- `funil-do-clique-a-venda-com-utm`: nova seção 7, "Conversões offline", com 3 subseções: o que fica invisível sem UTM (Figura 4, do Cowork, com valores ilustrativos de 30% × 85%), como devolver a venda ao Google Ads e à Meta, e o que mostram os casos públicos. A conclusão passa a ser a seção 8.
+- `como-saber-se-o-cliente-veio-do-anuncio-whatsapp`: nova seção 8 com a mesma figura e as mesmas fontes. As seções seguintes vão para 9 a 11, e a referência do Google passa a 2026a.
+- **Fontes conferidas em 29 nov. 2026:**
+  - Ajuda do Google Ads sobre a importação de conversões offline: a recomendação das conversões otimizadas para leads, a mediana de 10% (a página não informa amostra nem período) e a passagem para a API Data Manager a partir de 15 jun. 2026;
+  - API de Conversões da Meta;
+  - caso Sansiri no Think with Google (dez. 2023): +43% em leads qualificados e −48% no custo por aquisição, como resultado relatado pelo Google.
+- `tests/content/abnt.test.mjs`: o teste passa a aceitar coautores na referência (ex.: "HASKO, M.; CHNG, M.").
+
+## 29/11/2026 · P-24 · Lote 1: os 8 agendados de 07/12 a 25/01 no padrão ABNT, com fontes revisadas e figuras
+
+- `login-antes-do-dado` (18/01): 6 seções e 2 figuras. Verizon: "credenciais comprometidas" e "violações". O prazo de 3 dias úteis da ANPD foi conferido na página oficial (Resolução CD/ANPD nº 15/2024), que agora tem link e data de acesso. O artigo 18 da LGPD passa a ser citado. `plannedAt` passa a 18/01.
+- `como-aparecer-no-chatgpt-negocio-local` (25/01): 10 seções e 3 figuras, numeradas na ordem em que aparecem. As 24 horas da OpenAI valem só para a busca (OAI-SearchBot). No Search Console, os recursos de IA entram "misturados ao resto". A resposta direta deixa de dizer que menções "reforçam". As fontes sem data passam a [2026?].
+
+- `como-saber-se-o-cliente-veio-do-anuncio-whatsapp` (28/12): 10 seções e 3 figuras.
+  - A janela de 7 dias da Meta passa a ser descrita como está na Central de Ajuda.
+  - Os prazos ("quatro semanas", "menos de uma hora", "dez minutos") viraram opinião ou foram suavizados, também nos FAQs 2 e 3.
+  - As perguntas frequentes que já estavam no corpo ficaram como seção sem número.
+- `pilar-engenharia-no-marketing` (04/01): 6 seções e 3 figuras.
+  - A codificação automática passa a levar "campanha e custo", sem palavra-chave.
+  - Stack Overflow: "respondentes" e "desenvolvedores profissionais".
+  - METR: a métrica é o tempo das tarefas concluídas com 50% de acerto; dobra a cada ~7 meses entre 2019 e 2025 e a cada ~4 meses desde 2023.
+  - O e-mail de alerta e o horário das 9h foram conferidos no código (`app/services/alerts.service.js`, `app/config/schedule.js`).
+  - `plannedAt` passa a 04/01, que é a data do painel.
+- `painel-de-vendas-para-dono-de-negocio` (11/01): 9 seções e 3 figuras.
+  - Os exemplos em R$ viraram "X".
+  - A faixa do amarelo ficou em 10% em todo o texto.
+  - "eventos-chave" virou "eventos principais", com a referência em português.
+  - As fontes sem data passam a [2026?], conforme a NBR 6023:2018.
+- O teste `tests/content/abnt.test.mjs` passa a cobrir os 6 posts. Ele aceita PERGUNTAS FREQUENTES e PARA CONTINUAR LENDO como seções sem número, livro impresso sem data de acesso e citação com [2026?].
+
+- `como-aparecer-no-google-maps` (14/12): 12 seções e 3 figuras. Das 33 afirmações, 24 ficaram como estavam, 1 teve a fonte corrigida (o desempenho do perfil passa a citar 2026h) e 8 viraram opinião assumida ou foram suavizadas (por exemplo, "três lugares" virou "alguns lugares"). As referências passam a seguir a NBR 6023, com acesso em 29 nov. 2026.
+- `funil-do-clique-a-venda-com-utm` (21/12): 7 seções e 3 figuras. "Evento de conversão" virou "evento principal" (GOOGLE, 2026f, referência nova); o funil passa a usar o detalhamento por uma dimensão, e o WhatsApp é registrado como evento, por exemplo, pelo GTM. A data de referência no `post.json` passou para 21/12, que é a do painel.
+
+- `content/pilar-site-rapido-seguro-encontravel` (agendado para 07/12): seções numeradas de 1 INTRODUÇÃO a 7 CONCLUSÃO, citações (AUTOR, ano), 3 figuras com título e fonte, e REFERÊNCIAS com acesso em 29 nov. 2026. A revisão de fontes está em `C:devsaidasseodados
+evisao-fontes`: 17 afirmações conferidas e 3 reescritas como opinião (arquitetura e llms.txt, também no FAQ 4); a medição passa a dizer "página do blog", com a data de cada medida; o link da OWASP foi corrigido.
+- Figuras sobem pelo painel (Firebase, 1200 px, WebP de 22 a 27 KB).
+- Novo teste `tests/content/abnt.test.mjs`, que confere numeração, figuras, citação e referência nos posts convertidos.
+
 ## 28/11/2026 · P-15 · Rascunhos de Meta Ads e LinkedIn Ads expandidos
 
 - Conteúdo: os 11 rascunhos da season `midia-paga-na-pratica` (08 a 18) passam de 128-326 para 1.010-1.611 palavras, com FAQ (4), tags, resposta direta e link para o pilar de tráfego.

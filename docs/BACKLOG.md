@@ -60,7 +60,7 @@ testes** (pequena, sem escrever a suíte inteira). A partir dela, **toda tarefa 
   - **Pronto quando:** teste prova que `<script>`, `onerror=`, `javascript:` e `<iframe>`
     são removidos e que a formatação normal (negrito, link, imagem, tabela) continua.
 
-- [ ] **SEC-02 · CSP com `script-src` no site** · `blog-front` · M · depende de SEC-01 — ⏳ **pronta para deploy em 17/11/2026** (branches `fix/sec-02-csp-ativa`): `Content-Security-Policy-Report-Only` virou `Content-Security-Policy` (uma política só, com `report-uri`) e o `connect-src` ganhou `*.google.com`, `*.google.com.br` e `*.g.doubleclick.net`. Achado da observação: o GA4 manda parte das batidas para `www.google.com/g/collect` (sinais do Google), que a política bloquearia em todas as páginas; GA4, Clarity e Pixel no resto passaram limpos. Conferido com navegador automatizado no site no ar (13 posts, season, home, `/blog`, `/favoritos`, `/privacidade`, login; 390 e 1366 px) e com a CSP **valendo** num build local logado (17 telas do painel, editor incluído): só a violação do `google.com`, e nenhuma depois da correção. Teste novo: `api/csp.test.js`. **Relatórios de produção lidos em 17/11/2026** (09–17/11, 13 no total): 2× `connect-src www.google.com` (o achado acima) e 11× `script-src-elem` inline num único minuto (10/11 23:04), em 4 páginas seguidas, o rastro de uma visita só. O HTML de hoje dessas páginas não tem script inline (só `theme-init.js`, o bundle e blocos JSON) e a varredura não reproduz: tratado como extensão do navegador do visitante. **Passos que faltam:** (1) deploy do front; (2) uns dias depois, ler `GET /api/csp-report` de novo (ruído de extensão é esperado; script inline de página nossa, não) e marcar `[x]`
+- [x] **SEC-02 · CSP com `script-src` no site** · `blog-front` · M · depende de SEC-01 — 🟡 **no ar** (conferido em 02/12/2026: o cabeçalho `Content-Security-Policy` valendo em `/blog`, merge `13921e0`): `Content-Security-Policy-Report-Only` virou `Content-Security-Policy` (uma política só, com `report-uri`) e o `connect-src` ganhou `*.google.com`, `*.google.com.br` e `*.g.doubleclick.net`. Achado da observação: o GA4 manda parte das batidas para `www.google.com/g/collect` (sinais do Google), que a política bloquearia em todas as páginas; GA4, Clarity e Pixel no resto passaram limpos. Conferido com navegador automatizado no site no ar (13 posts, season, home, `/blog`, `/favoritos`, `/privacidade`, login; 390 e 1366 px) e com a CSP **valendo** num build local logado (17 telas do painel, editor incluído): só a violação do `google.com`, e nenhuma depois da correção. Teste novo: `api/csp.test.js`. **Relatórios de produção lidos em 17/11/2026** (09–17/11, 13 no total): 2× `connect-src www.google.com` (o achado acima) e 11× `script-src-elem` inline num único minuto (10/11 23:04), em 4 páginas seguidas, o rastro de uma visita só. O HTML de hoje dessas páginas não tem script inline (só `theme-init.js`, o bundle e blocos JSON) e a varredura não reproduz: tratado como extensão do navegador do visitante. **Passo que falta:** ~~(1) deploy do front~~ feito; ~~(2) ler `GET /api/csp-report` de novo~~ feito em 03/12/2026: **concluída**. 22 relatórios; nenhum novo de `script-src` depois de 10/11 e nenhum `google.com/g/collect` depois de 13/11 (a correção funcionou). Os 9 novos, todos de 30/11, são de ferramenta no navegador de quem visitava, não do blog: (a) num post e no `/pre-diagnostico`, `connect-src`/`frame-src` para cada link da página em poucos segundos (compartilhar no X, WhatsApp, LinkedIn, Telegram, `mailto`, sites de serviços), padrão de extensão que pré-carrega ou confere links; (b) no editor do painel, fonte Inter pedida a Google Fonts, jsDelivr e unpkg em sequência. O front não tem `fetch` de links, prefetch, iframe nem fonte de CDN (conferido no código). Política sem mudança
   - Hoje a CSP só tem `frame-ancestors`, `object-src` e `base-uri`. Liberar só os domínios
     usados: próprio site, GA4, Clarity, Meta Pixel, Firebase.
   - Começar com `Content-Security-Policy-Report-Only` por 1 semana, ler o console, depois
@@ -215,7 +215,7 @@ Cada item cobre as regras do SISTEMA.md que ainda não ganharam teste nas fases 
   - Editor: não salva sem título/categoria/data do agendado; confirma antes de publicar com
     email; aviso de alterações não salvas.
 
-- [ ] **TEST-08 · Ponta a ponta (opcional)** · `blog-front` · G
+- [x] **TEST-08 · Ponta a ponta (opcional)** · `blog-front` · G — concluída em 03/12/2026 (front PR #68; `npm run test:e2e`, local e fora da CI; `e2e/servidor.mjs` sobe este backend com MongoDB em memória e `SKIP_2FA`; a data do agendado "chega" por uma porta de controle só do teste, e a rotina roda pela rota real `/api/cron/daily`)
   - Playwright contra o backend local com banco em memória: criar → agendar → rodar cron →
     post no ar → aviso em Envios.
 
@@ -280,26 +280,30 @@ Itens anotados em paralelo, na `main`, durante o trabalho de SEO/IA. Regras de o
   - Caminho: a API vira dona do texto (ex.: `GET /api/site/faq` ou campo no painel) e o
     front e o prerender consomem de lá. Dá para começar só servindo `siteFaq.js`.
 
-- [ ] **OPS-02 · Tamanho do `/llms-full.txt`** · `blog-backend` · P · monitorar
-  - Cresce ~10 KB por post (114 KB com 10 posts em 06/11/2026). A Vercel limita a resposta
-    de uma função a 4,5 MB (~400 posts no ritmo atual).
-  - Caminho: passando de ~2 MB, gerar estático na publicação (Storage/Blob) ou dividir por
-    ano (`/llms-full-2026.txt`) e listar as partes no `/llms.txt`. Código em
-    `app/routes/sitemap.routes.js`.
+- [ ] **OPS-02 · Tamanho do `/llms-full.txt`** · `blog-backend` · P · monitor no ar
+  - Cresce ~10 a 16 KB por post (114 KB com 10 posts em 06/11/2026; 221 KB com 14 posts em
+    01/12/2026). A Vercel limita a resposta de uma função a 4,5 MB (~280 a 400 posts).
+  - **Monitor (feito):** a montagem fica em `app/services/llms.service.js`. A resposta traz o
+    header `X-Llms-Full-Bytes` (bytes UTF-8) e a rotina diária mede o arquivo: a partir de
+    `LLMS_FULL_WARN_BYTES` (2 MB) entra o item "llms-full.txt grande" no email de pendências
+    (`alerts.service`) e um aviso no log da função. Testes em `tests/site/llms-full-size.test.mjs`
+    (inclui a guarda do acréscimo por post além do texto).
+  - **Plano ao receber o aviso:** dividir por ano (`/llms-full-2026.txt`) e listar as partes no
+    `/llms.txt`, ou gerar estático na publicação (Storage/Blob).
 
-- [ ] **OPS-03 · Aviso moderado em `uuid` (via firebase-admin)** · `blog-backend` · P · monitorar
+- [x] **OPS-03 · Aviso moderado em `uuid` (via firebase-admin)** · `blog-backend` · P · 02/12/2026: o `uuid` saiu do `npm audit` com o `firebase-admin` 14.5.1; o aviso que sobrava era do `sanitize-html` (2.18.2 com override do `htmlparser2` 10). `npm audit --omit=dev`: 0.
   - `npm audit --omit=dev` aponta avisos moderados do `uuid@9` que vem do `firebase-admin`.
     Não usamos `uuid` diretamente; risco baixo.
   - Caminho: atualizar o `firebase-admin` quando sair versão corrigida. **Não** rodar
     `npm audit fix --force` (troca versões principais e pode quebrar o upload de imagens).
 
-- [ ] **OPS-04 · Conferir se `scripts/fix-updated-at.js` rodou em produção** · `blog-backend` · P
-  - Até 09/10/2026 cada visualização alterava o `updatedAt` do post (bug corrigido). Em
-    06/11/2026 o sitemap mostra datas variadas, então o bug parou; não dá para saber de fora
-    se o script foi aplicado.
-  - Como conferir: `npm run` não tem atalho; rodar
-    `npx cross-env NODE_ENV=production node scripts/fix-updated-at.js` (sem `--apply` só
-    mostra o que mudaria). Se não listar nada, marcar como concluída.
+- [x] **OPS-05 · Aviso crítico do `cross-spawn` (dependência de desenvolvimento)** · `blog-backend` · P · 03/12/2026: `cross-spawn` 7.0.6 → 7.1.2 (via `cross-env`) com `npm audit fix`, só no `package-lock.json`.
+  - Sobra 1 aviso moderado do `minimatch` 10.2.6 dentro do `nodemon` (o `nodemon` pede `^10.2.1`; a correção é o 11). Só desenvolvimento local, não vai para a Vercel; o `npm audit fix --force` rebaixaria o `nodemon`. Esperar versão nova do `nodemon`.
+
+- [x] **OPS-04 · Conferir se `scripts/fix-updated-at.js` rodou em produção** · `blog-backend` · P · 03/12/2026: **encerrada como obsoleta; script removido.**
+  - Desde o PR #64 (02/12/2026) as datas públicas (lastmod do sitemap, `dateModified` dos dados estruturados no front e "Atualizado em" do `/llms-full.txt`) vêm do `contentUpdatedAt`, não do `updatedAt`. O `updatedAt` estragado pelo bug de 09/10 deixou de aparecer para o Google.
+  - O script ficou perigoso: ele volta o `updatedAt` de **todo** post publicado com `updatedAt` > `publishedAt` para a data de publicação. Hoje isso pegaria também as edições legítimas feitas depois de 09/10 e bagunçaria a ordem "Atualizados" do painel e a chave de cache da capa gerada.
+  - O que vale conferir no lugar: `npx cross-env NODE_ENV=production node scripts/backfill-content-updated-at.js` (só simula). Se listar posts, eles estão sem `contentUpdatedAt` e usam a data de publicação; rodar com `--apply` grava a data da última revisão de texto.
 
 ---
 
@@ -328,7 +332,7 @@ Itens anotados em paralelo, na `main`, durante o trabalho de SEO/IA. Regras de o
   principal desde 10/11/2026, sem dados antes disso) serve para atribuir a assinatura à
   página e conferir o funil.
 
-- [ ] **PERF-01 · Clientes do Google + coleta diária** · `blog-backend` · M
+- [ ] **PERF-01 · Clientes do Google + coleta diária** · `blog-backend` · M — 🟡 **no ar desde 02/12/2026** (PR #67). Sem credencial a etapa fica desligada (`google: "desligado"` no cron). **Falta o passo do Marcos** em OPERACAO.md, "Desempenho (Google)": `GOOGLE_SERVICE_ACCOUNT_JSON`, `GA4_PROPERTY_ID` e `GSC_SITE_URL` na Vercel, e conferir `google: "ok"` no dia seguinte
   - `app/services/google/`: autenticação da conta de serviço (arquivo ou variável), GA4
     `runReport` e Search Console `searchAnalytics.query`.
   - Modelo novo com um documento por dia, fonte e `pagePath`, e o `post` associado quando o
@@ -345,7 +349,7 @@ Itens anotados em paralelo, na `main`, durante o trabalho de SEO/IA. Regras de o
   - **Pronto quando:** o cron grava os dados de ontem; rodar duas vezes não duplica; sem
     credencial, a etapa é pulada com aviso e não dá erro 500.
 
-- [ ] **PERF-02 · API de desempenho** · `blog-backend` · P · depende de PERF-01
+- [ ] **PERF-02 · API de desempenho** · `blog-backend` · P · depende de PERF-01 — 🟡 `GET /api/dashboard/performance` **no ar** (PR #67); `POST /api/dashboard/performance/refresh` (botão "Atualizar agora", login, 3 por hora) **no ar** (PR #80 + blog-front PR #67, 03/12/2026). Marcar `[x]` quando a coleta rodar com a credencial
   - `GET /api/dashboard/performance?days=30|90|365`, com login: resumo comparado ao período
     anterior, totais por categoria e por post (somando leituras e favoritos do
     `PostDailyStat`) e data da última coleta.
@@ -353,7 +357,7 @@ Itens anotados em paralelo, na `main`, durante o trabalho de SEO/IA. Regras de o
   - **Pronto quando:** testes cobrem a agregação por categoria, um post sem dados do Google e
     a rota sem sessão (401).
 
-- [ ] **PERF-03 · Página "Desempenho" no painel** · `blog-front` · M · depende de PERF-02
+- [ ] **PERF-03 · Página "Desempenho" no painel** · `blog-front` · M · depende de PERF-02 — 🟡 **no ar** (blog-front PR #59, 02/12/2026). Pronto quando abrir com dados reais (depende da credencial da PERF-01)
   - Página nova, com link a partir de Métricas e o mesmo seletor 30/90/365.
   - Resumo (visitantes, visualizações, tempo médio, assinaturas, cliques do Google), tabela
     por categoria e tabela por post (com link para editar), ordenáveis como as de Métricas.
@@ -361,7 +365,7 @@ Itens anotados em paralelo, na `main`, durante o trabalho de SEO/IA. Regras de o
   - **Pronto quando:** a página abre com dados reais em produção e funciona no tema escuro e
     no celular.
 
-- [ ] **PERF-04 · "Quase lá no Google" + funil da newsletter** · os dois · P · depende de PERF-03
+- [ ] **PERF-04 · "Quase lá no Google" + funil da newsletter** · os dois · P · depende de PERF-03 — 🟡 **no ar** (PR #68 + blog-front PR #60, 02/12/2026); `GET .../performance/quase-la` e `.../funil-newsletter`. Marcar `[x]` quando as seções mostrarem dados reais
   - Buscas na posição 4–20 com impressões relevantes, com o post e um botão "Editar post".
   - Funil: `newsletter_cta_click` → `newsletter_form_start` → `generate_lead` (GA4),
     comparado com os assinantes novos do banco no período. A diferença indica testes ou
@@ -369,7 +373,7 @@ Itens anotados em paralelo, na `main`, durante o trabalho de SEO/IA. Regras de o
   - **Pronto quando:** as duas seções aparecem na página, com regra e limiares cobertos por
     teste.
 
-- [ ] **PERF-05 · PageSpeed semanal + saúde técnica** · os dois · P · depende de PERF-01
+- [ ] **PERF-05 · PageSpeed semanal + saúde técnica** · os dois · P · depende de PERF-01 — 🟡 **no ar** (PR #69 + blog-front PR #61, 02/12/2026): rodízio de 1–2 URLs por dia (home + 5 posts mais vistos, no máximo 1 medição por URL a cada 7 dias), cabe nos 60 s do Hobby. Campo = **média** dos eventos web-vitals no GA4 (não o p75). **Falta a `PAGESPEED_API_KEY`** (passo do Marcos em OPERACAO.md)
   - PageSpeed (celular) só da home e dos ~5 posts mais vistos, **uma vez por semana** (cada
     chamada leva cerca de 20 s). Verificar o plano da Vercel: no Hobby, só crons diários e
     funções de até 60 s, então pode ser preciso rodar um URL por dia em rodízio ou como passo
@@ -385,12 +389,12 @@ consultar o Google, e os dados ficam num lugar só.
 
 ## Fase 6 — Leitores e organização do conteúdo
 
-- [x] **SUG-01 · Caixinha de sugestões dos leitores** · `blog-backend` + `blog-front` · M — feito em 24/11/2026 (branch `feat/sugestoes-e-mapa`)
+- [x] **SUG-01 · Caixinha de sugestões dos leitores** · `blog-backend` + `blog-front` · M — feito em 24/11/2026 (branch `feat/sugestoes-e-mapa`; merge em 25/11: PR #18 + blog-front PR #20)
   - `/sugestoes` (tema, participar, outra ideia; assunto = categoria), painel `/admin/sugestoes`
     com Novas / Vão virar post / Atendidas / Arquivadas, vitrine "Vocês pediram, saiu" e aviso
     por email quando vira post. Regras R-SUG-01 a R-SUG-08 (SISTEMA.md, seção 19).
   - ⚠️ **Deploy: backend antes do front** (o front chama `/api/suggestions`).
-- [x] **MAP-01 · Mapa de conteúdo no painel** · `blog-backend` + `blog-front` · M — feito em 24/11/2026 (mesma branch)
+- [x] **MAP-01 · Mapa de conteúdo no painel** · `blog-backend` + `blog-front` · M — feito em 24/11/2026 (mesma branch e PRs: #18 + blog-front #20)
   - `/admin/mapa`: grafo de posts, tags e seasons + órfãos, links internos com problema e tags
     usadas uma vez. Regras R-MAP-01 a R-MAP-05 (SISTEMA.md, seção 20).
 - [x] **SUG-02 · Contador de sugestões no resumo diário** · `blog-backend` · P — ✅ **concluída em 28/11/2026 (merge na main, deploy ok):** PR #37 (R-SUG-09)
@@ -405,7 +409,7 @@ consultar o Google, e os dados ficam num lugar só.
 
 ## Fase 7 — Cockpit
 
-- [x] **C0 · Cockpit: fundação** · `blog-backend` + `blog-front` · G — feito em 27/11/2026 (branch `feat/cockpit-c0`)
+- [x] **C0 · Cockpit: fundação** · `blog-backend` + `blog-front` · G — feito em 27/11/2026 (branch `feat/cockpit-c0`; merge em 27/11: PR #20 + blog-front PR #24)
   - Retratos de métricas (`MetricSnapshot`), ingestão assinada (HMAC, sem dado de pessoa),
     sinal de vida das rotinas (`JobRun`/`JobDefinition`, cron do blog incluído) e página
     `/admin/cockpit` ("Hoje"). Regras R-COCKPIT-01 a R-COCKPIT-05 (SISTEMA.md, seção 21).
@@ -413,17 +417,65 @@ consultar o Google, e os dados ficam num lugar só.
 - [ ] **C1 · Fontes reais** · `prospect0101`, `benchmark0101`, `reports` · M
   - Cada sistema passa a enviar retratos e sinal de vida. **Pronto quando:** os tiles de
     prospecção e as rotinas deixam de aparecer como "sem dados"/"atrasada".
-- [x] **C4 · Experimentos** · `blog-backend` + `blog-front` · M — feito em 27/11/2026 (branch `feat/cockpit-c4-c6`, empilhada no C0)
+  - Atualização de 01/12/2026: o `prospect0101` já tem o worker que envia números agregados e
+    heartbeat (commit `b482aaf` dele, desligado por padrão em `COCKPIT_ENABLED`). `benchmark0101`
+    e `reports`: sem registro neste levantamento. O item segue aberto.
+- [x] **C4 · Experimentos** · `blog-backend` + `blog-front` · M — feito em 27/11/2026 (branch `feat/cockpit-c4-c6`, empilhada no C0; merge em 27/11: PR #22 + blog-front PR #25)
   - Registro com hipótese, ICE, variantes e resultado; kanban por status; regras R-COCKPIT-06 e 07.
 - [x] **C6 · Links** · `blog-backend` + `blog-front` · P — feito em 27/11/2026 (mesma branch)
   - Atalhos agrupados, só https (R-COCKPIT-08). Sub-navegação do Cockpit: Hoje | Experimentos | Links.
-- [x] **C5 · Automações** · `blog-backend` + `blog-front` · P — feito em 27/11/2026 (branch `feat/cockpit-c5-c3`)
+- [x] **C5 · Automações** · `blog-backend` + `blog-front` · P — feito em 27/11/2026 (branch `feat/cockpit-c5-c3`; merge em 27/11: PR #26 + blog-front PR #29)
   - Página `/admin/cockpit/automacoes` (estado, última execução, 10 últimas execuções com duração);
     falha e atraso já viram alerta na Hoje (R-COCKPIT-09).
 - [x] **C3 · Placar semanal** · `blog-backend` + `blog-front` · M — feito em 27/11/2026 (mesma branch)
   - 10 números, metas semanais editáveis, 13 semanas, resumo da manhã no Telegram (R-COCKPIT-10 a 12).
   - ⚠️ **Deploy: backend antes do front.** Variáveis opcionais: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`.
   - Pendências: criar o bot e as variáveis na Vercel; sem webhook por enquanto (o guarda `chatAllowed` já existe para quando houver).
+
+---
+
+## Fase 8 — Entregas e frentes desde 24/11/2026 (levantamento de 01/12/2026)
+
+Registro do que o git e o `gh` mostram, sem código de tarefa próprio na época. Os PRs do front
+vêm com o prefixo `blog-front`. Quando houver os dois lados, o deploy é backend antes do front.
+
+**Na main (mergeados):**
+
+- [x] **Sprint R5 · Variantes de experimento** · os dois — PR #27 + blog-front PR #32 (27/11/2026; endpoint público `/api/experiments/ativos`)
+- [x] **Sprint R4 · Placar do conteúdo** · os dois — PR #28 + blog-front PR #33 (27/11/2026; aberturas e cliques de e-mail no Placar)
+- [x] **Sprint R6 · Capa automática dos posts** · os dois — PR #23 + blog-front PR #26 e #27 (27/11/2026)
+- [x] **SEO/GEO · Clusters (temas), campos de SEO e revisão do conteúdo** · os dois — PR #19 + blog-front PR #21 (27/11/2026); scripts de agenda incluídos
+- [x] **Pré-diagnóstico no sitemap** · `blog-backend` — PR #21 (27/11/2026; a página é o blog-front PR #23)
+- [x] **Texto "negócios locais"** · os dois — PR #24 e #25 + blog-front PR #28 (27/11/2026)
+- [x] **R8.3 · Posts com intenção de compra** · `blog-backend` — PR #29 e #30 (27/11/2026); rascunho "Como deixar o site mais rápido no celular" — PR #31 (28/11/2026)
+- [x] **Conteúdo sem valores em R$** — PR #42 (28/11/2026); **expansão dos rascunhos de Meta Ads e LinkedIn Ads (P-15)** — PR #47 (28/11/2026)
+- [x] **Slug com símbolos em português** · os dois — PR #46 + blog-front PR #40 (28/11/2026)
+- [x] **`validate()` troca `req.query` no Express 5** · `blog-backend` — PR #41 (28/11/2026)
+- [x] **R-LI-05 estável (59 ou 60 dias)** · `blog-backend` — PR #45 (28/11/2026)
+- [x] **Backlog atualizado** — PR #39 e #43 (28/11/2026), #66 (02/12/2026) e este de 02/12
+- [x] **P-27 · Painel admin, fase 2** · `blog-backend` — PR #52 (M1, métricas sem carregar destinatários e com cache), #53 (I, rotina que nunca deu sinal não conta como atrasada) e #54 (S1, scripts de backup e de teste de restauração do banco), todos em 30/11/2026
+- [x] **Sitemap em índice por tipo com `lastmod` real** · `blog-backend` — PR #64 (02/12/2026; par: blog-front PR #55). Depois do deploy o Marcos roda o backfill de `contentUpdatedAt` (dry run, depois `--apply`; não confirmado neste levantamento). P-20261201-09, item 4.
+- [x] **IndexNow também avisa a página do tema** · `blog-backend` — PR #65 (02/12/2026). Conferir se `INDEXNOW_KEY` está na Vercel do backend (P-20261201-10, com o Cowork). P-20261201-09, item 5.
+- [x] **Laboratório de experiências (P-28): enquete anônima de 1 clique** · `blog-backend` — PR #56 (02/12/2026; par: blog-front PR #48)
+- [x] **`update-published` só avança a data de conteúdo com `--avancar-data-conteudo`** · `blog-backend` — PR #73 (02/12/2026)
+- [x] **P-27 S2 · Limite de tentativas sem IP cru (LGPD)** · `blog-backend` — PR #74 (02/12/2026; R-AUD-08)
+- [x] **OPS-02 · monitor do tamanho do `/llms-full.txt`** · `blog-backend` — PR #71 (02/12/2026; o item OPS-02 segue aberto pelo plano de dividir por ano)
+- [x] **Dependências** — PR #17 (grupo "menores"), #62 e #70 (`opentype.js` 2.0.0, com correção do `NaN` na capa automática), #63 (`mongodb-memory-server` 11.4.0) e #72 (`websocket-driver` 0.8.3, `npm audit` crítico), os quatro últimos em 02/12/2026
+
+**Mergeados em 02/12/2026 (noite), com a main trazida para cada branch e a CI verde:**
+
+- [x] **Desempenho no painel (PERF-01 a PERF-05)** · os dois — backend #67, #68 e #69 + blog-front #59, #60 e #61 (os itens PERF seguem `[ ]` até a credencial do Google e a chave do PageSpeed; o `refresh` da PERF-02 entrou depois, PR #80 + blog-front #67).
+- [x] **Laboratório de experiências (P-28): leitura em caminhos** · os dois — PR #55 + blog-front PR #47. O sanitizador junta as duas regras de `div`: só passa o marcador da enquete (`data-poll`) ou a escolha/passo do caminho (`data-path-*`); outro `div` perde a tag e o texto fica. Fichas da fase 1: blog-front PR #43.
+- [x] **Modo tutorial do painel como recurso opcional (P-30)** · os dois — PR #57 + blog-front PR #49. Nasce **desligado** (`adminTutorial: false`); liga em Recursos do blog.
+- [x] **Diagnóstico do painel admin (P-27, fase 1)** · docs — PR #51 (02/12/2026, antes deste levantamento).
+- [x] **Padrão ABNT do blog adaptado à web (P-24)** — PR #48; **lote 1 do P-24** (8 posts de 07/12 a 25/01) — PR #49.
+- [x] **Série de mídia paga (P-26):** ep. 0 reescrito e 4 posts novos — PR #50.
+- [x] **Post-piloto "pensar fora da caixa" (P-28)** — PR #58 (rascunho; a enquete `testou-ideia-nova-com-registro` precisa ser criada no painel); **ep. 0 com width, height e lazy nas imagens** — PR #61.
+- [x] **`schedule-post` recusa link de season e tema que daria 404** — PR #59; **script de exportação de posts para revisão (só leitura)** — PR #60 (ambos em 02/12/2026).
+
+**Em PR, aguardando merge:** nenhum (02/12/2026).
+
+**Sem PR nem commit encontrado neste levantamento:** OPS-04 (acima, segue aberto; a OPS-03 foi resolvida pelo PR #77); a decisão do Marcos sobre o `provider` dos serviços e o link do Perfil da Empresa (P-20261201-09) não dependem do backend.
 
 ---
 
@@ -439,5 +491,7 @@ consultar o Google, e os dados ficam num lugar só.
 | Operação | OPS-01 a OPS-04 | ~2 dias |
 | 5 · Desempenho no painel | PERF-01 a PERF-05 | ~5–7 dias |
 | 6 · Leitores e organização | SUG-01, MAP-01 (feitas), SUG-02, MAP-02 | ~2 dias restantes |
+| 7 · Cockpit | C0, C3 a C6 (feitas), C1 | C1 aberta |
+| 8 · Entregas desde 24/11 | ver a fase 8 | levantamento de 01/12/2026 |
 
 Estimativas para uma pessoa, com teste incluído em cada tarefa.

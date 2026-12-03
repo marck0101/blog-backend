@@ -83,12 +83,14 @@ async function buildHoje(now = new Date()) {
   };
   const inscritos = { ativos, novosMes, ...live };
 
-  const count = (status) => jobs.filter((j) => j.status === status).length;
+  // rotina que nunca deu sinal está "não conectada" (item C1 do backlog), não atrasada
+  const count = (status) => jobs.filter((j) => j.status === status && !j.neverRan).length;
   const automacoes = {
     ok: count("ok"),
     rodando: count("rodando"),
     atrasada: count("atrasada"),
     falhou: count("falhou"),
+    naoConectada: jobs.filter((j) => j.neverRan).length,
     jobs,
     source: "cockpit",
     updatedAt: now,
@@ -101,7 +103,7 @@ async function buildHoje(now = new Date()) {
   }
   for (const j of jobs) {
     if (j.status === "falhou") items.push({ id: `job-${j.job}`, title: `${j.label} falhou`, detail: j.lastError || "Última execução terminou com erro" });
-    else if (j.status === "atrasada") items.push({ id: `job-${j.job}`, title: `${j.label} atrasada`, detail: j.neverRan ? "Ainda não deu sinal de vida" : "Passou do prazo esperado" });
+    else if (j.status === "atrasada" && !j.neverRan) items.push({ id: `job-${j.job}`, title: `${j.label} atrasada`, detail: "Passou do prazo esperado" });
   }
 
   const overdue = await overdueRunning(Experiment, now);
