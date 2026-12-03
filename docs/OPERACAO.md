@@ -244,6 +244,25 @@ Apagar uma chave libera aquele IP da janela atual (efeito mínimo). Sem `--prod`
 
 **Fora do nosso código:** o log de requisições da Vercel e o IP que o Atlas vê nas conexões são da plataforma, não do blog; o aplicativo não escreve IP em `console.*`.
 
+## Nome de público sem diferenciar acento (R-LIST-01)
+
+O índice único do nome dos públicos (`audiencelists`) passou de `name_1` (collation strength 2, só ignorava maiúsculas) para `name_unico_sem_acento` (strength 1, ignora maiúsculas e acentos). Assim "Evento Sao Paulo" e "Evento São Paulo" contam como o mesmo nome.
+
+**Passo do Marcos (uma vez, depois do deploy):** no PowerShell, a partir da pasta do blog-backend:
+
+```powershell
+npx cross-env NODE_ENV=production node scripts/migrate-audience-name-index.js            # simulação: índices e nomes que colidem
+npx cross-env NODE_ENV=production node scripts/migrate-audience-name-index.js --apply    # troca o índice
+```
+
+- O `--apply` cria o índice novo **antes** de apagar o antigo, então o nome nunca fica sem trava de unicidade.
+- Se dois públicos tiverem nomes que só diferem em acento ou maiúscula (inclusive os da lixeira), o script recusa e lista os grupos. Renomeie um de cada grupo no painel e rode de novo.
+- Rodar de novo depois de pronto não muda nada.
+- **Entre o deploy e o script:**
+  - Sem colisão, o próprio app já cria o índice novo ao subir. Os dois índices convivem, e o script só apaga o antigo.
+  - Com colisão, o app registra no log que não conseguiu criar o índice e segue com o antigo. Nada quebra.
+  - Enquanto o antigo valer sozinho, a regra continua como antes: só maiúsculas são ignoradas.
+
 ## Backup e restauração (P-27 S1)
 
 **Por que importa:** o banco é o blog inteiro: posts, revisões, assinantes, envios e auditoria. Até 29/11/2026, o repositório não tinha nenhum backup nem teste de restauração.

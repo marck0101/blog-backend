@@ -517,7 +517,7 @@ Arquivos: `app/models/subscriber.model.js`, `app/controllers/subscriber.controll
 
 ### 6.3 Públicos nomeados (listas)
 
-- **R-LIST-01** Nome único (sem diferenciar maiúsculas/acentos).
+- **R-LIST-01** Nome único (sem diferenciar maiúsculas/acentos), inclusive contra os públicos da lixeira. Garantido pelo índice `name_unico_sem_acento` (collation `pt`, strength 1); a troca do índice antigo em produção é feita por `scripts/migrate-audience-name-index.js` (OPERACAO.md).
 - **R-LIST-02** Importação de lista exige marcar que as pessoas autorizaram receber emails;
   até 1000 linhas por chamada (o painel divide).
 - **R-LIST-03** Lixeira: o público some do painel e dos envios, mas as pessoas continuam

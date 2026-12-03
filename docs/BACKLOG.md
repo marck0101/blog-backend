@@ -207,7 +207,7 @@ Cada item cobre as regras do SISTEMA.md que ainda não ganharam teste nas fases 
   - R-SEASON, R-TRASH, R-REV e cron (publica vencidos, restaurar agendado vencido vira
     rascunho, retoma envios).
 
-- [x] **TEST-06 · Assinantes, públicos, comentários, vitrine** · `blog-backend` · M — ✅ **concluída em 28/11/2026 (merge na main, deploy ok):** PR #36 (87 testes; bug: nome de público diferencia acento, contra a R-LIST-01; teste marcado `it.fails` até decidir entre migrar o índice ou mudar a regra)
+- [x] **TEST-06 · Assinantes, públicos, comentários, vitrine** · `blog-backend` · M — ✅ **concluída em 28/11/2026 (merge na main, deploy ok):** PR #36 (87 testes; bug: nome de público diferencia acento, contra a R-LIST-01; teste marcado `it.fails` até decidir entre migrar o índice ou mudar a regra; **03/12/2026: decidido migrar o índice**, PR `fix/r-list-01-acentos` com `scripts/migrate-audience-name-index.js`)
   - R-SUB, R-LIST, R-COM, R-VIT, R-ENG, incluindo os limites de taxa.
 
 - [x] **TEST-07 · Front: utilitários e editor** · `blog-front` · M — ✅ **concluída em 28/11/2026 (merge na main, deploy ok):** blog-front PR #35 (77 testes, nenhum bug)
@@ -489,11 +489,7 @@ vêm com o prefixo `blog-front`. Quando houver os dois lados, o deploy é backen
   - criar `REDIRECT_SECRET` (32+) e `REDIRECT_PULL_TOKEN` (24+) na Vercel do backend, com os mesmos valores no `.env` do prospect0101;
   - os links devem usar `blog.marck0101.com.br/r/...`: o domínio raiz `marck0101.com.br` é outro projeto e responde 200 em `/r/...`, sem redirecionar.
 - [ ] **Backfill de `contentUpdatedAt`:** o dry run de 03/12 preencheria 14 posts. 12 deles ficariam com 26/11 (11:17 a 11:26), data de uma revisão em lote (provável padrão ABNT, P-24). Se essa data serve como "conteúdo atualizado", rodar com `--apply`; se não, o script precisa ignorar essa revisão antes.
-- [ ] **R-LIST-01 (nome de público e acentos):** o índice único usa collation strength 2 (ignora maiúsculas, não acentos), contra o SISTEMA.md. Há duas saídas:
-  - migrar o índice em produção para strength 1;
-  - mudar a regra para "sem diferenciar maiúsculas".
-
-  O teste `it.fails` em `tests/audiences/rules.test.mjs` marca o ponto.
+- [x] **R-LIST-01 (nome de público e acentos):** decidido migrar o índice (03/12/2026, PR #87). **Falta rodar** `scripts/migrate-audience-name-index.js` em produção, primeiro sem e depois com `--apply` (passo a passo em OPERACAO.md).
 - [ ] **Desempenho:** credenciais do Google e `PAGESPEED_API_KEY` na Vercel (PERF-01 a 05).
 - [ ] **Enquete `testou-ideia-nova-com-registro`:** criar no painel.
 - [ ] **Rascunho `conferencia-de-tag-manager-antes-de-confiar-nos-numeros`:** está só no backup `C:\dev\blog\_backup-checkout-2026-12-03`; decidir se entra no repositório.

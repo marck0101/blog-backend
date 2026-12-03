@@ -26,14 +26,25 @@ describe("nome único (R-LIST-01)", () => {
     expect(await AudienceList.countDocuments()).toBe(1);
   });
 
-  // BUG CONHECIDO (achado no TEST-06): o SISTEMA.md diz "sem diferenciar maiúsculas/acentos",
-  // mas o índice único usa collation strength 2 (ignora só maiúsculas). Corrigir exige
-  // trocar o índice em produção (strength 1), então fica documentado aqui. Quando for
-  // corrigido, este teste passa a falhar: troque `it.fails` por `it`.
-  it.fails("não diferencia acentos: 'Sao' e 'São' são o mesmo nome (R-LIST-01)", async () => {
+  // Achado no TEST-06 e corrigido com o índice strength 1 (scripts/migrate-audience-name-index.js)
+  it("não diferencia acentos: 'Sao' e 'São' são o mesmo nome (R-LIST-01)", async () => {
     const admin = await asAdmin();
     expect((await createList(admin, "Evento São Paulo")).status).toBe(201);
-    expect((await createList(admin, "Evento Sao Paulo")).status).toBe(409);
+    for (const name of ["Evento Sao Paulo", "EVENTO SAO PAULO"]) {
+      const res = await createList(admin, name);
+      expect(res.status).toBe(409);
+      expect(res.body.error).toMatch(/Já existe um público/);
+    }
+    expect(await AudienceList.countDocuments()).toBe(1);
+  });
+
+  it("sem acento, igual a um público na lixeira: avisa que dá para restaurar", async () => {
+    const admin = await asAdmin();
+    const list = (await createList(admin, "Promoção de Março")).body;
+    await admin.delete(`/api/audiences/${list._id}`);
+    const res = await createList(admin, "promocao de marco");
+    expect(res.status).toBe(409);
+    expect(res.body.error).toMatch(/na lixeira/);
   });
 
   it("renomear para o nome de outro: 409; para o próprio nome: ok", async () => {

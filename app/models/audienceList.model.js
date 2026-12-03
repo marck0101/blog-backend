@@ -14,6 +14,18 @@ const AudienceListSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-AudienceListSchema.index({ name: 1 }, { unique: true, collation: { locale: "pt", strength: 2 } });
+// Nome único sem diferenciar maiúsculas nem acentos (R-LIST-01): "Evento Sao Paulo" e
+// "evento são paulo" são o mesmo público. strength 1 = só a letra base conta.
+// O índice antigo (name_1, strength 2: ignorava só maiúsculas) é trocado por
+// scripts/migrate-audience-name-index.js. Nome próprio para os dois poderem coexistir
+// durante a troca: se houver nomes que colidem, este não é criado e o antigo segue valendo.
+const NAME_COLLATION = { locale: "pt", strength: 1 };
+const NAME_INDEX = "name_unico_sem_acento";
 
-module.exports = mongoose.models.AudienceList || mongoose.model("AudienceList", AudienceListSchema);
+AudienceListSchema.index({ name: 1 }, { unique: true, name: NAME_INDEX, collation: NAME_COLLATION });
+
+const AudienceList = mongoose.models.AudienceList || mongoose.model("AudienceList", AudienceListSchema);
+
+module.exports = AudienceList;
+module.exports.NAME_COLLATION = NAME_COLLATION;
+module.exports.NAME_INDEX = NAME_INDEX;

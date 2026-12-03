@@ -2,6 +2,17 @@
 
 Formato livre, mais recente primeiro. Mudança de regra de negócio também vai em `docs/SISTEMA.md`.
 
+## 03/12/2026 · R-LIST-01 · Nome de público sem diferenciar acento
+
+- **Índice do nome dos públicos:** de `name_1` (strength 2) para `name_unico_sem_acento` (strength 1, ignora maiúsculas e acentos), com nome próprio para os dois conviverem durante a troca. A mensagem "na lixeira" usa a mesma regra.
+- **Script `scripts/migrate-audience-name-index.js`:**
+  - só simula por padrão;
+  - com `--apply`, cria o índice novo e depois apaga o antigo;
+  - recusa se houver nomes que colidem.
+
+  Passo a passo em `docs/OPERACAO.md`.
+- **Testes:** o `it.fails` do TEST-06 virou teste normal, e há teste novo da migração (`tests/scripts/migrate-audience-name-index.test.mjs`).
+
 ## 03/12/2026 · Redirecionador /r e blog satélite
 
 - **Redirecionador de cliques do prospect0101** (PR #85; par: blog-front #70):
