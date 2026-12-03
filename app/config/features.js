@@ -8,6 +8,7 @@ const FEATURES = {
   readingProgress: true, // Barra de leitura no topo do post
   readingHistory: true, // Posts lidos e % de leitura (só no navegador do leitor)
   suggestions: true, // Caixinha de sugestões dos leitores (/sugestoes e o link no rodapé)
+  polls: true, // Enquetes anônimas de 1 clique dentro dos posts
 };
 
 const FEATURE_NAMES = Object.keys(FEATURES);
