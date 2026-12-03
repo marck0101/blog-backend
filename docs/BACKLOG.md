@@ -215,7 +215,7 @@ Cada item cobre as regras do SISTEMA.md que ainda não ganharam teste nas fases 
   - Editor: não salva sem título/categoria/data do agendado; confirma antes de publicar com
     email; aviso de alterações não salvas.
 
-- [ ] **TEST-08 · Ponta a ponta (opcional)** · `blog-front` · G
+- [x] **TEST-08 · Ponta a ponta (opcional)** · `blog-front` · G — concluída em 03/12/2026 (front PR #68; `npm run test:e2e`, local e fora da CI; `e2e/servidor.mjs` sobe este backend com MongoDB em memória e `SKIP_2FA`; a data do agendado "chega" por uma porta de controle só do teste, e a rotina roda pela rota real `/api/cron/daily`)
   - Playwright contra o backend local com banco em memória: criar → agendar → rodar cron →
     post no ar → aviso em Envios.
 
