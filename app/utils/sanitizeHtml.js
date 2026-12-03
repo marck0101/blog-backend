@@ -12,8 +12,8 @@ const keepPathAttrs = (names) => (tagName, attribs) => {
   }
   return { tagName, attribs };
 };
+// Enquete (R-POLL-04): marcador <div data-poll="chave"></div> (ver o div em transformTags)
 const POLL_KEY = /^[a-z0-9-]{3,60}$/;
-const DIV_PATH_ATTRS = ["data-path-choice", "data-path-step"];
 
 const OPTIONS = {
   allowedTags: [
@@ -22,7 +22,7 @@ const OPTIONS = {
     "ul", "ol", "li", "hr", "a", "img", "span",
     "table", "thead", "tbody", "tr", "th", "td", "figure", "figcaption",
     "section",
-    "div", // só a enquete (data-poll) e a escolha de caminho (data-path-*) passam; outro div perde a tag
+    "div", // só enquete (data-poll) ou leitura em caminhos (data-path-*); outro div perde a tag e o texto fica
   ],
   allowedAttributes: {
     a: ["href", "target", "rel", "title"],
@@ -53,21 +53,20 @@ const OPTIONS = {
   // Link que abre em outra aba não dá acesso à página do blog (window.opener)
   transformTags: {
     section: keepPathAttrs(["id", "data-path", "data-path-branch", "data-path-end"]),
-    h2: keepPathAttrs(["id"]),
-    h3: keepPathAttrs(["id"]),
-    // div (R-POLL-04 e P-28): só passam o marcador <div data-poll="chave"></div> e a escolha
-    // de caminho (data-path-choice/data-path-step válidos). Outro div é descartado como antes
-    // de P-28: a tag some e o texto fica.
+    // div só sobrevive como marcador de enquete (data-poll) ou como escolha/passo
+    // da leitura em caminhos; qualquer outro div perde a tag e o texto fica
     div: (tagName, attribs) => {
       const key = attribs["data-poll"];
       if (typeof key === "string" && POLL_KEY.test(key)) return { tagName, attribs: { "data-poll": key } };
-      const kept = {};
-      for (const name of DIV_PATH_ATTRS) {
-        if (typeof attribs[name] === "string" && PATH_VALUE.test(attribs[name])) kept[name] = attribs[name];
+      const path = {};
+      for (const name of ["data-path-choice", "data-path-step"]) {
+        if (typeof attribs[name] === "string" && PATH_VALUE.test(attribs[name])) path[name] = attribs[name];
       }
-      if (Object.keys(kept).length) return { tagName, attribs: kept };
+      if (Object.keys(path).length) return { tagName, attribs: path };
       return { tagName: "", attribs: {} };
     },
+    h2: keepPathAttrs(["id"]),
+    h3: keepPathAttrs(["id"]),
     a: (tagName, attribs) => {
       if (attribs.target === "_blank") {
         const rel = new Set((attribs.rel || "").split(/\s+/).filter(Boolean));

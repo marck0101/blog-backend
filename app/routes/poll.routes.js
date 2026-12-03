@@ -4,7 +4,6 @@ const connectDB = require("../config/db.config");
 const Poll = require("../models/poll.model");
 const limiter = require("../services/ratelimit.service");
 const audit = require("../services/audit.service");
-const { clientIp } = require("../utils/sanitize");
 const { readFeatures } = require("./settings.routes");
 const { validate } = require("../validation/validate");
 const { createBody, updateBody, voteBody, idParams } = require("../validation/polls.schemas");
@@ -47,12 +46,6 @@ function adminView(poll) {
     createdAt: poll.createdAt,
     updatedAt: poll.updatedAt,
   };
-}
-
-// R-POLL-03: o limite usa o IP só como HMAC curto (o mesmo do registro de ações),
-// com validade na própria janela. O voto em si nunca recebe IP.
-function hashedReq(req) {
-  return { headers: { "x-real-ip": audit.hashIp(clientIp(req)) } };
 }
 
 /* ================= PAINEL (antes de /:key, que é público) ================= */
@@ -143,10 +136,9 @@ router.post("/:key/vote", validate({ body: voteBody }), async (req, res, next) =
     const features = await readFeatures();
     if (features.polls === false) return res.status(404).json({ error: "Enquete não encontrada" });
 
-    const limitReq = hashedReq(req);
-    const wait = await limiter.blockedFor("poll", limitReq, VOTE_MAX);
+        const wait = await limiter.blockedFor("poll", req, VOTE_MAX);
     if (wait) return limiter.tooMany(res, wait);
-    await limiter.hit("poll", limitReq, VOTE_WINDOW_MIN);
+    await limiter.hit("poll", req, VOTE_WINDOW_MIN);
 
     // R-POLL-01: só soma 1 na opção. Atômico: votos simultâneos não se perdem.
     const poll = await Poll.findOneAndUpdate(

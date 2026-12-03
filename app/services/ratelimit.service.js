@@ -1,8 +1,11 @@
 const RateLimit = require("../models/ratelimit.model");
 const { clientIp } = require("../utils/sanitize");
+const { hashIp } = require("../utils/ipHash");
 const { errorBody } = require("../utils/http");
 
-const keyFor = (action, req) => `${action}:${clientIp(req)}`;
+// LGPD (P-27 S2): o IP nunca é gravado; a chave leva só o HMAC curto dele.
+// O documento some sozinho no fim da janela (TTL em expiresAt).
+const keyFor = (action, req) => `${action}:${hashIp(clientIp(req))}`;
 
 // Bloqueado? Devolve os segundos até liberar, ou 0.
 async function blockedFor(action, req, max) {
@@ -43,4 +46,4 @@ function tooMany(res, seconds) {
   return res.status(429).json(errorBody(`Muitas tentativas. Tente novamente em ${Math.ceil(seconds / 60)} minuto(s).`));
 }
 
-module.exports = { blockedFor, hit, reset, tooMany };
+module.exports = { blockedFor, hit, reset, tooMany, keyFor };

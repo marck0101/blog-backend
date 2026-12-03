@@ -178,9 +178,10 @@ describe("ingestão: dado de pessoa é recusado", () => {
 
 describe("limite de pedidos", () => {
   it("passou de 60 por minuto: 429", async () => {
-    await RateLimit.create({ key: "cockpit-machine:::ffff:127.0.0.1", count: 60, expiresAt: new Date(Date.now() + 60000) });
-    await RateLimit.create({ key: "cockpit-machine:127.0.0.1", count: 60, expiresAt: new Date(Date.now() + 60000) });
-    await RateLimit.create({ key: "cockpit-machine:unknown", count: 60, expiresAt: new Date(Date.now() + 60000) });
+    const { hashIp } = require("../../app/utils/ipHash");
+    for (const ip of ["::ffff:127.0.0.1", "127.0.0.1", "unknown"]) {
+      await RateLimit.create({ key: `cockpit-machine:${hashIp(ip)}`, count: 60, expiresAt: new Date(Date.now() + 60000) });
+    }
     const res = await ingest([item()]);
     expect(res.status).toBe(429);
   });

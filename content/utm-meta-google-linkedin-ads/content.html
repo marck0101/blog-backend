@@ -1,0 +1,166 @@
+<h2>1 INTRODUÇÃO</h2>
+
+<p>O mesmo anúncio pode chegar ao seu site com três identificações diferentes, dependendo da plataforma em que foi comprado. Meta, Google e LinkedIn sabem de qual campanha veio o clique, mas cada uma entrega essa informação de um jeito, e é você quem precisa costurar tudo para o relatório fazer sentido. Neste post eu mostro como configurar a UTM nas três, o que cada uma tem de bom e o que pode melhorar, e por que o passo seguinte é devolver às plataformas dados de conversão de qualidade.</p>
+
+<p>Para não misturar contextos, uso um único exemplo do começo ao fim: uma <strong>clínica odontológica fictícia</strong>, que anuncia implante e clareamento para pessoas da cidade no Meta Ads e no Google Ads, e vende um plano odontológico para empresas da região no LinkedIn Ads. A Figura 1 mostra o caminho que o clique percorre até a planilha da clínica.</p>
+
+<p><strong>Figura 1 – Do anúncio à planilha da clínica</strong></p><img src="{{FIGURA-1}}" alt="Três anúncios da clínica (Meta, Google, LinkedIn) levam ao mesmo site e à mesma planilha, cada um com seu identificador" width="1200" height="{{ALTURA-1}}" loading="lazy" /><p><em>Fonte: elaborado pelo autor (2026).</em></p>
+
+<p>Quem ainda não padronizou os nomes das campanhas vai tirar mais proveito deste post depois de ler o guia de nomenclatura da série.</p>
+
+
+<h2>2 TRÊS IDENTIFICADORES, TRÊS PAPÉIS</h2>
+
+<p>Antes de configurar, vale separar três coisas que costumam ser confundidas, resumidas na Figura 2:</p>
+
+<ul>
+  <li><strong>UTM:</strong> parâmetros que você escreve na URL (utm_source, utm_medium, utm_campaign e outros). Servem para a sua análise, no GA4, na planilha ou no CRM da clínica;</li>
+  <li><strong>ID de clique:</strong> o gclid, no caso do Google Ads, que a plataforma anexa sozinha quando a codificação automática está ligada (GOOGLE, 2026a);</li>
+  <li><strong>Parâmetro dinâmico:</strong> um marcador, como {{campaign.name}} ou {campaignid}, que a plataforma troca pelo valor real na hora do clique.</li>
+</ul>
+
+<p><strong>Figura 2 – UTM, ID de clique e parâmetro dinâmico</strong></p><img src="{{FIGURA-2}}" alt="Três cartões: UTM escrita por você, gclid anexado pela plataforma e parâmetro dinâmico trocado na hora do clique" width="1200" height="{{ALTURA-2}}" loading="lazy" /><p><em>Fonte: elaborado pelo autor (2026).</em></p>
+
+<p>Na minha experiência, o erro mais comum é digitar o nome da campanha à mão na UTM. Ele muda no gerenciador, a UTM continua com o nome antigo, e o relatório passa a mostrar duas campanhas que são uma só. O parâmetro dinâmico evita isso na maioria dos casos, mas cada plataforma tem as suas regras.</p>
+
+<h2>3 UTM NO META ADS</h2>
+
+<h3>3.1 Os marcadores dinâmicos</h3>
+
+<p>A documentação para desenvolvedores da Meta lista seis marcadores dinâmicos para as etiquetas de URL: {{campaign.id}}, {{adset.id}}, {{ad.id}}, {{campaign.name}}, {{adset.name}} e {{ad.name}}; quando o anúncio é exibido, o marcador é trocado pelo valor correspondente (META, 2026a). Na Figura 3, a clínica monta a string do anúncio de implante:</p>
+
+<p><code>utm_source={{site_source_name}}&amp;utm_medium=paid-social&amp;utm_campaign={{campaign.name}}&amp;utm_term={{adset.name}}&amp;utm_content={{ad.name}}&amp;utm_id={{campaign.id}}</code></p>
+
+<p>Os nomes com prefixo utm_ são os que eu uso por convenção, porque as ferramentas de análise costumam reconhecê-los. O <code>utm_id</code> guarda o ID da campanha, que não muda mesmo que o nome mude. O <code>{{site_source_name}}</code> é um marcador do gerenciador que não consta na página que citei: ele vira <code>ig</code> ou <code>fb</code> no link já resolvido, conforme o posicionamento onde o anúncio apareceu, e vale conferir na sua conta se ele resolve certo. No gerenciador de anúncios, na minha experiência, esse texto vai no campo de parâmetros de URL, na edição do anúncio; como a tela muda com frequência, confira o nome exato do campo na sua conta.</p>
+
+<p><strong>Figura 3 – A string de UTM do anúncio de implante</strong></p><img src="{{FIGURA-3}}" alt="Campo de parâmetros de URL preenchido, com setas ligando cada marcador ao nível campanha, conjunto e anúncio" width="1200" height="{{ALTURA-3}}" loading="lazy" /><p><em>Fonte: elaborado pelo autor (2026). Tela ilustrativa, não é print de conta real.</em></p>
+
+<h3>3.2 Hífen ou sublinhado no meio: <code>paid-social</code></h3>
+
+<p>O meio vai escrito com hífen, <code>paid-social</code>. Segundo a ajuda do GA4, o canal Paid Social recebe o tráfego cuja origem está na lista de redes sociais e cujo meio casa com <code>^(.*cp.*|ppc|retargeting|paid.*)$</code> (GOOGLE, 2026e). Como o padrão é <code>paid.*</code>, <code>paid-social</code> e <code>paid_social</code> caem ambos em Paid Social. O problema é outro: são dois valores diferentes. Se parte dos anúncios usar um e parte usar o outro, o relatório de origem e mídia divide o mesmo tráfego em duas linhas. Por isso escolhi o hífen e uso só ele, nas três plataformas.</p>
+
+<h3>3.3 O nome fica congelado na publicação</h3>
+
+<p>Aqui está a pegadinha. Segundo a Meta, quando você publica um objeto ela guarda uma foto dos nomes daquele momento, e os marcadores de nome puxam essa foto, não o valor atual (META, 2026a). Se a clínica renomear o conjunto "Implante 30-50" para "Implante 30-55" depois de publicado, a UTM continua levando o nome antigo. O ID não sofre isso. Por isso eu sempre levo o ID junto com o nome, no <code>utm_id</code>: o nome para ler, o ID para cruzar com o gerenciador. A Figura 4 compara os dois casos.</p>
+
+<p><strong>Figura 4 – Nome congelado × ID estável</strong></p><img src="{{FIGURA-4}}" alt="Conjunto renomeado depois de publicado: a UTM de nome mostra o nome antigo e a de ID continua batendo com o gerenciador" width="1200" height="{{ALTURA-4}}" loading="lazy" /><p><em>Fonte: elaborado pelo autor (2026).</em></p>
+
+<h2>4 UTM NO GOOGLE ADS</h2>
+
+<h3>4.1 Codificação automática e gclid</h3>
+
+<p>No Google Ads, a codificação automática adiciona o gclid à URL do clique, vem ligada por padrão em contas novas e é necessária para importar dados do Google Ads no Google Analytics e para o rastreamento de conversões offline (GOOGLE, 2026a). No GA4, a mesma página informa que a codificação automática tem prioridade sobre a marcação manual, porque não existe opção de sobrescrever. Se o seu site usa redirecionamentos, o gclid precisa chegar à página final (GOOGLE, 2026a).</p>
+
+<p>Isso muda a sua UTM? Na minha experiência, não a dispensa: o GA4 dará prioridade ao gclid para o Google Ads, mas a UTM continua útil porque é ela que a planilha, o CRM e o formulário da clínica leem na URL. Trato o gclid como o ID para a plataforma e a UTM como a minha etiqueta.</p>
+
+<h3>4.2 Modelo de rastreamento e ValueTrack</h3>
+
+<p>Os parâmetros ValueTrack são marcadores que o Google troca na hora do clique. A página oficial lista, entre outros, {campaignid}, {adgroupid}, {creative}, {keyword}, {matchtype}, {network}, {device} e {placement}. O modelo de rastreamento precisa conter um parâmetro que insira a URL final, como {lpurl}, e o formato básico é {lpurl}?matchtype={matchtype}, com os parâmetros separados por &amp; (GOOGLE, 2026d). A página não traz um parâmetro com o nome da campanha: o Google entrega o <em>ID</em>. Por isso a clínica mantém uma tabelinha ID → nome (Figura 5), e o nome vem por outro caminho, que explico no 4.3. A tabela fica como apoio.</p>
+
+<p><strong>Figura 5 – ValueTrack entrega ID, não nome</strong></p><img src="{{FIGURA-5}}" alt="Tabela: {campaignid} e {adgroupid} chegam como números e a planilha da clínica traduz cada ID para o nome do padrão" width="1200" height="{{ALTURA-5}}" loading="lazy" /><p><em>Fonte: elaborado pelo autor (2026).</em></p>
+
+<h3>4.3 Sufixo do URL final e nome copiado</h3>
+
+<p>Para parâmetros de página, o caminho mais limpo é o sufixo do URL final, que o Google descreve como parâmetros anexados ao fim da URL da página de destino. Ele pode ser definido na conta, na campanha, no anúncio, no grupo de anúncios, no alvo de anúncios dinâmicos e na palavra-chave (GOOGLE, 2026c). Na minha configuração para a clínica, no nível da conta:</p>
+
+<p><code>utm_source=google&amp;utm_medium=cpc&amp;utm_campaign={_campanha}&amp;utm_term={keyword}&amp;utm_id={campaignid}</code></p>
+
+<p>O <code>{_campanha}</code> é um parâmetro personalizado do Google Ads: em cada campanha, crio o <code>_campanha</code> e colo o nome do padrão, copiado do gerenciador, para o nome chegar ao CRM. Em conta de geração de leads, faço o mesmo com <code>_grupo</code> no grupo de anúncios. O <code>utm_id</code> leva o ID da campanha, o mesmo papel que tem no Meta. Os identificadores <code>agid</code> e <code>crid</code> que eu usava antes saíram do exemplo: o ID do grupo e do criativo seguem disponíveis no ValueTrack se você quiser guardá-los, mas são opcionais, não fazem parte do padrão. Cuidado com um limite que a própria página lista: em campanhas Demand Gen, {keyword} e {placement} não são suportados (GOOGLE, 2026d). A decisão de usar o sufixo no lugar do modelo de rastreamento é minha preferência de organização, não uma exigência.</p>
+
+<h2>5 UTM NO LINKEDIN ADS</h2>
+
+<p>A documentação técnica do LinkedIn descreve os parâmetros dinâmicos como valores que a plataforma resolve e substitui antes de anexar à URL de destino, e lista oito: ACCOUNT_ID, ACCOUNT_NAME, CAMPAIGN_GROUP_ID, CAMPAIGN_GROUP_NAME, CAMPAIGN_ID, CAMPAIGN_NAME, CREATIVE_ID e, desde a versão 202606 da API, CREATIVE_NAME (LINKEDIN, 2026a). Dois parâmetros convivem: os dinâmicos, trocados pelo valor, e os personalizados, anexados do jeito que você escreveu. O exemplo da própria página usa utm_campaign com CAMPAIGN_NAME, utm_campaign_id com CAMPAIGN_ID, utm_creative_id com CREATIVE_ID e, como valores fixos, utm_source=linkedin e utm_medium=social (LINKEDIN, 2026a). No meu padrão, o meio é <code>paid-social</code>, e não <code>social</code>, para o GA4 contar como anúncio pago (GOOGLE, 2026e). A Figura 6 mostra como isso fica para o plano empresarial da clínica, e esta é a string completa, no campo de parâmetros de rastreamento:</p>
+
+<p><code>utm_source=linkedin&amp;utm_medium=paid-social&amp;utm_campaign={{CAMPAIGN_NAME}}&amp;utm_term={{AD_SET_NAME}}&amp;utm_content={{AD_NAME}}&amp;utm_id={{CAMPAIGN_ID}}</code></p>
+
+<p>Atenção: a página da API que citei lista <code>CAMPAIGN_NAME</code> e <code>CAMPAIGN_ID</code>, mas não traz <code>AD_SET_NAME</code> nem <code>AD_NAME</code>. Esses dois são os nomes que uso no padrão; por isso confira no dia seguinte, no GA4, se o conjunto e o anúncio chegam com o nome real e não com o marcador escrito.</p>
+
+<p><strong>Figura 6 – UTM do anúncio para empresas no LinkedIn</strong></p><img src="{{FIGURA-6}}" alt="Campanha da clínica para empresas: dois parâmetros fixos (source e medium) e três dinâmicos (campanha, ID e criativo)" width="1200" height="{{ALTURA-6}}" loading="lazy" /><p><em>Fonte: elaborado pelo autor (2026).</em></p>
+
+<p>Pontos que a documentação destaca:</p>
+
+<ul>
+  <li>o parâmetro pode ficar na campanha ou, a partir da versão 202608 da API, na conta inteira (LINKEDIN, 2026a);</li>
+  <li>se o criativo já tinha uma UTM estática com a mesma chave, a URL final leva as duas; é preciso garantir chaves únicas e remover a estática (LINKEDIN, 2026a);</li>
+  <li>mudar o parâmetro de uma campanha com anúncios rodando aplica o novo valor a todos os criativos, e o anúncio não passa por nova revisão (LINKEDIN, 2026a);</li>
+  <li>Conversation Ads e Message Ads não são suportados (LINKEDIN, 2026a).</li>
+</ul>
+
+<p>Um aviso de honestidade: a página que li descreve a API, não a tela do Campaign Manager. Onde clicar na interface você confere na sua conta; a lógica dos parâmetros é a mesma.</p>
+
+<h2>6 O QUE CADA PLATAFORMA FAZ BEM E O QUE PODE MELHORAR</h2>
+
+<p>A Tabela 1 resume o que a documentação confirma; a coluna "Pode melhorar" traz a minha avaliação de uso, não uma afirmação das plataformas.</p>
+
+<p><strong>Tabela 1 – Comparativo de UTM nas três plataformas</strong></p>
+<table>
+  <thead>
+    <tr><th>Plataforma</th><th>Faz bem (documentado)</th><th>Pode melhorar (minha avaliação)</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Meta Ads</td><td>Marcadores de nome e de ID para campanha, conjunto e anúncio (META, 2026a)</td><td>O nome fica congelado na publicação; é preciso levar o ID junto</td></tr>
+    <tr><td>Google Ads</td><td>gclid automático; ValueTrack com muitos parâmetros; sufixo do URL final em vários níveis (GOOGLE, 2026a; 2026c; 2026d)</td><td>Entrega o ID da campanha, não o nome; a UTM de campanha vira digitação ou tabela de apoio</td></tr>
+    <tr><td>LinkedIn Ads</td><td>Dinâmicos com nome e ID de conta, grupo, campanha e criativo; sem nova revisão ao mudar (LINKEDIN, 2026a)</td><td>Chaves repetidas duplicam na URL; formatos de mensagem não são suportados</td></tr>
+  </tbody>
+</table>
+<p><em>Fonte: elaborado pelo autor (2026), com base em Google (2026a; 2026c; 2026d), LinkedIn (2026a) e Meta (2026a).</em></p>
+
+<p><strong>Figura 7 – Semáforo das três plataformas</strong></p><img src="{{FIGURA-7}}" alt="Semáforo por plataforma: Meta, Google e LinkedIn com o que funciona (ciano) e o ponto de atenção (laranja) de cada uma" width="1200" height="{{ALTURA-7}}" loading="lazy" /><p><em>Fonte: elaborado pelo autor (2026).</em></p>
+
+<p>Na prática, a conclusão é que ninguém entrega tudo pronto. O padrão de nomes é o que une as três: sem ele, o mesmo "implante" aparece como três campanhas diferentes na planilha.</p>
+
+<h2>7 DADOS DE CONVERSÃO DE QUALIDADE DE VOLTA PARA A PLATAFORMA</h2>
+
+<p>A UTM mostra de onde o clique veio. Ela não diz se aquele clique virou paciente. Para a clínica, a conversão que a plataforma enxerga por padrão costuma ser a mais fácil de medir, como o clique no botão de WhatsApp ou o formulário preenchido. A que importa é a consulta agendada e a que compareceu. Quanto mais próximo da venda o evento que você devolve, mais a plataforma consegue aprender com ele. Isso é opinião de quem opera conta, mas as três plataformas descrevem o mecanismo:</p>
+
+<ul>
+  <li><strong>Meta:</strong> a API de Conversões conecta dados do anunciante, vindos de servidor, plataforma de site, aplicativo ou CRM, aos sistemas da Meta; a página afirma que esses dados são usados para otimizar a segmentação, reduzir o custo por resultado e medir resultados, sem apresentar métricas que sustentem o ganho (META, 2026b);</li>
+  <li><strong>Google:</strong> a importação de conversões offline permite medir o que acontece depois do clique ou da ligação, guardando o gclid junto com os dados do lead; as conversões otimizadas para leads usam dados fornecidos pelo usuário para complementar a importação e melhorar a precisão e o desempenho dos lances (GOOGLE, 2026b);</li>
+  <li><strong>LinkedIn:</strong> a API de Conversões liga o servidor do anunciante ao LinkedIn para medir desempenho onde quer que a conversão aconteça e usar o dado na otimização, e a página afirma que isso pode ajudar a reduzir o custo por ação, com atribuição mais completa (LINKEDIN, 2026b).</li>
+</ul>
+
+<p>O requisito prático é o mesmo nas três: <strong>guardar o ID de clique ou a UTM junto com o lead</strong> desde o primeiro contato, para poder voltar mais tarde e dizer à plataforma "este clique virou consulta". A Figura 8 mostra o ciclo da clínica: clique, lead na planilha, consulta realizada e devolução do resultado à plataforma. Como montar isso no servidor, com consentimento, está no próximo post da série.</p>
+
+
+<p><strong>Figura 8 – O ciclo que devolve a venda à plataforma</strong></p><img src="{{FIGURA-8}}" alt="Ciclo em quatro passos: clique com UTM e ID, lead na planilha, consulta realizada e envio do resultado para a plataforma" width="1200" height="{{ALTURA-8}}" loading="lazy" /><p><em>Fonte: elaborado pelo autor (2026).</em></p>
+
+<p>Um cuidado que vale para as três: dado de paciente é dado pessoal, e enviar à plataforma exige base legal e consentimento. Não mande nada que a clínica não tenha autorização para enviar.</p>
+
+<h2>8 CONCLUSÃO</h2>
+
+<ol>
+  <li>Escolha um padrão de nomes e use-o nas três plataformas.</li>
+  <li>No Meta, leve o ID junto com o nome (<code>utm_id</code>), porque o nome congela na publicação, e escreva o meio como <code>paid-social</code>, com hífen.</li>
+  <li>No Google, mantenha a codificação automática ligada e use o sufixo do URL final com <code>utm_id={campaignid}</code> e o nome copiado em <code>_campanha</code>.</li>
+  <li>No LinkedIn, use os parâmetros dinâmicos, o meio <code>paid-social</code> e evite chaves repetidas.</li>
+  <li>Guarde o ID de clique e a UTM junto com cada lead e devolva à plataforma o evento mais próximo da venda.</li>
+</ol>
+
+<p><strong>Figura 9 – Roteiro de UTM em cinco passos</strong></p><img src="{{FIGURA-9}}" alt="Lista numerada em cinco passos: padrão de nomes, ID no Meta, sufixo no Google, dinâmicos no LinkedIn e devolução da venda" width="1200" height="{{ALTURA-9}}" loading="lazy" /><p><em>Fonte: elaborado pelo autor (2026).</em></p>
+
+<p>Para negócios locais, o ganho está menos em decorar parâmetros e mais em ter um dado que bate da plataforma até a planilha.</p>
+
+<h2>PARA CONTINUAR LENDO</h2>
+
+
+
+
+<h2>REFERÊNCIAS</h2>
+
+<p>GOOGLE. About auto-tagging. <strong>Google Ads Help</strong>, [<em>s. l.</em>], 2026a. Disponível em: <a href="https://support.google.com/google-ads/answer/3095550?hl=en" target="_blank" rel="noopener noreferrer">https://support.google.com/google-ads/answer/3095550?hl=en</a>. Acesso em: 29 nov. 2026.</p>
+
+<p>GOOGLE. About offline conversion imports. <strong>Google Ads Help</strong>, [<em>s. l.</em>], 2026b. Disponível em: <a href="https://support.google.com/google-ads/answer/2998031?hl=en" target="_blank" rel="noopener noreferrer">https://support.google.com/google-ads/answer/2998031?hl=en</a>. Acesso em: 29 nov. 2026.</p>
+
+<p>GOOGLE. How to upgrade URLs with cross-domain redirects. <strong>Google Ads Help</strong>, [<em>s. l.</em>], 2026c. Disponível em: <a href="https://support.google.com/google-ads/answer/9054021?hl=en" target="_blank" rel="noopener noreferrer">https://support.google.com/google-ads/answer/9054021?hl=en</a>. Acesso em: 29 nov. 2026.</p>
+
+<p>GOOGLE. Set up tracking with ValueTrack parameters. <strong>Google Ads Help</strong>, [<em>s. l.</em>], 2026d. Disponível em: <a href="https://support.google.com/google-ads/answer/6305348?hl=en" target="_blank" rel="noopener noreferrer">https://support.google.com/google-ads/answer/6305348?hl=en</a>. Acesso em: 29 nov. 2026.</p>
+
+<p>GOOGLE. [GA4] Default channel group. <strong>Analytics Help</strong>, [<em>s. l.</em>], 2026e. Disponível em: <a href="https://support.google.com/analytics/answer/9756891" target="_blank" rel="noopener noreferrer">https://support.google.com/analytics/answer/9756891</a>. Acesso em: 1 dez. 2026.</p>
+
+<p>LINKEDIN. Dynamic UTM Tracking. <strong>Microsoft Learn: LinkedIn Marketing API</strong>, [<em>s. l.</em>], 2026a. Disponível em: <a href="https://learn.microsoft.com/en-us/linkedin/marketing/integrations/ads-reporting/dynamic-utm-tracking" target="_blank" rel="noopener noreferrer">https://learn.microsoft.com/en-us/linkedin/marketing/integrations/ads-reporting/dynamic-utm-tracking</a>. Acesso em: 29 nov. 2026.</p>
+
+<p>LINKEDIN. Conversions - Overview. <strong>Microsoft Learn: LinkedIn Marketing API</strong>, [<em>s. l.</em>], ago. 2026b. Disponível em: <a href="https://learn.microsoft.com/en-us/linkedin/marketing/conversions/conversions-overview" target="_blank" rel="noopener noreferrer">https://learn.microsoft.com/en-us/linkedin/marketing/conversions/conversions-overview</a>. Acesso em: 29 nov. 2026.</p>
+
+<p>META. Use URL tags for tracking. <strong>Meta for Developers</strong>, [<em>s. l.</em>], 2026a. Disponível em: <a href="https://developers.facebook.com/docs/instagram/ads-api/guides/url-tags-for-tracking" target="_blank" rel="noopener noreferrer">https://developers.facebook.com/docs/instagram/ads-api/guides/url-tags-for-tracking</a>. Acesso em: 29 nov. 2026.</p>
+
+<p>META. Conversions API. <strong>Meta for Developers</strong>, [<em>s. l.</em>], 2026b. Disponível em: <a href="https://developers.facebook.com/docs/marketing-api/conversions-api/" target="_blank" rel="noopener noreferrer">https://developers.facebook.com/docs/marketing-api/conversions-api/</a>. Acesso em: 29 nov. 2026.</p>

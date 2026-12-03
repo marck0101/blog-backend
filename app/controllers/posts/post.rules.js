@@ -20,7 +20,7 @@ const { normalizeTags } = require("../../utils/tags");
 // Campos que as rotas públicas podem devolver. Lista de permitidos (não de
 // proibidos): campo novo de admin (email, LinkedIn, views…) nunca vaza por padrão.
 const PUBLIC_FIELDS =
-  "_id title slug excerpt directAnswer content category cluster isPillar tags coverImage coverImageAlt gallery faq seo season seasonOrder publishedAt createdAt updatedAt commentsCount readingMinutes";
+  "_id title slug excerpt directAnswer content category cluster isPillar tags coverImage coverImageAlt gallery faq seo season seasonOrder publishedAt contentUpdatedAt createdAt updatedAt commentsCount readingMinutes";
 
 // Cards da vitrine (fixados e destaques): sem o conteúdo inteiro
 const CARD_FIELDS = "_id title slug excerpt category cluster isPillar coverImage coverImageAlt season publishedAt createdAt commentsCount readingMinutes";

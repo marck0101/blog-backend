@@ -1,0 +1,140 @@
+<p><strong>[RASCUNHO, apagar antes de publicar] Piloto do laboratório do blog. Depende da leitura em caminhos (PR #55 do backend) e da enquete (PR #56). Criar a enquete de chave "testou-ideia-nova-com-registro" no painel antes de agendar. Figuras: ver SPEC-pensar-fora-da-caixa-testar-documentar-medir.md.</strong></p>
+
+<h2>1 INTRODUÇÃO</h2>
+
+<p>Você teve uma ideia que parece boa: mudar o botão da página, abrir um novo canal, trocar a forma de pedir orçamento. E logo veio a dúvida: "e se eu quebrar o que já traz cliente?". Muita gente resolve a dúvida de um jeito: não mexe em nada. O outro jeito comum é mexer em tudo de uma vez e, três meses depois, ninguém lembra o que mudou nem se funcionou.</p>
+
+<p>Existe um meio do caminho: <strong>testar com método</strong>. Este texto mostra o método que uso neste próprio blog, que virou um laboratório de experiências, e que você pode usar no seu negócio local, com uma folha de papel e uma métrica. Como o texto é o piloto de um desses experimentos, ele tem <strong>dois caminhos de leitura</strong>: o resumo para o seu negócio e o detalhe técnico.</p>
+
+<p><strong>Resposta direta:</strong> para pensar fora da caixa sem quebrar o que funciona, escreva a hipótese, faça a versão mínima, registre tudo, escolha a métrica antes de começar e decida o que fazer com o resultado: manter, ajustar ou desligar. Quem documenta aprende até com o teste que deu errado.</p>
+
+<!-- FIGURA 1: Ciclo do experimento (hipótese, versão mínima, registro, métrica, decisão). Título: "Os cinco passos de um teste com método". Legenda: "Fonte: elaborado pelo autor (2026)." -->
+
+<p>Antes de escolher o caminho, uma pergunta rápida. O voto é anônimo: o blog guarda só quantas pessoas escolheram cada opção, sem identificar ninguém.</p>
+
+<div data-poll="testou-ideia-nova-com-registro"></div>
+
+<p><strong>Moral da história:</strong> ideia boa sem teste é palpite; teste sem registro é lembrança que some.</p>
+
+<h2>2 ESCOLHA O SEU CAMINHO</h2>
+
+<div data-path-choice="fora-da-caixa" data-path-step="1"><p><strong>Como você prefere ler?</strong> Escolha um caminho. No fim, dá para ver o outro também.</p><ul><li><a href="#caminho-negocio">Quero o resumo para o meu negócio</a></li><li><a href="#caminho-tecnico">Quero o detalhe técnico</a></li></ul></div>
+
+<section id="caminho-negocio" data-path="fora-da-caixa" data-path-branch="negocio">
+<h2>3 O RESUMO PARA O SEU NEGÓCIO</h2>
+
+<p>Vou usar um mesmo exemplo do começo ao fim: uma <strong>clínica odontológica</strong> de bairro que quer saber se um botão "Agendar avaliação pelo WhatsApp", fixo no topo do site, traz mais pedidos do que o formulário que existe hoje.</p>
+
+<h3>3.1 Hipótese: uma frase que dá para errar</h3>
+
+<p>Hipótese é a aposta escrita, com o número que a confirma ou derruba. Exemplo: "com o botão fixo, os pedidos de avaliação por semana sobem pelo menos 15%". Se a frase não pode estar errada, não é hipótese, é desejo.</p>
+
+<h3>3.2 Versão mínima: o menor jeito de descobrir</h3>
+
+<p>Versão mínima é a menor mudança que já responde à pergunta. Na clínica, é só o botão, sem redesenhar o site. Se não funcionar, você perdeu uma tarde, não um trimestre. É como provar um tempero antes de mudar a receita do restaurante inteiro.</p>
+
+<h3>3.3 Registro: a folha que evita refazer o teste</h3>
+
+<p>Antes de começar, anote cinco coisas: a hipótese, o que mudou, a data, o número de hoje e a data em que você vai decidir. Cabe em uma folha, e é o que impede o "acho que já tentamos isso".</p>
+
+<h3>3.4 Métrica e decisão</h3>
+
+<p>Escolha uma métrica que você já consegue olhar (pedidos de avaliação por semana) e compare com o período anterior de mesmo tamanho. Na data marcada, decida entre três saídas: <strong>manter</strong>, <strong>ajustar</strong> ou <strong>desligar</strong>. Desligar também é resultado, e deve ser anotado.</p>
+
+<!-- FIGURA 2: Folha de registro de um teste da clínica odontológica, com hipótese, versão mínima, data, métrica de hoje e decisão (manter, ajustar, desligar). Título: "A folha de registro do teste (exemplo da clínica)". Legenda: "Fonte: elaborado pelo autor (2026)." -->
+
+<p>Se quiser seguir para o detalhe técnico, volte à escolha acima; se preferir ir direto ao fim, <a href="#final">pule para o que a jornada deixou</a>.</p>
+
+<p><strong>Moral da história:</strong> testar com método é só combinar com você mesmo, antes, como vai saber se deu certo.</p>
+</section>
+
+<section id="caminho-tecnico" data-path="fora-da-caixa" data-path-branch="tecnico">
+<h2>4 O DETALHE TÉCNICO</h2>
+
+<p>A jornada do blog passou por cinco experiências do laboratório. Cada uma tem uma ficha com hipótese, métrica, evento, custo de desempenho, risco e critério de sucesso, escrita <strong>antes</strong> de programar.</p>
+
+<h3>4.1 O que foi testado e como cada uma será medida</h3>
+
+<ul>
+<li><strong>Skins de leitura</strong> (o leitor escolhe tema, fonte e largura): critério de sucesso, pelo menos 5% dos leitores com consentimento abrindo o personalizador e o tempo engajado do blog sem cair. Abaixo de 2% de abertura, o personalizador sai.</li>
+<li><strong>Leitura em caminhos</strong> (este post): pelo menos 40% das visualizações fazem a primeira escolha e 25% chegam a um final. Se menos de 20% escolherem, o formato fica só como experiência registrada.</li>
+<li><strong>Enquete de 1 clique</strong>: pelo menos 8% das visualizações votam. A porcentagem só aparece a partir de 20 votos, porque "100%" com um voto engana.</li>
+<li><strong>Mapa de leitura</strong> (um guia público dos temas): pelo menos 3% das sessões visitando o mapa e um post a mais por sessão.</li>
+<li><strong>Calculadoras</strong>: a primeira é a de custo por venda, tratada como piloto.</li>
+</ul>
+
+<p>Estes são os <strong>critérios</strong> fixados antes. Ainda não há resultado para publicar, e prefiro dizer isso a inventar um número. Quando houver, ele entra neste texto com a data.</p>
+
+<!-- FIGURA 3: Tabela das cinco experiências do laboratório com hipótese resumida, métrica principal e critério de sucesso, usando semáforo (em teste / sem resultado ainda). Título: "As cinco experiências e o critério de cada uma". Legenda: "Fonte: elaborado pelo autor (2026)." -->
+
+<h3>4.2 Como o caminho funciona sem quebrar o SEO nem a acessibilidade</h3>
+
+<p>Todo o conteúdo dos dois caminhos fica no HTML, em seções com identificador (<code>#caminho-negocio</code>, <code>#caminho-tecnico</code>, <code>#final</code>). Sem JavaScript, o robô de busca e o leitor de tela leem tudo, na ordem, e as escolhas são links de âncora normais. Com JavaScript, o post esconde as seções que você não escolheu (atributo <code>hidden</code>), move o foco para o título da seção e grava a âncora no endereço, então o botão voltar do navegador devolve a escolha. É como um livro com índice: as páginas existem todas, só você decide por onde entra.</p>
+
+<!-- FIGURA 4: Diagrama da marcação do post: introdução, bloco de escolha, duas seções com id e a seção final; setas mostram "sem JavaScript: tudo visível" e "com JavaScript: uma seção por vez". Título: "Um texto, dois caminhos: o que muda com e sem JavaScript". Legenda: "Fonte: elaborado pelo autor (2026)." -->
+
+<h3>4.3 Desempenho e medição</h3>
+
+<p>Cada peça tem orçamento de custo. O script dos caminhos pesa cerca de 1 KB comprimido e só carrega em post com bloco de escolha. A enquete carrega só quando chega perto da tela e reserva a altura, para não empurrar o texto. A régua é a dos Core Web Vitals: LCP (tempo até o maior conteúdo aparecer) de 2,5 segundos ou menos, INP (resposta ao toque ou clique) de 200 milissegundos ou menos e CLS (o botão que muda de lugar na hora do clique) de 0,1 ou menos (GOOGLE, [s. d.]a).</p>
+
+<p>As interações geram eventos no GA4 (<code>path_choice</code>, <code>path_end</code>, <code>poll_vote</code>), com o identificador do post. Os eventos personalizados seguem a documentação do Google (GOOGLE, [s. d.]b) e só saem para quem aceitou os cookies. O voto da enquete não grava IP, cookie de identificação nem hora: só a contagem por opção, em linha com a LGPD (BRASIL, 2018).</p>
+
+<h3>4.4 Limites da medição</h3>
+
+<p>Com pouco volume, a conclusão é qualitativa. Quem personaliza ou vota já é um leitor mais engajado, então "usou x não usou" superestima o efeito; por isso a comparação principal é antes e depois, com controles do mesmo tema. Teste controlado de verdade, com sorteio entre as versões, pede mais tráfego (KOHAVI; TANG; XU, 2020).</p>
+
+<p><strong>Moral da história:</strong> o que a ficha manda medir, mede; o que não deu para provar, fica escrito como pista.</p>
+</section>
+
+<section id="final" data-path="fora-da-caixa" data-path-end="final">
+<h2>5 O QUE A JORNADA DEIXA</h2>
+
+<h3>5.1 O que deu certo</h3>
+
+<p>Escrever a ficha antes de programar mudou o jeito de decidir. Cada ideia nasce com a pergunta "o que vai me fazer desligar isso?", e a resposta já está no papel. O leitor também ganha: nenhuma peça é obrigatória e o texto continua legível sem ela (GOOGLE, [s. d.]c).</p>
+
+<h3>5.2 O que ainda não deu certo, ou ainda não sei</h3>
+
+<p>Escrever dois caminhos dá mais trabalho do que um texto só, e os trechos precisam ser diferentes de verdade, senão quem lê os dois acha repetitivo. Por isso é piloto, não padrão. E ainda não sei se as pessoas vão escolher caminho: se menos de 20% escolherem, o formato fica como experiência registrada e o resultado vira post do mesmo jeito.</p>
+
+<h3>5.3 Próximos passos</h3>
+
+<ol>
+<li>Rodar as quatro semanas de medição e comparar com os posts de controle.</li>
+<li>Atualizar este texto com os números, com a data.</li>
+<li>Decidir, para cada experiência, entre manter, ajustar ou desligar.</li>
+</ol>
+
+<!-- FIGURA 5: Semáforo de decisão (manter, ajustar, desligar) com a regra de cada cor, no estilo dos critérios de sucesso do laboratório. Título: "Três saídas para cada teste". Legenda: "Fonte: elaborado pelo autor (2026)." -->
+</section>
+
+<h2>6 CONCLUSÃO</h2>
+
+<p>Pensar fora da caixa não é a ousadia de mudar tudo; é a disciplina de mudar uma coisa por vez, anotar e olhar o número. Se você é dono de negócio local, comece por uma ideia, uma métrica e uma folha. Se você é técnico, escreva a ficha antes do código. Nos dois casos o ganho é o mesmo: no fim, você sabe o que funcionou e por quê.</p>
+
+<p>Quer ajuda para montar esse tipo de rotina de teste e medição no seu negócio? Veja os outros textos do tema <a href="https://blog.marck0101.com.br/temas/engenharia-no-marketing">Engenharia no marketing</a>.</p>
+
+<p><strong>Moral da história:</strong> quem anota o que testou deixa de repetir erro e passa a repetir acerto.</p>
+
+<h2>PERGUNTAS FREQUENTES</h2>
+
+<h3>Como testar uma ideia nova sem arriscar o que já funciona?</h3>
+<p>Faça a versão mínima da ideia, de modo que o que já funciona continue igual para quem não entrar no teste, e deixe um jeito simples de desligar. Anote a métrica de hoje antes de começar, para ter com o que comparar. Se o teste atrapalhar a experiência de quem usa, desligue e registre o motivo.</p>
+<h3>Por que documentar um teste que deu errado?</h3>
+<p>Porque o teste que deu errado evita que você (ou outra pessoa da equipe) repita a mesma ideia daqui a seis meses. O registro guarda a hipótese, a versão testada, o número e a decisão. Sem ele, o aprendizado fica só na memória e some.</p>
+<h3>Quanto tempo um teste precisa rodar para valer?</h3>
+<p>Depende do volume de visitas ou de clientes. Como regra prática, combine o prazo antes de começar (por exemplo, quatro semanas, comparadas com as quatro anteriores) e não mude no meio. Com pouco volume, trate a conclusão como pista, não como prova, e diga isso no registro.</p>
+<h3>Por onde começo no meu negócio local?</h3>
+<p>Escolha uma única ideia e uma única métrica que você já consegue olhar hoje, como cliques no botão de WhatsApp ou pedidos de orçamento por semana. Escreva a hipótese em uma frase, anote o número de agora e defina a data em que vai decidir. Isso cabe em uma folha.</p>
+
+<h2>REFERÊNCIAS</h2>
+
+<p>BRASIL. <strong>Lei nº 13.709, de 14 de agosto de 2018</strong>. Lei Geral de Proteção de Dados Pessoais (LGPD). Brasília, DF: Presidência da República, 2018. Disponível em: <a href="https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm" target="_blank" rel="noopener noreferrer">https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm</a>. Acesso em: 29 nov. 2026.</p>
+
+<p>GOOGLE. Web Vitals. <strong>web.dev</strong>, [<em>s. l.</em>], [<em>s. d.</em>]a. Disponível em: <a href="https://web.dev/articles/vitals" target="_blank" rel="noopener noreferrer">https://web.dev/articles/vitals</a>. Acesso em: 29 nov. 2026.</p>
+
+<p>GOOGLE. Custom events. <strong>Analytics Help</strong>, [<em>s. l.</em>], [<em>s. d.</em>]b. Disponível em: <a href="https://support.google.com/analytics/answer/12229021" target="_blank" rel="noopener noreferrer">https://support.google.com/analytics/answer/12229021</a>. Acesso em: 29 nov. 2026.</p>
+
+<p>GOOGLE. Creating helpful, reliable, people-first content. <strong>Google Search Central</strong>, [<em>s. l.</em>], [<em>s. d.</em>]c. Disponível em: <a href="https://developers.google.com/search/docs/fundamentals/creating-helpful-content" target="_blank" rel="noopener noreferrer">https://developers.google.com/search/docs/fundamentals/creating-helpful-content</a>. Acesso em: 29 nov. 2026.</p>
+
+<p>KOHAVI, Ron; TANG, Diane; XU, Ya. <strong>Trustworthy online controlled experiments</strong>: a practical guide to A/B testing. Cambridge: Cambridge University Press, 2020.</p>

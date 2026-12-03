@@ -13,7 +13,7 @@ const { withReadingMinutes } = require("../utils/readingTime");
 const PUBLISHED = { published: true, deletedAt: null };
 // Cards do tema (content só para o tempo de leitura; não vai na resposta)
 const CLUSTER_POST_FIELDS =
-  "_id title slug excerpt directAnswer coverImage coverImageAlt category cluster isPillar publishedAt updatedAt readingMinutes content";
+  "_id title slug excerpt directAnswer coverImage coverImageAlt category cluster isPillar publishedAt contentUpdatedAt updatedAt readingMinutes content";
 
 /** Posts publicados por tema: Map slug → quantidade */
 async function publishedCounts() {
