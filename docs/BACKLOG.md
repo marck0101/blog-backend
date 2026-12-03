@@ -300,13 +300,10 @@ Itens anotados em paralelo, na `main`, durante o trabalho de SEO/IA. Regras de o
 - [x] **OPS-05 · Aviso crítico do `cross-spawn` (dependência de desenvolvimento)** · `blog-backend` · P · 03/12/2026: `cross-spawn` 7.0.6 → 7.1.2 (via `cross-env`) com `npm audit fix`, só no `package-lock.json`.
   - Sobra 1 aviso moderado do `minimatch` 10.2.6 dentro do `nodemon` (o `nodemon` pede `^10.2.1`; a correção é o 11). Só desenvolvimento local, não vai para a Vercel; o `npm audit fix --force` rebaixaria o `nodemon`. Esperar versão nova do `nodemon`.
 
-- [ ] **OPS-04 · Conferir se `scripts/fix-updated-at.js` rodou em produção** · `blog-backend` · P
-  - Até 09/10/2026 cada visualização alterava o `updatedAt` do post (bug corrigido). Em
-    06/11/2026 o sitemap mostra datas variadas, então o bug parou; não dá para saber de fora
-    se o script foi aplicado.
-  - Como conferir: `npm run` não tem atalho; rodar
-    `npx cross-env NODE_ENV=production node scripts/fix-updated-at.js` (sem `--apply` só
-    mostra o que mudaria). Se não listar nada, marcar como concluída.
+- [x] **OPS-04 · Conferir se `scripts/fix-updated-at.js` rodou em produção** · `blog-backend` · P · 03/12/2026: **encerrada como obsoleta; script removido.**
+  - Desde o PR #64 (02/12/2026) as datas públicas (lastmod do sitemap, `dateModified` dos dados estruturados no front e "Atualizado em" do `/llms-full.txt`) vêm do `contentUpdatedAt`, não do `updatedAt`. O `updatedAt` estragado pelo bug de 09/10 deixou de aparecer para o Google.
+  - O script ficou perigoso: ele volta o `updatedAt` de **todo** post publicado com `updatedAt` > `publishedAt` para a data de publicação. Hoje isso pegaria também as edições legítimas feitas depois de 09/10 e bagunçaria a ordem "Atualizados" do painel e a chave de cache da capa gerada.
+  - O que vale conferir no lugar: `npx cross-env NODE_ENV=production node scripts/backfill-content-updated-at.js` (só simula). Se listar posts, eles estão sem `contentUpdatedAt` e usam a data de publicação; rodar com `--apply` grava a data da última revisão de texto.
 
 ---
 
