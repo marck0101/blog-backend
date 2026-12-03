@@ -11,7 +11,10 @@ const { unsentPostNotices } = require("../services/campaign.service");
 const Season = require("../models/season.model");
 const { buildContentMap } = require("../services/contentMap.service");
 const { buildPerformance, buildQuaseLa, buildNewsletterFunnel, PERIODS } = require("../services/performance.service");
-const { settings: googleSettings } = require("../services/google/collect");
+const googleCollect = require("../services/google/collect");
+const { settings: googleSettings } = googleCollect;
+const limiter = require("../services/ratelimit.service");
+const audit = require("../services/audit.service");
 const { buildSaudeTecnica } = require("../services/technicalHealth.service");
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -114,6 +117,38 @@ router.get("/performance", auth, async (req, res, next) => {
     await connectDB();
     res.set("Cache-Control", "no-store");
     res.json(await buildPerformance(days));
+  } catch (err) {
+    next(err);
+  }
+});
+
+// "Atualizar agora" (PERF-02): roda na hora a mesma coleta do GA4 e do Search Console da
+// rotina diária. O PageSpeed fica de fora (tem cota e prazo próprios na rotina).
+// Limite: REFRESH_MAX por janela de REFRESH_WINDOW_MIN, para não gastar a cota do Google.
+const REFRESH_MAX = 3;
+const REFRESH_WINDOW_MIN = 60;
+router.post("/performance/refresh", auth, async (req, res, next) => {
+  try {
+    if (!googleSettings()) {
+      return res.status(409).json({ error: "Google ainda não configurado (GOOGLE_SERVICE_ACCOUNT_JSON e GA4_PROPERTY_ID/GSC_SITE_URL)" });
+    }
+    await connectDB();
+    const wait = await limiter.blockedFor("perf-refresh", req, REFRESH_MAX);
+    if (wait) return limiter.tooMany(res, wait);
+    await limiter.hit("perf-refresh", req, REFRESH_WINDOW_MIN);
+
+    const now = new Date();
+    const result = await googleCollect.collectPerformance({ now });
+    await audit.record(req, "performance.refresh", { type: "performance", id: null, label: result.status }, { errors: result.errors.length });
+    res.set("Cache-Control", "no-store");
+    res.json({
+      status: result.status,
+      ga4: result.ga4,
+      gsc: result.gsc,
+      gscQueries: result.gscQueries,
+      errors: result.errors,
+      ultimaColeta: result.status === "desligado" ? null : now.toISOString(),
+    });
   } catch (err) {
     next(err);
   }
