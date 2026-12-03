@@ -1,4 +1,5 @@
 const { SITE_URL } = require("../config/urls");
+const { SLUGS: CLUSTER_SLUGS } = require("../config/clusters");
 
 /**
  * IndexNow (indexnow.org): avisa Bing, Yandex, Seznam, Naver e cia. de que uma
@@ -22,10 +23,11 @@ function indexNowKey() {
 
 const isEnabled = () => process.env.NODE_ENV === "production" && Boolean(indexNowKey());
 
-// URLs que mudam quando um post entra, muda ou sai do ar
+// URLs que mudam quando um post entra, muda ou sai do ar (a página do tema lista o post)
 function postUrls(post) {
   const urls = [`${SITE_URL}/blog/${post.slug}`, `${SITE_URL}/blog`];
   if (post.season) urls.push(`${SITE_URL}/seasons/${post.season}`);
+  if (post.cluster && CLUSTER_SLUGS.includes(post.cluster)) urls.push(`${SITE_URL}/temas/${post.cluster}`);
   return urls;
 }
 
@@ -59,4 +61,4 @@ async function pingIndexNow(urls) {
 
 const pingPost = (post) => pingIndexNow(postUrls(post));
 
-module.exports = { indexNowKey, pingIndexNow, pingPost };
+module.exports = { indexNowKey, pingIndexNow, pingPost, postUrls };
