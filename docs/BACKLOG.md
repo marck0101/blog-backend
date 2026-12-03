@@ -332,7 +332,7 @@ Itens anotados em paralelo, na `main`, durante o trabalho de SEO/IA. Regras de o
   principal desde 10/11/2026, sem dados antes disso) serve para atribuir a assinatura à
   página e conferir o funil.
 
-- [ ] **PERF-01 · Clientes do Google + coleta diária** · `blog-backend` · M
+- [ ] **PERF-01 · Clientes do Google + coleta diária** · `blog-backend` · M — **em PR** (branch `feat/perf-01-02-coleta-google`; falta o passo do Marcos em OPERACAO.md, "Desempenho (Google)")
   - `app/services/google/`: autenticação da conta de serviço (arquivo ou variável), GA4
     `runReport` e Search Console `searchAnalytics.query`.
   - Modelo novo com um documento por dia, fonte e `pagePath`, e o `post` associado quando o
@@ -349,7 +349,7 @@ Itens anotados em paralelo, na `main`, durante o trabalho de SEO/IA. Regras de o
   - **Pronto quando:** o cron grava os dados de ontem; rodar duas vezes não duplica; sem
     credencial, a etapa é pulada com aviso e não dá erro 500.
 
-- [ ] **PERF-02 · API de desempenho** · `blog-backend` · P · depende de PERF-01
+- [ ] **PERF-02 · API de desempenho** · `blog-backend` · P · depende de PERF-01 — **em PR** (mesma branch; `GET /api/dashboard/performance` feita, falta o `POST .../refresh`)
   - `GET /api/dashboard/performance?days=30|90|365`, com login: resumo comparado ao período
     anterior, totais por categoria e por post (somando leituras e favoritos do
     `PostDailyStat`) e data da última coleta.
