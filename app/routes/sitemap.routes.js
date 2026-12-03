@@ -19,6 +19,12 @@ const SITE_URL = "https://blog.marck0101.com.br";
 const PRE_DIAGNOSTICO_URL = `${SITE_URL}/pre-diagnostico`;
 // Páginas fixas (mudam só com deploy do front): sem data real, sem lastmod
 const ABOUT_URL = `${SITE_URL}/sobre`;
+// Blog satélite no Blogger (02/12/2026): mesmo autor (@id https://marck0101.com.br/#person)
+const SATELLITE_BLOG = [
+  "- [Blog no Blogger](https://marck0101.blogspot.com/): blog satélite do mesmo autor, com artigos práticos sobre marketing digital, tráfego pago, growth e tecnologia.",
+  "- [Sobre o autor](https://marck0101.blogspot.com/p/sobre-o-autor.html): página do autor no blog satélite: Marcos Henrique Corrêa, gestor de tráfego e desenvolvedor full stack no noroeste do RS.",
+  "- [Skills no Claude Code: como criar a sua, passo a passo](https://marck0101.blogspot.com/2026/12/skills-claude-code-como-criar.html): pasta, SKILL.md, frontmatter, argumentos e cuidados, com um exemplo real de relatório semanal.",
+];
 
 function escapeXml(str) {
   return String(str)
@@ -270,6 +276,10 @@ ${seasonItems.length ? `\n## Seasons (séries para ler em sequência)\n\n${seaso
 ## Categorias
 
 ${categoryItems.join("\n")}
+
+## Blog satélite (Blogger)
+
+${SATELLITE_BLOG.join("\n")}
 
 ## Optional
 

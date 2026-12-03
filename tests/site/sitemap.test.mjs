@@ -178,4 +178,14 @@ describe("llms", () => {
     expect(full).not.toContain("26/11/2026");
     expect((await api().get("/llms.txt")).status).toBe(200);
   });
+
+  it("llms.txt lista o blog satélite (Blogger) antes do Optional", async () => {
+    const txt = (await api().get("/llms.txt")).text;
+    const satelite = txt.indexOf("## Blog satélite (Blogger)");
+    expect(satelite).toBeGreaterThan(-1);
+    expect(satelite).toBeLessThan(txt.indexOf("## Optional"));
+    expect(txt).toContain("(https://marck0101.blogspot.com/)");
+    expect(txt).toContain("(https://marck0101.blogspot.com/p/sobre-o-autor.html)");
+    expect(txt).toContain("(https://marck0101.blogspot.com/2026/12/skills-claude-code-como-criar.html)");
+  });
 });
