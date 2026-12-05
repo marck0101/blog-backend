@@ -2,6 +2,12 @@
 
 Formato livre, mais recente primeiro. Mudança de regra de negócio também vai em `docs/SISTEMA.md`.
 
+## 05/12/2026 · Data de conteúdo pode voltar a null
+
+- **`PUT /api/posts/:id` aceita `contentUpdatedAt: null`** (P-20261205-01): correção que não é atualização (tirar um dado de cliente, por exemplo) volta o `lastmod` do sitemap, o `dateModified` e o "Atualizado em" do `/llms-full.txt` para a data de publicação. O null vence a data automática mesmo na gravação que muda o texto.
+- Só `null`: data escolhida à mão é recusada com 422 (ninguém "retroage" a data pública).
+- **Cuidado com o backfill:** `scripts/backfill-content-updated-at.js --apply` preenche quem está com null pela última revisão de texto. Depois de um reset, não rode o `--apply` sem conferir o dry run. Detalhes em `docs/OPERACAO.md`.
+
 ## 03/12/2026 · R-LIST-01 · Nome de público sem diferenciar acento
 
 - **Índice do nome dos públicos:** de `name_1` (strength 2) para `name_unico_sem_acento` (strength 1, ignora maiúsculas e acentos), com nome próprio para os dois conviverem durante a troca. A mensagem "na lixeira" usa a mesma regra.

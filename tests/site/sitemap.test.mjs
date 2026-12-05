@@ -111,6 +111,33 @@ describe("lastmod só de mudança real", () => {
     }
   });
 
+  it("contentUpdatedAt: null pela API volta a data pública para a de publicação (P-20261205-01)", async () => {
+    const admin = await asAdmin();
+    const post = await pub({ slug: "sem-cpa", content: "<p>CPA de R$ 12 no cliente.</p>", contentUpdatedAt: new Date("2026-12-05T04:00:00Z") });
+    expect(lastmod(await xml("/sitemap-posts.xml"), `${SITE}/blog/sem-cpa`)).toBe("2026-12-05");
+
+    const res = await admin.put(`/api/posts/${post._id}`).send({ slug: "sem-cpa", contentUpdatedAt: null });
+    expect(res.status).toBe(200);
+    expect((await models.BlogPost.findById(post._id).lean()).contentUpdatedAt).toBeNull();
+    expect(lastmod(await xml("/sitemap-posts.xml"), `${SITE}/blog/sem-cpa`)).toBe("2026-03-10");
+
+    // Na mesma gravação da correção de texto: o null vence a data automática
+    const both = await admin.put(`/api/posts/${post._id}`).send({ slug: "sem-cpa", content: "<p>Texto sem o CPA.</p>", contentUpdatedAt: null });
+    expect(both.status).toBe(200);
+    const saved = await models.BlogPost.findById(post._id).lean();
+    expect(saved.content).toBe("<p>Texto sem o CPA.</p>");
+    expect(saved.contentUpdatedAt).toBeNull();
+  });
+
+  it("contentUpdatedAt com data é recusado (só null)", async () => {
+    const admin = await asAdmin();
+    const post = await pub({ slug: "data-manual" });
+    const res = await admin.put(`/api/posts/${post._id}`).send({ slug: "data-manual", contentUpdatedAt: "2020-01-01T00:00:00Z" });
+    expect(res.status).toBe(422);
+    expect(JSON.stringify(res.body)).toContain("contentUpdatedAt");
+    expect((await models.BlogPost.findById(post._id).lean()).contentUpdatedAt).toBeNull();
+  });
+
   it("primeira publicação grava contentUpdatedAt = publishedAt; rascunho não tem", async () => {
     const admin = await asAdmin();
     const draft = await admin.post("/api/posts").send({ title: "Rascunho", category: "tecnologia", content: "<p>Conteúdo com mais de dez caracteres.</p>" });

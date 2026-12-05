@@ -52,6 +52,9 @@ const postBody = z.object({
   // Correção técnica em lote (links, UTM): grava sem mudar a data de conteúdo
   // (contentUpdatedAt, lastmod do sitemap). Não é gravado no post.
   edicaoMenor: z.boolean().optional(),
+  // Correção que não é atualização (ex.: tirar um dado de cliente): null volta a
+  // data pública para a de publicação. Só null: data escolhida à mão não entra.
+  contentUpdatedAt: z.null({ error: "contentUpdatedAt só aceita null (volta para a data de publicação)" }).optional(),
 
   coverImage: text(2000).optional(),
   coverImageAlt: text(ALT_MAX).optional(),
