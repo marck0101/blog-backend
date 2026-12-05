@@ -53,8 +53,13 @@ const postBody = z.object({
   // (contentUpdatedAt, lastmod do sitemap). Não é gravado no post.
   edicaoMenor: z.boolean().optional(),
   // Correção que não é atualização (ex.: tirar um dado de cliente): null volta a
-  // data pública para a de publicação. Só null: data escolhida à mão não entra.
-  contentUpdatedAt: z.null({ error: "contentUpdatedAt só aceita null (volta para a data de publicação)" }).optional(),
+  // data pública para a de publicação. Qualquer outro valor é ignorado, sem erro:
+  // o PUT com o post inteiro vindo do GET traz a data atual e não pode quebrar, e
+  // data escolhida à mão não entra.
+  contentUpdatedAt: z
+    .unknown()
+    .optional()
+    .transform((v) => (v === null ? null : undefined)),
 
   coverImage: text(2000).optional(),
   coverImageAlt: text(ALT_MAX).optional(),

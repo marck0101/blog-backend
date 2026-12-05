@@ -36,11 +36,14 @@ const contentDate = (post) => post.contentUpdatedAt || post.publishedAt || null;
  * - post no ar com título/texto/resumo/resposta direta/FAQ diferentes: agora;
  * - edicaoMenor (correção técnica: links, UTM): nunca muda a data;
  * - contentUpdatedAt: null enviado de propósito: fica null (a data pública
- *   volta a ser a de publicação), mesmo que o texto tenha mudado junto.
+ *   volta a ser a de publicação), mesmo que o texto tenha mudado junto;
+ * - qualquer outro valor enviado é descartado.
  * `data` já passou por syncPublished (status e publishedAt definidos).
  */
 function applyContentUpdatedAt(data, existing, { edicaoMenor = false, now = new Date() } = {}) {
   if (data.contentUpdatedAt === null) return;
+  // Data vinda no corpo (ex.: post inteiro do GET) não vale: quem decide é a regra abaixo
+  delete data.contentUpdatedAt;
   const status = data.status || existing?.status;
   const firstPublication = status === "published" && !existing?.publishedAt;
   if (firstPublication) {

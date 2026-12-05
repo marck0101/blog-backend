@@ -129,13 +129,42 @@ describe("lastmod só de mudança real", () => {
     expect(saved.contentUpdatedAt).toBeNull();
   });
 
-  it("contentUpdatedAt com data é recusado (só null)", async () => {
+  it("contentUpdatedAt com data é ignorado, sem erro (só null muda)", async () => {
     const admin = await asAdmin();
     const post = await pub({ slug: "data-manual" });
     const res = await admin.put(`/api/posts/${post._id}`).send({ slug: "data-manual", contentUpdatedAt: "2020-01-01T00:00:00Z" });
-    expect(res.status).toBe(422);
-    expect(JSON.stringify(res.body)).toContain("contentUpdatedAt");
+    expect(res.status).toBe(200);
     expect((await models.BlogPost.findById(post._id).lean()).contentUpdatedAt).toBeNull();
+
+    const com = await pub({ slug: "data-manual-2", contentUpdatedAt: new Date("2026-04-15T12:00:00Z") });
+    for (const value of ["2020-01-01T00:00:00Z", 123, "lixo", {}]) {
+      const r = await admin.put(`/api/posts/${com._id}`).send({ slug: "data-manual-2", contentUpdatedAt: value });
+      expect(r.status, JSON.stringify(value)).toBe(200);
+      expect((await models.BlogPost.findById(com._id).lean()).contentUpdatedAt).toEqual(new Date("2026-04-15T12:00:00Z"));
+    }
+  });
+
+  it("PUT com o post inteiro vindo do GET continua 200 e não muda contentUpdatedAt (P-20261205-10)", async () => {
+    const admin = await asAdmin();
+    const post = await pub({ slug: "inteiro", content: "<p>Texto.</p>", contentUpdatedAt: new Date("2026-04-15T12:00:00Z") });
+
+    const got = await admin.get(`/api/posts/${post._id}`);
+    expect(got.status).toBe(200);
+    expect(got.body.contentUpdatedAt).toBe("2026-04-15T12:00:00.000Z");
+
+    // Como a skill post-blog e os scripts do Cowork fazem: GET, mexe num campo, PUT de tudo
+    const res = await admin.put(`/api/posts/${post._id}`).send({ ...got.body, category: "marketing" });
+    expect(res.status, JSON.stringify(res.body)).toBe(200);
+    const saved = await models.BlogPost.findById(post._id).lean();
+    expect(saved.category).toBe("marketing");
+    expect(saved.contentUpdatedAt).toEqual(new Date("2026-04-15T12:00:00Z"));
+    expect(lastmod(await xml("/sitemap-posts.xml"), `${SITE}/blog/inteiro`)).toBe("2026-04-15");
+
+    // Post inteiro com texto mudado: a data vem da regra (agora), não do corpo
+    const again = await admin.put(`/api/posts/${post._id}`).send({ ...got.body, content: "<p>Texto novo.</p>" });
+    expect(again.status).toBe(200);
+    const after = (await models.BlogPost.findById(post._id).lean()).contentUpdatedAt;
+    expect(after.getTime()).toBeGreaterThan(Date.now() - 60_000);
   });
 
   it("primeira publicação grava contentUpdatedAt = publishedAt; rascunho não tem", async () => {
