@@ -4,8 +4,8 @@ Formato livre, mais recente primeiro. Mudança de regra de negócio também vai 
 
 ## 06/12/2026 · Testes de módulos sem cobertura
 
-- **Testes novos, sem mudar código de produção:** `listSort` (ordenação das listas do painel), `subscription.service` (inscrição pública, R-SUB-02/03), `escapeHtml` e os três templates de e-mail, `tags` e `ttlCache`. Ficam em `tests/utils/`.
-- **Dois `it.todo` com achados:** `unsubscribeUrl` (e-mail de envio) e `userName`/`resetUrl` (e-mail de redefinição de senha) entram no HTML sem `escapeHtml`. Baixo risco hoje, só inconsistência com os outros templates.
+- **Testes novos:** `listSort` (ordenação das listas do painel), `subscription.service` (inscrição pública, R-SUB-02/03), `escapeHtml` e os três templates de e-mail, `tags` e `ttlCache`. Ficam em `tests/utils/`.
+- **Correção achada pelos testes:** `unsubscribeUrl` da campanha e `userName`/`resetUrl` do e-mail de senha passam por `escapeHtml`, como os demais campos (achado pelos testes novos; risco baixo, valores vêm do servidor).
 
 ## 03/12/2026 · R-LIST-01 · Nome de público sem diferenciar acento
 

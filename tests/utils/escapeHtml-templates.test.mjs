@@ -47,9 +47,10 @@ describe("campaign.email", () => {
   it("link de cancelamento aparece no rodapé", () => {
     expect(campaignEmail(base)).toContain('href="https://x.dev/sair?t=1"');
   });
-  // Bug (baixo risco): unsubscribeUrl entra sem escapeHtml, ao contrário de postUrl/openPixelUrl.
-  // Hoje a URL é montada pelo servidor, então não é explorável, mas é inconsistente.
-  it.todo("escapa unsubscribeUrl como os demais links (hoje entra cru no href)");
+  it("escapa unsubscribeUrl como os demais links", () => {
+    const html = campaignEmail({ ...base, unsubscribeUrl: 'https://x.dev/sair?a=1&b="2"' });
+    expect(html).toContain('href="https://x.dev/sair?a=1&amp;b=&quot;2&quot;"');
+  });
 });
 
 describe("alerts.email", () => {
@@ -87,7 +88,9 @@ describe("resetPassword.email", () => {
     expect(html).toContain("expira em 1 hora");
     expect(resetPasswordEmail({ resetUrl: "u" })).toContain("Olá, admin!");
   });
-  // Bug (baixo risco): userName e resetUrl entram sem escapeHtml, ao contrário dos outros templates.
-  // O nome vem do cadastro do admin; ainda assim deveria ser escapado.
-  it.todo("escapa userName (hoje `<script>` no nome vai cru para o HTML do e-mail)");
+  it("escapa userName e resetUrl", () => {
+    const html = resetPasswordEmail({ userName: XSS, resetUrl: 'https://x.dev/r?a=1&b="2"' });
+    expect(html).not.toContain(XSS);
+    expect(html).toContain('href="https://x.dev/r?a=1&amp;b=&quot;2&quot;"');
+  });
 });
