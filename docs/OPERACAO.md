@@ -263,6 +263,20 @@ npx cross-env NODE_ENV=production node scripts/migrate-audience-name-index.js --
   - Com colisão, o app registra no log que não conseguiu criar o índice e segue com o antigo. Nada quebra.
   - Enquanto o antigo valer sozinho, a regra continua como antes: só maiúsculas são ignoradas.
 
+## Links internos pendentes (relatório, só leitura)
+
+`scripts/links-pendentes.mjs` lista (a) posts **agendados** que já citam pelo título um post publicado sem linkar para ele e (b) posts de um tema que não linkam o **pilar** do tema (`app/config/clusters.js`). Não grava nada no banco nem nos posts; só escreve o Markdown.
+
+```powershell
+node scripts/links-pendentes.mjs                 # API pública: só publicados (seção b)
+node scripts/links-pendentes.mjs --db            # banco DEV: publicados + agendados (seções a e b)
+node scripts/links-pendentes.mjs --db --prod     # banco de produção (só find)
+```
+
+- Saída: `C:\dev\saidas\blog\links-pendentes-AAAA-MM-DD.md` (mude com `--out <arquivo>`; a pasta é criada). Outras opções: `--api <url>`, `--site <url>`.
+- Agendados não saem em rota pública, por isso a seção (a) exige `--db`.
+- Conta como link: `href` para o post (URL completa do site, relativo, com ou sem barra final, query ou âncora, ou slug antigo de `previousSlugs`), link em Markdown e URL escrita por extenso. Menção é o título inteiro no texto (sem diferenciar acento e maiúscula; títulos com menos de 8 letras são ignorados).
+
 ## Backup e restauração (P-27 S1)
 
 **Por que importa:** o banco é o blog inteiro: posts, revisões, assinantes, envios e auditoria. Até 29/11/2026, o repositório não tinha nenhum backup nem teste de restauração.
