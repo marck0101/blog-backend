@@ -19,6 +19,9 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { SITE_URL, buildReport } from "./lib/linksPendentes.mjs";
 
+/** API pública de produção (docs/OPERACAO.md); o site do blog não serve /api. */
+export const API_URL = "https://api.blog.marck0101.com.br/api";
+
 const require = createRequire(import.meta.url);
 const CLUSTERS = require("../app/config/clusters");
 
@@ -68,7 +71,7 @@ export async function main(args = process.argv.slice(2)) {
   const date = today();
   const out = path.resolve(option(args, "--out") || path.join("C:\\dev\\saidas\\blog", `links-pendentes-${date}.md`));
 
-  const posts = useDb ? await fromDb(args.includes("--prod")) : await fromApi(option(args, "--api") || `${site}/api`);
+  const posts = useDb ? await fromDb(args.includes("--prod")) : await fromApi(option(args, "--api") || API_URL);
   const md = buildReport({ posts, clusters: CLUSTERS, date, siteUrl: site, source: useDb ? "banco" : "api" });
 
   fs.mkdirSync(path.dirname(out), { recursive: true });
