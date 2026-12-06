@@ -8,6 +8,12 @@ Formato livre, mais recente primeiro. Mudança de regra de negócio também vai 
 - Só `null` muda a data. Qualquer outro valor é ignorado, sem erro (P-20261205-10): o `PUT` com o post inteiro vindo do `GET` traz a data atual e continua 200, e ninguém "retroage" a data pública.
 - **Cuidado com o backfill:** `scripts/backfill-content-updated-at.js --apply` preenche quem está com null pela última revisão de texto. Depois de um reset, não rode o `--apply` sem conferir o dry run. Detalhes em `docs/OPERACAO.md`.
 
+## 05/12/2026 · Tabela no texto do post sem style
+
+- **Sanitização da tabela** (P-20261203-06; par: blog-front, editor com TipTap Table): `table`, `thead`, `tbody`, `tr`, `th` e `td` continuam aceitas, agora **sem `style`**. O TipTap grava largura de coluna e `min-width`, mas o visual do post publicado vem do CSS do front.
+- A célula guarda só `colspan`/`rowspan` (de 1 a 99) e o `th` guarda `scope`. `colgroup`/`col` saem: o editor os recria ao abrir.
+- Testes em `tests/security/sanitize-html.test.mjs`: HTML do TipTap, tabela escrita à mão, ataques e ida e volta pela API.
+
 ## 03/12/2026 · R-LIST-01 · Nome de público sem diferenciar acento
 
 - **Índice do nome dos públicos:** de `name_1` (strength 2) para `name_unico_sem_acento` (strength 1, ignora maiúsculas e acentos), com nome próprio para os dois conviverem durante a troca. A mensagem "na lixeira" usa a mesma regra.
