@@ -13,6 +13,10 @@ Formato livre, mais recente primeiro. Mudança de regra de negócio também vai 
 - **Sanitização da tabela** (P-20261203-06; par: blog-front, editor com TipTap Table): `table`, `thead`, `tbody`, `tr`, `th` e `td` continuam aceitas, agora **sem `style`**. O TipTap grava largura de coluna e `min-width`, mas o visual do post publicado vem do CSS do front.
 - A célula guarda só `colspan`/`rowspan` (de 1 a 99) e o `th` guarda `scope`. `colgroup`/`col` saem: o editor os recria ao abrir.
 - Testes em `tests/security/sanitize-html.test.mjs`: HTML do TipTap, tabela escrita à mão, ataques e ida e volta pela API.
+## 06/12/2026 · Relatório de links internos pendentes
+
+- **Script `scripts/links-pendentes.mjs`** (só leitura): lista posts agendados que citam um post publicado sem linkar e posts de um tema que não linkam o pilar. Gera `links-pendentes-AAAA-MM-DD.md` em `C:\dev\saidas\blog` (`--out` muda). Lê pela API pública ou, com `--db`, pelo banco (só `find`); os agendados só aparecem com `--db`.
+- Lógica pura em `scripts/lib/linksPendentes.mjs`; testes com dados inventados em `tests/scripts/links-pendentes.test.mjs`. Como rodar em `docs/OPERACAO.md`.
 
 ## 03/12/2026 · R-LIST-01 · Nome de público sem diferenciar acento
 
