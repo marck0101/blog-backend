@@ -7,6 +7,27 @@ const campaignEmail = require("../templates/campaign.email");
 const escapeHtml = require("../utils/escapeHtml");
 const { SITE_URL, unsubscribeUrl } = require("../config/urls");
 const tracking = require("./tracking.service");
+const { dayKey } = require("../utils/dates");
+const { readNewsletterSettings } = require("../models/newsletterSettings.model");
+
+// Envios automáticos: no máximo 1 por dia por assinante (envio manual não conta)
+const AUTO_KINDS = ["post-notification", "digest"];
+const DAILY_LIMIT_ERROR = "Já recebeu um e-mail automático hoje (limite de 1 por dia)";
+
+/**
+ * Trava de 1 e-mail automático por dia: troca lastAutoEmailDay para hoje só se
+ * ainda não for hoje. updateOne num documento é atômico no Mongo, então dois
+ * envios ao mesmo tempo nunca pegam a mesma vaga. true = pode enviar.
+ */
+async function claimDailySlot(subscriberId, day) {
+  const res = await Subscriber.updateOne({ _id: subscriberId, lastAutoEmailDay: { $ne: day } }, { $set: { lastAutoEmailDay: day } });
+  return res.modifiedCount === 1;
+}
+
+// Falhou o envio: devolve a vaga do dia (outro envio automático ainda pode sair)
+function releaseDailySlot(subscriberId, day) {
+  return Subscriber.updateOne({ _id: subscriberId, lastAutoEmailDay: day }, { $set: { lastAutoEmailDay: null } });
+}
 
 // Orçamento de tempo por chamada de /send. A Vercel encerra a função
 // (10s no plano hobby), então paramos antes e o painel chama de novo.
@@ -184,6 +205,8 @@ async function processCampaign(campaign) {
 
   const started = Date.now();
   const postUrl = await resolvePostUrl(campaign);
+  const auto = AUTO_KINDS.includes(campaign.kind);
+  const today = dayKey();
   const pending = campaign.recipients.filter((r) => r.status === "pending");
 
   // Carrega nome/token atualizados (e descarta quem cancelou nesse meio tempo)
@@ -207,11 +230,18 @@ async function processCampaign(campaign) {
           return;
         }
 
+        if (auto && !(await claimDailySlot(subscriber._id, today))) {
+          recipient.status = "skipped";
+          recipient.error = DAILY_LIMIT_ERROR;
+          return;
+        }
+
         try {
           await transporter.sendMail(buildMail(campaign, subscriber, postUrl));
           recipient.status = "sent";
           recipient.sentAt = new Date();
         } catch (err) {
+          if (auto) await releaseDailySlot(subscriber._id, today);
           recipient.status = "failed";
           recipient.error = err.message;
         }
@@ -260,6 +290,13 @@ function postTeaserHtml(post) {
 async function notifyNewPost(post) {
   if (post.emailNotify === false) return null;
 
+  // Modo semanal: o post entra no próximo resumo (digest.service), sem aviso próprio
+  const { mode } = await readNewsletterSettings();
+  if (mode === "semanal") {
+    console.log(`[EMAIL] Modo semanal: "${post.title}" vai no próximo resumo`);
+    return null;
+  }
+
   const existing = await Campaign.findOne({ kind: "post-notification", post: post._id });
   if (existing) return existing;
 
@@ -298,6 +335,9 @@ async function unsentPostNotices() {
 }
 
 module.exports = {
+  DAILY_LIMIT_ERROR,
+  claimDailySlot,
+  postTeaserHtml,
   unsentPostNotices,
   audienceFilter,
   countAudience,
