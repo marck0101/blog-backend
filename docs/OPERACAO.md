@@ -35,7 +35,11 @@ do front ficam em `Front Admin/blog-panel/docs/OPERACAO.md`.
   `contentUpdatedAt` (senão `publishedAt`), a data da última mudança em título, texto, resumo,
   resposta direta ou FAQ; nunca do `updatedAt`. `/pre-diagnostico` e `/sobre` não têm `lastmod`.
   Correção técnica em lote (links, UTM) pelo painel/API: mande `edicaoMenor: true` no
-  `PUT /api/posts/:id` (ou no corpo do restaurar versão) e a data não muda. Posts publicados antes
+  `PUT /api/posts/:id` (ou no corpo do restaurar versão) e a data não muda. Correção que não é
+  atualização num post que já avançou a data (ex.: tirar o CPA de cliente): `contentUpdatedAt: null`
+  no `PUT /api/posts/:id`, junto ou depois da correção; a data volta a ser a de publicação. Só `null`
+  muda a data; outro valor é ignorado sem erro (PUT do post inteiro do GET segue valendo). O backfill abaixo preenche esses posts de novo pela última revisão de
+  texto: depois de um reset, rode só o dry run e tire o post da lista antes de qualquer `--apply`. Posts publicados antes
   do campo: `npx cross-env NODE_ENV=production node scripts/backfill-content-updated-at.js`
   (dry run; `--apply` grava; também como `npm run backfill:content-updated-at`). Deploy: backend
   antes do front.

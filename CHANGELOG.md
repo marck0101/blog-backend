@@ -2,6 +2,12 @@
 
 Formato livre, mais recente primeiro. Mudança de regra de negócio também vai em `docs/SISTEMA.md`.
 
+## 05/12/2026 · Data de conteúdo pode voltar a null
+
+- **`PUT /api/posts/:id` aceita `contentUpdatedAt: null`** (P-20261205-01): correção que não é atualização (tirar um dado de cliente, por exemplo) volta o `lastmod` do sitemap, o `dateModified` e o "Atualizado em" do `/llms-full.txt` para a data de publicação. O null vence a data automática mesmo na gravação que muda o texto.
+- Só `null` muda a data. Qualquer outro valor é ignorado, sem erro (P-20261205-10): o `PUT` com o post inteiro vindo do `GET` traz a data atual e continua 200, e ninguém "retroage" a data pública.
+- **Cuidado com o backfill:** `scripts/backfill-content-updated-at.js --apply` preenche quem está com null pela última revisão de texto. Depois de um reset, não rode o `--apply` sem conferir o dry run. Detalhes em `docs/OPERACAO.md`.
+
 ## 05/12/2026 · Tabela no texto do post sem style
 
 - **Sanitização da tabela** (P-20261203-06; par: blog-front, editor com TipTap Table): `table`, `thead`, `tbody`, `tr`, `th` e `td` continuam aceitas, agora **sem `style`**. O TipTap grava largura de coluna e `min-width`, mas o visual do post publicado vem do CSS do front.
