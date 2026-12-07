@@ -68,7 +68,6 @@ const SubscriberSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-SubscriberSchema.index({ email: 1 });
 SubscriberSchema.index({ token: 1 });
 SubscriberSchema.index({ status: 1, tier: 1 });
 SubscriberSchema.index({ createdAt: 1 });
