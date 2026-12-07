@@ -1,3 +1,4 @@
+const crypto = require("crypto");
 const express = require("express");
 const router = express.Router();
 const connectDB = require("../config/db.config");
@@ -14,7 +15,11 @@ function cronAuth(req, res, next) {
   if (!secret) {
     return res.status(503).json({ error: "CRON_SECRET não configurado" });
   }
-  if (req.headers.authorization !== `Bearer ${secret}`) {
+  // Comparação em tempo constante (como o pullAuth do /api/r): "!==" para no
+  // primeiro caractere diferente e o tempo de resposta vaza o prefixo certo
+  const got = Buffer.from(String(req.headers.authorization || ""));
+  const want = Buffer.from(`Bearer ${secret}`);
+  if (got.length !== want.length || !crypto.timingSafeEqual(got, want)) {
     return res.status(401).json({ error: "Não autorizado" });
   }
   next();

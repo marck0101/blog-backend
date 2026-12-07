@@ -2,6 +2,12 @@
 
 Formato livre, mais recente primeiro. Mudança de regra de negócio também vai em `docs/SISTEMA.md`.
 
+## 06/12/2026 · SEG-BB-06/07 · Segredo do cron e state do LinkedIn
+
+- **Cron (`/api/cron/daily`):** o `CRON_SECRET` passa a ser comparado em tempo constante (`crypto.timingSafeEqual`), como o `pullAuth` do `/api/r`. O `!==` parava no primeiro caractere diferente.
+- **State do OAuth do LinkedIn:** assinado e conferido só com HS256. Era o único `jwt.verify` do projeto sem `algorithms` (aceitava HS384/HS512 com o mesmo segredo).
+- **Testes:** `tests/security/segredos-cron-linkedin.test.mjs` (o de tempo constante não é mensurável em teste; os testes travam o comportamento).
+
 ## 03/12/2026 · R-LIST-01 · Nome de público sem diferenciar acento
 
 - **Índice do nome dos públicos:** de `name_1` (strength 2) para `name_unico_sem_acento` (strength 1, ignora maiúsculas e acentos), com nome próprio para os dois conviverem durante a troca. A mensagem "na lixeira" usa a mesma regra.
