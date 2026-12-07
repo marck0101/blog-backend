@@ -2,6 +2,15 @@
 
 Formato livre, mais recente primeiro. Mudança de regra de negócio também vai em `docs/SISTEMA.md`.
 
+## 06/12/2026 · Relatório de links internos pendentes
+
+- **Script `scripts/links-pendentes.mjs`** (só leitura): lista posts agendados que citam um post publicado sem linkar e posts de um tema que não linkam o pilar. Gera `links-pendentes-AAAA-MM-DD.md` em `C:\dev\saidas\blog` (`--out` muda). Lê pela API pública ou, com `--db`, pelo banco (só `find`); os agendados só aparecem com `--db`.
+- Lógica pura em `scripts/lib/linksPendentes.mjs`; testes com dados inventados em `tests/scripts/links-pendentes.test.mjs`. Como rodar em `docs/OPERACAO.md`.
+## 06/12/2026 · Testes de módulos sem cobertura
+
+- **Testes novos:** `listSort` (ordenação das listas do painel), `subscription.service` (inscrição pública, R-SUB-02/03), `escapeHtml` e os três templates de e-mail, `tags` e `ttlCache`. Ficam em `tests/utils/`.
+- **Correção achada pelos testes:** `unsubscribeUrl` da campanha e `userName`/`resetUrl` do e-mail de senha passam por `escapeHtml`, como os demais campos (achado pelos testes novos; risco baixo, valores vêm do servidor).
+
 ## 05/12/2026 · Data de conteúdo pode voltar a null
 
 - **`PUT /api/posts/:id` aceita `contentUpdatedAt: null`** (P-20261205-01): correção que não é atualização (tirar um dado de cliente, por exemplo) volta o `lastmod` do sitemap, o `dateModified` e o "Atualizado em" do `/llms-full.txt` para a data de publicação. O null vence a data automática mesmo na gravação que muda o texto.
@@ -13,15 +22,6 @@ Formato livre, mais recente primeiro. Mudança de regra de negócio também vai 
 - **Sanitização da tabela** (P-20261203-06; par: blog-front, editor com TipTap Table): `table`, `thead`, `tbody`, `tr`, `th` e `td` continuam aceitas, agora **sem `style`**. O TipTap grava largura de coluna e `min-width`, mas o visual do post publicado vem do CSS do front.
 - A célula guarda só `colspan`/`rowspan` (de 1 a 99) e o `th` guarda `scope`. `colgroup`/`col` saem: o editor os recria ao abrir.
 - Testes em `tests/security/sanitize-html.test.mjs`: HTML do TipTap, tabela escrita à mão, ataques e ida e volta pela API.
-## 06/12/2026 · Relatório de links internos pendentes
-
-- **Script `scripts/links-pendentes.mjs`** (só leitura): lista posts agendados que citam um post publicado sem linkar e posts de um tema que não linkam o pilar. Gera `links-pendentes-AAAA-MM-DD.md` em `C:\dev\saidas\blog` (`--out` muda). Lê pela API pública ou, com `--db`, pelo banco (só `find`); os agendados só aparecem com `--db`.
-- Lógica pura em `scripts/lib/linksPendentes.mjs`; testes com dados inventados em `tests/scripts/links-pendentes.test.mjs`. Como rodar em `docs/OPERACAO.md`.
-## 06/12/2026 · Testes de módulos sem cobertura
-
-- **Testes novos:** `listSort` (ordenação das listas do painel), `subscription.service` (inscrição pública, R-SUB-02/03), `escapeHtml` e os três templates de e-mail, `tags` e `ttlCache`. Ficam em `tests/utils/`.
-- **Correção achada pelos testes:** `unsubscribeUrl` da campanha e `userName`/`resetUrl` do e-mail de senha passam por `escapeHtml`, como os demais campos (achado pelos testes novos; risco baixo, valores vêm do servidor).
-
 ## 03/12/2026 · R-LIST-01 · Nome de público sem diferenciar acento
 
 - **Índice do nome dos públicos:** de `name_1` (strength 2) para `name_unico_sem_acento` (strength 1, ignora maiúsculas e acentos), com nome próprio para os dois conviverem durante a troca. A mensagem "na lixeira" usa a mesma regra.
