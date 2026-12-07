@@ -49,6 +49,9 @@ const SubscriberSchema = new mongoose.Schema(
       default: Date.now,
     },
     unsubscribedAt: { type: Date, default: null },
+    // Por onde saiu: "email" (link ou botão do Gmail), "painel" (admin a pedido) ou
+    // "limpeza" (admin tirou e-mail inválido/inativo). null = antes deste campo existir.
+    unsubscribeReason: { type: String, enum: ["email", "painel", "limpeza", null], default: null },
     // Envio cujo link de cancelamento foi usado
     unsubscribeCampaign: { type: mongoose.Schema.Types.ObjectId, ref: "Campaign", default: null },
 
@@ -63,6 +66,8 @@ const SubscriberSchema = new mongoose.Schema(
       utmSource: { type: String, default: "" },
       utmMedium: { type: String, default: "" },
       utmCampaign: { type: String, default: "" },
+      utmContent: { type: String, default: "" },
+      utmTerm: { type: String, default: "" },
     },
   },
   { timestamps: true }
