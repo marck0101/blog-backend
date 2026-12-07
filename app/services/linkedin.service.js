@@ -40,6 +40,7 @@ function isConfigured() {
 // state assinado: protege o callback e diz para onde voltar no painel
 function authorizationUrl(returnTo = "/admin/posts") {
   const state = jwt.sign({ purpose: "linkedin", returnTo }, process.env.JWT_SECRET, {
+    algorithm: "HS256",
     expiresIn: "10m",
   });
   const params = new URLSearchParams({
@@ -53,7 +54,8 @@ function authorizationUrl(returnTo = "/admin/posts") {
 }
 
 function verifyState(state) {
-  const payload = jwt.verify(state, process.env.JWT_SECRET);
+  // Algoritmo fixo, como em todo jwt.verify do projeto (sessão, 2FA, Google)
+  const payload = jwt.verify(state, process.env.JWT_SECRET, { algorithms: ["HS256"] });
   if (payload.purpose !== "linkedin") throw new Error("state inválido");
   // Só caminhos internos do painel
   return typeof payload.returnTo === "string" && payload.returnTo.startsWith("/admin")
