@@ -2,6 +2,11 @@
 
 Formato livre, mais recente primeiro. Mudança de regra de negócio também vai em `docs/SISTEMA.md`.
 
+## 06/12/2026 · SEG-BB-05 · Email de redefinição de senha com escape
+
+- `app/templates/resetPassword.email.js` era o único template que interpolava o nome do usuário (e o link) sem `escapeHtml`. Agora os dois saem escapados, como em `campaign.email.js` e `alerts.email.js`.
+- **Testes:** `tests/email/reset-password-email.test.mjs`.
+
 ## 03/12/2026 · R-LIST-01 · Nome de público sem diferenciar acento
 
 - **Índice do nome dos públicos:** de `name_1` (strength 2) para `name_unico_sem_acento` (strength 1, ignora maiúsculas e acentos), com nome próprio para os dois conviverem durante a troca. A mensagem "na lixeira" usa a mesma regra.

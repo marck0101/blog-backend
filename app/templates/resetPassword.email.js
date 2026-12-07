@@ -1,3 +1,7 @@
+const escapeHtml = require("../utils/escapeHtml");
+
+// Nome e link entram escapados, como nos outros templates: o nome vem do banco
+// e não pode virar HTML (link falso, imagem rastreadora) dentro do email.
 module.exports = function resetPasswordEmail({ userName, resetUrl }) {
   return `
 <!DOCTYPE html>
@@ -18,13 +22,13 @@ module.exports = function resetPasswordEmail({ userName, resetUrl }) {
           </tr>
           <tr>
             <td style="padding:32px;">
-              <p style="margin:0 0 16px; font-size:16px; color:#111827;">Olá, ${userName || "admin"}!</p>
+              <p style="margin:0 0 16px; font-size:16px; color:#111827;">Olá, ${escapeHtml(userName || "admin")}!</p>
               <p style="margin:0 0 24px; font-size:16px; color:#111827;">Recebemos uma solicitação para redefinir a senha do painel administrativo. Clique no botão abaixo para criar uma nova senha:</p>
 
               <table role="presentation" cellpadding="0" cellspacing="0">
                 <tr>
                   <td style="border-radius:8px; background-color:#2563eb;">
-                    <a href="${resetUrl}" style="display:inline-block; padding:14px 28px; font-size:16px; color:#ffffff; text-decoration:none; font-weight:bold;">Redefinir senha →</a>
+                    <a href="${escapeHtml(resetUrl)}" style="display:inline-block; padding:14px 28px; font-size:16px; color:#ffffff; text-decoration:none; font-weight:bold;">Redefinir senha →</a>
                   </td>
                 </tr>
               </table>
