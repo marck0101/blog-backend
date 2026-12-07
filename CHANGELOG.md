@@ -2,6 +2,12 @@
 
 Formato livre, mais recente primeiro. Mudança de regra de negócio também vai em `docs/SISTEMA.md`.
 
+## 06/12/2026 · SEG-BB-01/02 · Limite de tentativas atômico e por conta no 2FA
+
+- **Rajada simultânea:** login, esqueci a senha e 2º fator conferiam o contador (`blockedFor`) e só somavam depois (`hit`). Pedidos ao mesmo tempo liam o contador antes de qualquer soma e passavam todos (30 senhas erradas simultâneas eram todas conferidas). Agora cada tentativa soma primeiro e só passa quem ficou dentro do limite (`limiter.consume`, uma atualização só no banco). O `hit` usa a mesma operação (o upsert em duas etapas podia voltar o contador a 1).
+- **2º fator por conta:** além de 5 por IP, no máximo 10 códigos por conta a cada 15 min (`mfa-conta`, chave em HMAC como a do IP). Trocar de IP não zera mais. Código certo zera os dois contadores.
+- **Testes:** `tests/security/ratelimit-atomico.test.mjs`.
+
 ## 03/12/2026 · R-LIST-01 · Nome de público sem diferenciar acento
 
 - **Índice do nome dos públicos:** de `name_1` (strength 2) para `name_unico_sem_acento` (strength 1, ignora maiúsculas e acentos), com nome próprio para os dois conviverem durante a troca. A mensagem "na lixeira" usa a mesma regra.

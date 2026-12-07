@@ -38,14 +38,17 @@ const { errorBody } = require("../utils/http");
  * cadastro do app (QR code) — depois disso não dá para recadastrar pelo site.
  */
 
-// Força bruta: 10 erros de login por IP a cada 15 min; 5 pedidos de nova senha por hora;
-// 5 códigos errados do 2º fator a cada 15 min
+// Força bruta: 10 tentativas de login por IP a cada 15 min; 5 pedidos de nova senha por hora;
+// 5 códigos do 2º fator por IP a cada 15 min e 10 por conta (trocar de IP não zera).
+// Cada tentativa conta antes de ser conferida (limiter.consume): rajada simultânea
+// não passa do limite. Acerto zera o contador, então só erro acumula na prática.
 const LOGIN_MAX = 10;
 const LOGIN_WINDOW_MIN = 15;
 const FORGOT_MAX = 5;
 const FORGOT_WINDOW_MIN = 60;
 const MFA_MAX = 5;
 const MFA_WINDOW_MIN = 15;
+const MFA_ACCOUNT_MAX = 10;
 const RECOVERY_CODES = 10;
 const ISSUER = "marck0101 Blog";
 
@@ -140,7 +143,7 @@ router.post("/login", requireAllowedOrigin, validate({ body: loginBody }, { stat
     // Formato conferido pelo esquema (loginBody): texto, email em minúsculas
     const { email, password } = req.body;
 
-    const wait = await limiter.blockedFor("login", req, LOGIN_MAX);
+    const wait = await limiter.consume("login", req, LOGIN_MAX, LOGIN_WINDOW_MIN);
     if (wait) return limiter.tooMany(res, wait);
 
     const user = await User.findOne({ email });
@@ -148,7 +151,6 @@ router.post("/login", requireAllowedOrigin, validate({ body: loginBody }, { stat
       user && user.active && user.role === "admin" && (await bcrypt.compare(password, user.password));
 
     if (!passwordMatch) {
-      await limiter.hit("login", req, LOGIN_WINDOW_MIN);
       await loginFail(req, "credenciais", "password");
       return res.status(401).json(errorBody("Credenciais inválidas"));
     }
@@ -263,7 +265,7 @@ router.post("/2fa/setup", requireAllowedOrigin, async (req, res, next) => {
 router.post("/2fa/enable", requireAllowedOrigin, validate({ body: codeBody }, { status: 400 }), async (req, res, next) => {
   try {
     await connectDB();
-    const wait = await limiter.blockedFor("mfa", req, MFA_MAX);
+    const wait = await limiter.consume("mfa", req, MFA_MAX, MFA_WINDOW_MIN);
     if (wait) return limiter.tooMany(res, wait);
 
     const pending = await pendingUser(req, "+mfa.pendingSecret");
@@ -271,10 +273,11 @@ router.post("/2fa/enable", requireAllowedOrigin, validate({ body: codeBody }, { 
     const { user } = pending;
     if (isEnrolled(user)) return res.status(409).json(errorBody("O app autenticador já está configurado"));
     if (!user.mfa?.pendingSecret) return res.status(400).json(errorBody("Gere o QR code primeiro"));
+    const waitAccount = await limiter.consumeAccount("mfa-conta", user._id, MFA_ACCOUNT_MAX, MFA_WINDOW_MIN);
+    if (waitAccount) return limiter.tooMany(res, waitAccount);
 
     const step = verifyTotp(await userSecret(user, "pendingSecret"), req.body.code);
     if (step === null) {
-      await limiter.hit("mfa", req, MFA_WINDOW_MIN);
       await loginFail(req, "codigo_2fa", pending.method);
       return res.status(401).json(errorBody("Código incorreto. Confira o horário do celular e tente o código atual."));
     }
@@ -293,6 +296,7 @@ router.post("/2fa/enable", requireAllowedOrigin, validate({ body: codeBody }, { 
       }
     );
     await limiter.reset("mfa", req);
+    await limiter.resetAccount("mfa-conta", user._id);
 
     finishLogin(res, user);
     await loginOk(req, user, pending.method, { firstSetup: true });
@@ -308,13 +312,15 @@ router.post("/2fa/enable", requireAllowedOrigin, validate({ body: codeBody }, { 
 router.post("/2fa/verify", requireAllowedOrigin, validate({ body: codeBody }, { status: 400 }), async (req, res, next) => {
   try {
     await connectDB();
-    const wait = await limiter.blockedFor("mfa", req, MFA_MAX);
+    const wait = await limiter.consume("mfa", req, MFA_MAX, MFA_WINDOW_MIN);
     if (wait) return limiter.tooMany(res, wait);
 
     const pending = await pendingUser(req, "+mfa.secret +mfa.lastStep +mfa.recoveryCodes");
     if (!pending) return res.status(401).json(errorBody("Entre novamente"));
     const { user } = pending;
     if (!isEnrolled(user)) return res.status(409).json(errorBody("Configure o app autenticador primeiro"));
+    const waitAccount = await limiter.consumeAccount("mfa-conta", user._id, MFA_ACCOUNT_MAX, MFA_WINDOW_MIN);
+    if (waitAccount) return limiter.tooMany(res, waitAccount);
 
     const code = String(req.body.code || "").trim();
     let accepted = false;
@@ -342,12 +348,12 @@ router.post("/2fa/verify", requireAllowedOrigin, validate({ body: codeBody }, { 
     }
 
     if (!accepted) {
-      await limiter.hit("mfa", req, MFA_WINDOW_MIN);
       await loginFail(req, "codigo_2fa", pending.method);
       return res.status(401).json(errorBody("Código incorreto"));
     }
 
     await limiter.reset("mfa", req);
+    await limiter.resetAccount("mfa-conta", user._id);
     finishLogin(res, user);
     await loginOk(req, user, pending.method, { recovery: usedRecovery });
     const left = usedRecovery ? user.mfa.recoveryCodes.length - 1 : undefined;
@@ -395,21 +401,22 @@ router.get("/me", auth, async (req, res, next) => {
 // Novos códigos de recuperação (os antigos deixam de valer). Pede o código do app.
 router.post("/2fa/recovery-codes", auth, validate({ body: codeBody }, { status: 400 }), async (req, res, next) => {
   try {
-    const wait = await limiter.blockedFor("mfa", req, MFA_MAX);
+    const wait = await limiter.consume("mfa", req, MFA_MAX, MFA_WINDOW_MIN);
     if (wait) return limiter.tooMany(res, wait);
+
+    const waitAccount = await limiter.consumeAccount("mfa-conta", req.userId, MFA_ACCOUNT_MAX, MFA_WINDOW_MIN);
+    if (waitAccount) return limiter.tooMany(res, waitAccount);
 
     const user = await User.findById(req.userId).select("+mfa.secret +mfa.lastStep");
     const step = user?.mfa?.secret
       ? verifyTotp(await userSecret(user, "secret"), req.body.code, user.mfa.lastStep ?? -1)
       : null;
-    if (step === null) {
-      await limiter.hit("mfa", req, MFA_WINDOW_MIN);
-      return res.status(401).json(errorBody("Código incorreto"));
-    }
+    if (step === null) return res.status(401).json(errorBody("Código incorreto"));
 
     const { codes, hashes } = newRecoveryCodes();
     await User.updateOne({ _id: user._id }, { $set: { "mfa.lastStep": step, "mfa.recoveryCodes": hashes } });
     await limiter.reset("mfa", req);
+    await limiter.resetAccount("mfa-conta", user._id);
     res.set("Cache-Control", "no-store");
     res.json({ recoveryCodes: codes });
   } catch (err) {
@@ -445,9 +452,8 @@ router.post("/forgot-password", validate({ body: forgotBody }, { status: 400 }),
     const { email } = req.body;
 
     // Cada pedido conta (evita usar a rota para disparar emails em massa)
-    const wait = await limiter.blockedFor("forgot", req, FORGOT_MAX);
+    const wait = await limiter.consume("forgot", req, FORGOT_MAX, FORGOT_WINDOW_MIN);
     if (wait) return limiter.tooMany(res, wait);
-    await limiter.hit("forgot", req, FORGOT_WINDOW_MIN);
 
     const user = await User.findOne({ email });
 
