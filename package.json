@@ -54,6 +54,9 @@
   "overrides": {
     "sanitize-html": {
       "htmlparser2": "^10.0.0"
+    },
+    "nodemon": {
+      "minimatch": "^11.0.10"
     }
   }
 }
