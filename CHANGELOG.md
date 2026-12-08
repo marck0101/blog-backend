@@ -2,6 +2,14 @@
 
 Formato livre, mais recente primeiro. Mudança de regra de negócio também vai em `docs/SISTEMA.md`.
 
+## 07/12/2026 · R-SUB-10 · Motivo do cancelamento e saldo mensal da newsletter
+
+- **Motivo:** `Subscriber.unsubscribeReason` (`email` | `painel` | `limpeza`). Link e botão do Gmail gravam `email`; o painel grava `painel` (ou `limpeza` se pedido no corpo). Reativar limpa.
+- **Correção:** cancelar pelo painel não gravava `unsubscribedAt`; a saída só aparecia nas Métricas pela data de alteração. Agora grava a data na troca de status (e não mexe se já estava cancelado).
+- **Origem:** a inscrição aceita `utmContent` e `utmTerm`. Métricas (`/overview`) ganham `sources.byUtmSourceMedium` e `audience.unsubscribedByReason`.
+- **Saldo mensal:** `GET /api/metrics/subscribers/monthly?months=12` (1 a 24): por mês, entradas, saídas por motivo e saldo líquido.
+- Sem migração: cadastros antigos ficam com motivo `null` (aparece como `sem-registro`).
+
 ## 07/12/2026 · R-EMAIL-14/15 · Resumo semanal e limite de 1 e-mail por dia
 
 - **Limite diário (R-EMAIL-14):** aviso de post e resumo respeitam 1 e-mail automático por dia por assinante. Trava atômica (`Subscriber.lastAutoEmailDay`); quem já recebeu fica `skipped` (novo status de destinatário, contado em `stats().skipped`).

@@ -511,6 +511,13 @@ Arquivos: `app/models/subscriber.model.js`, `app/controllers/subscriber.controll
   existe "Cancelar inscrição", que mantém o cadastro.
 - **R-SUB-08** Exportação CSV com os mesmos filtros da lista (separador `;`, BOM UTF-8, e
   células que começam com `= + - @` viram texto — não executam fórmula no Excel).
+- **R-SUB-10** Todo cancelamento grava **quando** (`unsubscribedAt`) e **por onde**
+  (`unsubscribeReason`): `email` (link ou botão do provedor), `painel` (admin, a pedido) ou
+  `limpeza` (admin tirou e-mail inválido ou inativo; `PATCH /api/subscribers/:id` com
+  `unsubscribeReason: "limpeza"`). Reativar (painel ou formulário) limpa os dois. Cancelado
+  antes do campo aparece como `sem-registro` nas Métricas. Origem da inscrição guarda também
+  `utmContent` e `utmTerm`. Saldo líquido mensal: `GET /api/metrics/subscribers/monthly?months=12`
+  (entradas, saídas por motivo, saldo).
 
 ### 6.2 Públicos de um envio
 

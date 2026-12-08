@@ -20,6 +20,7 @@ async function subscribeEmail({ email, name, categories = [], source }) {
     existing.confirmedAt = new Date();
     existing.unsubscribedAt = null;
     existing.unsubscribeCampaign = null;
+    existing.unsubscribeReason = null;
     if (source) existing.source = source;
     await existing.save();
     return existing;

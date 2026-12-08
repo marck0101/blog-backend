@@ -25,6 +25,8 @@ const source = z.object({
   utmSource: cut(200).optional(),
   utmMedium: cut(200).optional(),
   utmCampaign: cut(200).optional(),
+  utmContent: cut(200).optional(),
+  utmTerm: cut(200).optional(),
 });
 
 const subscribeBody = z.object({
@@ -57,6 +59,8 @@ const updateBody = z.object({
   categories: categoryList.optional(),
   tier: tier.optional(),
   status: status.optional(),
+  // Só vale ao cancelar pelo painel: a pedido da pessoa ("painel", padrão) ou limpeza da lista
+  unsubscribeReason: z.enum(["painel", "limpeza"], { error: "Motivo inválido (painel ou limpeza)" }).optional(),
 });
 
 // Filtros da lista e da exportação CSV

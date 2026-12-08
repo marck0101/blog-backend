@@ -33,7 +33,7 @@ function cached(name, handler) {
   };
 }
 
-const { TZ } = require("../utils/dates");
+const { TZ, dayKey, startOfDay } = require("../utils/dates");
 const ratio = (a, b) => (b > 0 ? a / b : null);
 
 // Canal da visita em que a pessoa assinou: UTM manda; sem UTM, o site de origem
@@ -80,7 +80,7 @@ router.get("/overview", cached("overview", async (req, res, next) => {
       $or: [{ unsubscribedAt: { $gte: since } }, { unsubscribedAt: null, updatedAt: { $gte: since } }],
     };
 
-    const [active, members, newSubs, unsubscribed, weeklyNew, weeklyUnsub, campaigns] = await Promise.all([
+    const [active, members, newSubs, unsubscribed, weeklyNew, weeklyUnsub, campaigns, unsubReasons] = await Promise.all([
       Subscriber.countDocuments({ status: "active" }),
       Subscriber.countDocuments({ status: "active", tier: "member" }),
       Subscriber.find({ createdAt: { $gte: since } }, "source status createdAt").lean(),
@@ -95,7 +95,10 @@ router.get("/overview", cached("overview", async (req, res, next) => {
         { $group: { _id: { $dateTrunc: { date: "$at", unit: "week", timezone: TZ } }, count: { $sum: 1 } } },
       ]),
       Campaign.trackedStatsSince(since),
+      Subscriber.aggregate([{ $match: unsubInPeriod }, { $group: { _id: reasonExpr, count: { $sum: 1 } } }]),
     ]);
+    const unsubscribedByReason = Object.fromEntries(UNSUB_REASONS.map((r) => [r, 0]));
+    for (const r of unsubReasons) unsubscribedByReason[r._id] = r.count;
 
     // Semanas do período, inclusive as sem movimento
     const weekMap = new Map();
@@ -125,6 +128,11 @@ router.get("/overview", cached("overview", async (req, res, next) => {
       byUtmCampaign: countBy(
         fromForm.filter((s) => s.source?.utmCampaign),
         (s) => s.source.utmCampaign
+      ).slice(0, 10),
+      // "origem / meio" da UTM (ex.: "linkedin / social"), como no GA4
+      byUtmSourceMedium: countBy(
+        fromForm.filter((s) => s.source?.utmSource),
+        (s) => `${s.source.utmSource} / ${s.source.utmMedium || "(sem meio)"}`
       ).slice(0, 10),
       byPost: bySlug.slice(0, 10).map(({ key, count }) => {
         const post = postBySlug.get(key);
@@ -179,6 +187,7 @@ router.get("/overview", cached("overview", async (req, res, next) => {
         members,
         newSubscribers: newCount,
         unsubscribed,
+        unsubscribedByReason,
         netGrowth: newCount - unsubscribed,
         growthRate: ratio(newCount - unsubscribed, activeAtStart),
         churnRate: ratio(unsubscribed, activeAtStart),
@@ -203,6 +212,73 @@ router.get("/overview", cached("overview", async (req, res, next) => {
     next(err);
   }
 }));
+
+// Motivos de saída (Subscriber.unsubscribeReason); null = antes do campo existir
+const UNSUB_REASONS = ["email", "painel", "limpeza", "sem-registro"];
+const reasonExpr = { $ifNull: ["$unsubscribeReason", "sem-registro"] };
+
+// "AAAA-MM" dos últimos n meses (Brasília), do mais antigo ao atual
+function lastMonths(n, now = new Date()) {
+  let [y, m] = dayKey(now).split("-").map(Number);
+  const out = [];
+  for (let i = 0; i < n; i++) {
+    out.unshift(`${y}-${String(m).padStart(2, "0")}`);
+    m -= 1;
+    if (m === 0) {
+      m = 12;
+      y -= 1;
+    }
+  }
+  return out;
+}
+
+/**
+ * Saldo líquido mensal da newsletter (?months=12, até 24): por mês, quem entrou,
+ * quem saiu (por motivo) e o saldo (entradas − saídas). Mês sem movimento vem com zero.
+ */
+router.get("/subscribers/monthly", async (req, res, next) => {
+  try {
+    await connectDB();
+    const months = Math.min(24, Math.max(1, parseInt(req.query.months) || 12));
+    const keys = lastMonths(months);
+    const since = startOfDay(`${keys[0]}-01`);
+    const monthOf = (field) => ({ $dateToString: { date: field, format: "%Y-%m", timezone: TZ } });
+    const unsubDate = { $ifNull: ["$unsubscribedAt", "$updatedAt"] };
+
+    const [entries, exits] = await Promise.all([
+      Subscriber.aggregate([
+        { $match: { createdAt: { $gte: since } } },
+        { $group: { _id: monthOf("$createdAt"), count: { $sum: 1 } } },
+      ]),
+      Subscriber.aggregate([
+        {
+          $match: {
+            status: "unsubscribed",
+            $or: [{ unsubscribedAt: { $gte: since } }, { unsubscribedAt: null, updatedAt: { $gte: since } }],
+          },
+        },
+        { $group: { _id: { month: monthOf(unsubDate), reason: reasonExpr }, count: { $sum: 1 } } },
+      ]),
+    ]);
+
+    const rows = new Map(
+      keys.map((month) => [month, { month, new: 0, unsubscribed: 0, byReason: Object.fromEntries(UNSUB_REASONS.map((r) => [r, 0])), net: 0 }])
+    );
+    for (const e of entries) if (rows.has(e._id)) rows.get(e._id).new = e.count;
+    for (const x of exits) {
+      const row = rows.get(x._id.month);
+      if (!row) continue;
+      row.unsubscribed += x.count;
+      row.byReason[x._id.reason] = (row.byReason[x._id.reason] || 0) + x.count;
+    }
+    for (const row of rows.values()) row.net = row.new - row.unsubscribed;
+
+    res.set("Cache-Control", "no-store");
+    res.json({ months: [...rows.values()] });
+  } catch (err) {
+    next(err);
+  }
+});
 
 /** Detalhe de um envio: cliques por link, aberturas ao longo do tempo e automáticos descartados */
 router.get("/campaigns/:id", async (req, res, next) => {
