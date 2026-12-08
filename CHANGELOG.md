@@ -2,6 +2,13 @@
 
 Formato livre, mais recente primeiro. Mudança de regra de negócio também vai em `docs/SISTEMA.md`.
 
+## 07/12/2026 · R-EMAIL-14/15 · Resumo semanal e limite de 1 e-mail por dia
+
+- **Limite diário (R-EMAIL-14):** aviso de post e resumo respeitam 1 e-mail automático por dia por assinante. Trava atômica (`Subscriber.lastAutoEmailDay`); quem já recebeu fica `skipped` (novo status de destinatário, contado em `stats().skipped`).
+- **Modo semanal (R-EMAIL-15):** `NewsletterSettings` (`mode`: `post` | `semanal`, `digestSubject`, `digestWeekday`, `digestLinks` 2–3). `GET/PATCH /api/newsletter/settings` (admin). Padrão continua `post`: nada muda até ligar.
+- **Resumo:** `digest.service.runWeeklyDigest`, chamado pela rotina diária depois de publicar os agendados. Um por dia (`Campaign.digestKey` único), tipo de envio `digest`, links com UTM do Padrão de UTM.
+- Não precisa de variável nova. Índice novo em `campaigns` (`digestKey`, único e esparso), criado pelo Mongoose.
+
 ## 07/12/2026 · Caixa de inscrição no meio do post (configuração)
 
 - **Recurso `newsletterMidPost`** (P-20261207-08, item 1; par: blog-front): liga e desliga em Recursos. Nasce **desligado**, para o Marcos escrever a promessa antes.

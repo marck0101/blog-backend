@@ -49,6 +49,9 @@ const SubscriberSchema = new mongoose.Schema(
       default: Date.now,
     },
     unsubscribedAt: { type: Date, default: null },
+    // Dia (Brasília, AAAA-MM-DD) do último e-mail automático (aviso de post ou resumo).
+    // Trava de 1 por dia: só envia quem consegue trocar este valor para hoje.
+    lastAutoEmailDay: { type: String, default: null },
     // Envio cujo link de cancelamento foi usado
     unsubscribeCampaign: { type: mongoose.Schema.Types.ObjectId, ref: "Campaign", default: null },
 
