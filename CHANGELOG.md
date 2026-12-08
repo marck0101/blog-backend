@@ -9,6 +9,18 @@ Formato livre, mais recente primeiro. Mudança de regra de negócio também vai 
 - **Resumo:** `digest.service.runWeeklyDigest`, chamado pela rotina diária depois de publicar os agendados. Um por dia (`Campaign.digestKey` único), tipo de envio `digest`, links com UTM do Padrão de UTM.
 - Não precisa de variável nova. Índice novo em `campaigns` (`digestKey`, único e esparso), criado pelo Mongoose.
 
+## 07/12/2026 · Caixa de inscrição no meio do post (configuração)
+
+- **Recurso `newsletterMidPost`** (P-20261207-08, item 1; par: blog-front): liga e desliga em Recursos. Nasce **desligado**, para o Marcos escrever a promessa antes.
+- **Texto da caixa em `SiteSettings.newsletterBox`:**
+  - `promessa`: o que a pessoa recebe (10 a 160 caracteres);
+  - `isca` (opcional, até 120): material entregue na inscrição;
+  - `iscaUrl`: link https do material, obrigatório quando há isca.
+
+  Sem nada salvo, vale a promessa padrão.
+- **Rotas:** `GET /api/settings/features` passa a devolver também `newsletterBox` (mesma memória de 30 s e mesmo cache); `PATCH /api/settings/newsletter-box` (admin) edita o texto.
+- **Testes:** `tests/settings/newsletterBox.test.mjs`.
+
 ## 03/12/2026 · R-LIST-01 · Nome de público sem diferenciar acento
 
 - **Índice do nome dos públicos:** de `name_1` (strength 2) para `name_unico_sem_acento` (strength 1, ignora maiúsculas e acentos), com nome próprio para os dois conviverem durante a troca. A mensagem "na lixeira" usa a mesma regra.
