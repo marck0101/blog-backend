@@ -529,3 +529,96 @@ describe("R-LI-07 o painel só edita texto, imagem, comentário e liga/desliga",
     expect(cb.headers.location).toMatch(/linkedin=error/);
   });
 });
+
+describe("R-LI-08 comentário com o post recém-criado (404 na /v2)", () => {
+  /** /v2 responde 404 nas primeiras `v2Fails` chamadas e depois 201 */
+  function mockActivityLag(v2Fails, { restStatus = 403 } = {}) {
+    const calls = [];
+    let v2Calls = 0;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url, init = {}) => {
+        const u = String(url);
+        calls.push(u);
+        if (u.endsWith("/rest/posts")) return new Response("{}", { status: 201, headers: { "x-restli-id": POST_URN } });
+        if (u.includes("/v2/socialActions/")) {
+          v2Calls += 1;
+          return v2Calls <= v2Fails
+            ? new Response(JSON.stringify({ message: "Not Found" }), { status: 404 })
+            : new Response("{}", { status: 201, headers: { "x-restli-id": COMMENT_URN } });
+        }
+        if (u.includes("/rest/socialActions/"))
+          return new Response(JSON.stringify({ message: "partnerApiSocialActions.CREATE" }), { status: restStatus });
+        return new Response(new Uint8Array([1]), { status: 200 });
+      })
+    );
+    return { calls, v2: () => calls.filter((c) => c.includes("/v2/socialActions/")) };
+  }
+
+  it("404 na primeira tentativa: espera, repete na /v2 e o post fica posted", async () => {
+    vi.stubEnv("LINKEDIN_COMMENT_RETRY_MS", "0,0");
+    await connect();
+    const net = mockActivityLag(1);
+    const post = await linkedinPost();
+    await linkedin.shareArticle(post._id);
+    expect(net.v2()).toHaveLength(2);
+    expect((await reload(post)).linkedin).toMatchObject({ status: "posted", commentUrn: COMMENT_URN });
+  });
+
+  it("404 em todas as tentativas: failed com o post guardado e a mensagem das duas rotas", async () => {
+    vi.stubEnv("LINKEDIN_COMMENT_RETRY_MS", "0,0");
+    await connect();
+    const net = mockActivityLag(99);
+    const post = await linkedinPost();
+    await expect(linkedin.shareArticle(post._id)).rejects.toThrow(/v2 404.*LinkedIn 403/);
+    expect(net.v2()).toHaveLength(3);
+    expect((await reload(post)).linkedin).toMatchObject({ status: "failed", postUrn: POST_URN });
+  });
+
+  it("erro que não é 404 (ex.: 500) não espera nem repete na /v2", async () => {
+    vi.stubEnv("LINKEDIN_COMMENT_RETRY_MS", "0,0");
+    await connect();
+    const net = mockLinkedIn({ fail: { comment: 500, commentRest: 500 } });
+    const post = await linkedinPost();
+    await expect(linkedin.shareArticle(post._id)).rejects.toThrow(/Comentário recusado/);
+    expect(net.comments().filter((c) => c.url.includes("/v2/"))).toHaveLength(1);
+  });
+
+  describe("retryFailedComments (rotina diária)", () => {
+    const now = new Date();
+    const hoursAgo = (h) => new Date(now.getTime() - h * 3600000);
+
+    it("refaz só o comentário de quem falhou com o post já criado nos últimos 3 dias", async () => {
+      await connect();
+      const pendente = await linkedinPost({ status: "failed", postUrn: POST_URN, attemptedAt: hoursAgo(20) }, { slug: "pendente" });
+      const net = mockLinkedIn();
+      const result = await linkedin.retryFailedComments(now);
+      expect(result.retried).toEqual([pendente.title]);
+      expect(net.posts()).toHaveLength(0);
+      expect(net.comments()).toHaveLength(1);
+      expect((await reload(pendente)).linkedin).toMatchObject({ status: "posted", commentUrn: COMMENT_URN });
+    });
+
+    it("ignora: sem post criado, tentativa antiga (>3 dias), recém-falhado (<10 min) e já posted", async () => {
+      await connect();
+      await linkedinPost({ status: "failed", postUrn: "", attemptedAt: hoursAgo(20) }, { slug: "sem-urn" });
+      await linkedinPost({ status: "failed", postUrn: POST_URN, attemptedAt: hoursAgo(80) }, { slug: "antigo" });
+      await linkedinPost({ status: "failed", postUrn: POST_URN, attemptedAt: new Date(now.getTime() - 60000) }, { slug: "agora" });
+      await linkedinPost({ status: "posted", postUrn: POST_URN, attemptedAt: hoursAgo(20) }, { slug: "ok" });
+      const net = mockLinkedIn();
+      const result = await linkedin.retryFailedComments(now);
+      expect(result).toEqual({ retried: [], errors: [] });
+      expect(net.calls).toHaveLength(0);
+    });
+
+    it("se falhar de novo, devolve o erro e o post continua failed", async () => {
+      await connect();
+      const pendente = await linkedinPost({ status: "failed", postUrn: POST_URN, attemptedAt: hoursAgo(5) }, { slug: "de-novo" });
+      mockLinkedIn({ fail: { comment: 500, commentRest: 500 } });
+      const result = await linkedin.retryFailedComments(now);
+      expect(result.retried).toEqual([]);
+      expect(result.errors[0]).toMatch(/comentário do LinkedIn de/);
+      expect((await reload(pendente)).linkedin.status).toBe("failed");
+    });
+  });
+});

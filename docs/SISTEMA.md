@@ -581,6 +581,10 @@ Fixar o comentário **só dá pelo app do LinkedIn** (a API não permite) — fa
 - **R-LI-06** Uma conta conectada por vez; conectar de novo substitui a anterior.
 - **R-LI-07** O painel só edita texto, imagem, comentário e liga/desliga. Status, URNs e
   erros são do sistema.
+- **R-LI-08** Comentário logo depois do post: se a `/v2` responder 404 (o post ainda não está
+  disponível para comentário), espera e repete (2 s e 5 s; `LINKEDIN_COMMENT_RETRY_MS`). Se
+  mesmo assim falhar com o post já criado, a rotina diária tenta de novo **só o comentário**
+  por até 3 dias (nunca recria o post).
 
 ---
 
@@ -655,8 +659,9 @@ Arquivo: `app/routes/comment.routes.js`, `pages/Admin/Comments.jsx`, `components
 
 ## 11. Rotina diária (cron)
 
-`vercel.json` → `GET /api/cron/daily` às **12:00 UTC (9h de Brasília)**, protegida por
-`CRON_SECRET`. Código: `app/services/scheduler.service.js`.
+`vercel.json` → `GET /api/cron/daily` na hora das **12h UTC (9h de Brasília)**, protegida por
+`CRON_SECRET`. A Vercel não garante o minuto: no plano Hobby, o cron roda em qualquer momento
+dentro da hora (em 07/12/2026, às 12:53 UTC). Código: `app/services/scheduler.service.js`.
 
 1. Publica os **agendados** com `plannedAt <= agora` (mais antigos primeiro), disparando
    email e LinkedIn de cada um.
