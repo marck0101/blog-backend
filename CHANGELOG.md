@@ -2,6 +2,13 @@
 
 Formato livre, mais recente primeiro. Mudança de regra de negócio também vai em `docs/SISTEMA.md`.
 
+## 08/12/2026 · R-LI-08 · Comentário do LinkedIn com o post recém-criado
+
+- **Problema:** desde 04/12 o post saía no LinkedIn, mas o comentário com o link falhava (`/v2` 404 e `/rest` 403 `partnerApiSocialActions.CREATE`), e o post ficava sem link.
+- **Correção:** 404 na `/v2` é tratado como "post ainda não disponível": espera 2 s e 5 s e repete antes de cair na `/rest`. Esperas configuráveis em `LINKEDIN_COMMENT_RETRY_MS` (padrão `2000,5000`).
+- **Rotina diária:** `retryFailedComments` refaz só o comentário dos posts com `status: failed` e `postUrn` gravado, tentados há mais de 10 min e menos de 3 dias. Resumo ganha `linkedinComments`.
+- Não muda escopo nem conexão. Se o 404 persistir depois disso, o problema não é tempo: ver a ponte (P-20261207-07).
+
 ## 07/12/2026 · R-SUB-10 · Motivo do cancelamento e saldo mensal da newsletter
 
 - **Motivo:** `Subscriber.unsubscribeReason` (`email` | `painel` | `limpeza`). Link e botão do Gmail gravam `email`; o painel grava `painel` (ou `limpeza` se pedido no corpo). Reativar limpa.

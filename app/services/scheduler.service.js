@@ -1,7 +1,7 @@
 const BlogPost = require("../models/blogpost.model");
 const Campaign = require("../models/campaign.model");
 const { notifyNewPost, processCampaign, isMailerConfigured } = require("./campaign.service");
-const { shareArticle } = require("./linkedin.service");
+const { shareArticle, retryFailedComments } = require("./linkedin.service");
 const { runWeeklyDigest } = require("./digest.service");
 const { collectAlerts, sendAlerts } = require("./alerts.service");
 const { pingPost } = require("./indexnow.service");
@@ -53,6 +53,16 @@ async function runDailyJobs(now = new Date()) {
           }),
       pingPost(post),
     ]);
+  }
+
+  // 1a. Comentário do LinkedIn que falhou com o post já no ar (últimos 3 dias):
+  // tenta de novo só o comentário. Nunca cria post novo no LinkedIn.
+  try {
+    const comments = await retryFailedComments(now);
+    summary.linkedinComments = comments.retried;
+    summary.errors.push(...comments.errors);
+  } catch (err) {
+    summary.errors.push(`LinkedIn (novas tentativas de comentário): ${err.message}`);
   }
 
   // 1b. Resumo semanal da newsletter (só no modo "semanal" e no dia escolhido).
