@@ -659,8 +659,9 @@ Arquivo: `app/routes/comment.routes.js`, `pages/Admin/Comments.jsx`, `components
 
 ## 11. Rotina diária (cron)
 
-`vercel.json` → `GET /api/cron/daily` às **12:00 UTC (9h de Brasília)**, protegida por
-`CRON_SECRET`. Código: `app/services/scheduler.service.js`.
+`vercel.json` → `GET /api/cron/daily` na hora das **12h UTC (9h de Brasília)**, protegida por
+`CRON_SECRET`. A Vercel não garante o minuto: no plano Hobby, o cron roda em qualquer momento
+dentro da hora (em 07/12/2026, às 12:53 UTC). Código: `app/services/scheduler.service.js`.
 
 1. Publica os **agendados** com `plannedAt <= agora` (mais antigos primeiro), disparando
    email e LinkedIn de cada um.
