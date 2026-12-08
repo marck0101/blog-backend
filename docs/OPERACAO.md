@@ -21,8 +21,9 @@ nessa ordem, com o CHANGELOG resolvido (as duas seções ficam) e o #89 vindo do
    Se andou, mescle a `main` no trem antes.
 2. Abra um PR de `trem/merges-2026-12-07` para a `main` e mescle com **"Create a merge commit"**
    (não "Squash" nem "Rebase"): assim o GitHub marca os PRs #88 a #93 como mesclados.
-3. Push na `main` publica a API na Vercel. **Não publique entre 08:45 e 09:15:** o cron diário
-   (`/api/cron/daily`, 12:00 UTC) publica os agendados e dispara e-mail e LinkedIn nessa hora. Confira `curl https://api.blog.marck0101.com.br/api/health`.
+3. Push na `main` publica a API na Vercel. **Não publique entre 08:45 e 10:05:** o cron diário
+   (`/api/cron/daily`, `0 12 * * *` UTC) publica os agendados e dispara e-mail e LinkedIn. A Vercel roda o cron
+   em qualquer minuto dentro da hora (em 07/12, às 09:53 de Brasília). Confira `curl https://api.blog.marck0101.com.br/api/health`.
 4. **Depois** que a API responder, siga para o blog-front (a tabela do editor, front #74, depende
    do sanitizador do #90 aqui).
 
