@@ -10,6 +10,25 @@ Formato livre, mais recente primeiro. Mudança de regra de negócio também vai 
 - **Saldo mensal:** `GET /api/metrics/subscribers/monthly?months=12` (1 a 24): por mês, entradas, saídas por motivo e saldo líquido.
 - Sem migração: cadastros antigos ficam com motivo `null` (aparece como `sem-registro`).
 
+## 07/12/2026 · R-EMAIL-14/15 · Resumo semanal e limite de 1 e-mail por dia
+
+- **Limite diário (R-EMAIL-14):** aviso de post e resumo respeitam 1 e-mail automático por dia por assinante. Trava atômica (`Subscriber.lastAutoEmailDay`); quem já recebeu fica `skipped` (novo status de destinatário, contado em `stats().skipped`).
+- **Modo semanal (R-EMAIL-15):** `NewsletterSettings` (`mode`: `post` | `semanal`, `digestSubject`, `digestWeekday`, `digestLinks` 2–3). `GET/PATCH /api/newsletter/settings` (admin). Padrão continua `post`: nada muda até ligar.
+- **Resumo:** `digest.service.runWeeklyDigest`, chamado pela rotina diária depois de publicar os agendados. Um por dia (`Campaign.digestKey` único), tipo de envio `digest`, links com UTM do Padrão de UTM.
+- Não precisa de variável nova. Índice novo em `campaigns` (`digestKey`, único e esparso), criado pelo Mongoose.
+
+## 07/12/2026 · Caixa de inscrição no meio do post (configuração)
+
+- **Recurso `newsletterMidPost`** (P-20261207-08, item 1; par: blog-front): liga e desliga em Recursos. Nasce **desligado**, para o Marcos escrever a promessa antes.
+- **Texto da caixa em `SiteSettings.newsletterBox`:**
+  - `promessa`: o que a pessoa recebe (10 a 160 caracteres);
+  - `isca` (opcional, até 120): material entregue na inscrição;
+  - `iscaUrl`: link https do material, obrigatório quando há isca.
+
+  Sem nada salvo, vale a promessa padrão.
+- **Rotas:** `GET /api/settings/features` passa a devolver também `newsletterBox` (mesma memória de 30 s e mesmo cache); `PATCH /api/settings/newsletter-box` (admin) edita o texto.
+- **Testes:** `tests/settings/newsletterBox.test.mjs`.
+
 ## 03/12/2026 · R-LIST-01 · Nome de público sem diferenciar acento
 
 - **Índice do nome dos públicos:** de `name_1` (strength 2) para `name_unico_sem_acento` (strength 1, ignora maiúsculas e acentos), com nome próprio para os dois conviverem durante a troca. A mensagem "na lixeira" usa a mesma regra.

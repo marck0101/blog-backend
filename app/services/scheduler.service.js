@@ -2,6 +2,7 @@ const BlogPost = require("../models/blogpost.model");
 const Campaign = require("../models/campaign.model");
 const { notifyNewPost, processCampaign, isMailerConfigured } = require("./campaign.service");
 const { shareArticle } = require("./linkedin.service");
+const { runWeeklyDigest } = require("./digest.service");
 const { collectAlerts, sendAlerts } = require("./alerts.service");
 const { pingPost } = require("./indexnow.service");
 const { collectPerformance } = require("./google/collect");
@@ -52,6 +53,15 @@ async function runDailyJobs(now = new Date()) {
           }),
       pingPost(post),
     ]);
+  }
+
+  // 1b. Resumo semanal da newsletter (só no modo "semanal" e no dia escolhido).
+  // Depois da publicação, para o post agendado para hoje já entrar no resumo.
+  try {
+    summary.digest = (await runWeeklyDigest(now)).status;
+  } catch (err) {
+    summary.digest = "falhou";
+    summary.errors.push(`resumo semanal: ${err.message}`);
   }
 
   if (isMailerConfigured()) {

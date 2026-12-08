@@ -15,6 +15,18 @@ const SiteSettingsSchema = new mongoose.Schema(
     cockpitMetaMensal: { type: Number, min: 0, max: 100000000 },
     // Metas semanais do placar (chave do número -> meta). Sem valor: sem meta.
     cockpitPlacarMetas: { type: Map, of: Number, default: undefined },
+    // Caixa de inscrição no meio do post (recurso newsletterMidPost). Texto editável em Recursos.
+    newsletterBox: {
+      type: new mongoose.Schema(
+        {
+          promessa: { type: String, trim: true, maxlength: 160 },
+          isca: { type: String, trim: true, maxlength: 120 },
+          iscaUrl: { type: String, trim: true, maxlength: 500 },
+        },
+        { _id: false }
+      ),
+      default: undefined,
+    },
     updatedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
   },
   { timestamps: true }

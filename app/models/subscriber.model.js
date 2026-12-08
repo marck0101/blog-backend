@@ -52,6 +52,9 @@ const SubscriberSchema = new mongoose.Schema(
     // Por onde saiu: "email" (link ou botão do Gmail), "painel" (admin a pedido) ou
     // "limpeza" (admin tirou e-mail inválido/inativo). null = antes deste campo existir.
     unsubscribeReason: { type: String, enum: ["email", "painel", "limpeza", null], default: null },
+    // Dia (Brasília, AAAA-MM-DD) do último e-mail automático (aviso de post ou resumo).
+    // Trava de 1 por dia: só envia quem consegue trocar este valor para hoje.
+    lastAutoEmailDay: { type: String, default: null },
     // Envio cujo link de cancelamento foi usado
     unsubscribeCampaign: { type: mongoose.Schema.Types.ObjectId, ref: "Campaign", default: null },
 

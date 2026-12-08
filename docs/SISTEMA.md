@@ -460,6 +460,16 @@ Na seção "Email" do editor:
   Gmail/Yahoo, RFC 8058). Cancelar pelo link de um envio atribui a saída àquele envio.
 - **R-EMAIL-13** Conteúdo para membros (`audience.type = members`) ganha selo de conteúdo
   exclusivo no template.
+- **R-EMAIL-14** No máximo **1 e-mail automático por dia** por assinante (aviso de post e
+  resumo semanal; dia de Brasília). Trava atômica em `Subscriber.lastAutoEmailDay`: quem já
+  recebeu hoje fica como `skipped` no envio. Envio que falha devolve a vaga. Envio manual
+  (`custom`) não usa nem respeita a trava.
+- **R-EMAIL-15** Modo da newsletter (`NewsletterSettings`, painel em `/api/newsletter/settings`):
+  `post` (padrão, um aviso por post) ou `semanal` (nenhum aviso por post; um resumo no dia da
+  semana escolhido, dentro da rotina diária). O resumo leva 2 ou 3 posts publicados desde o
+  último resumo (só 1 novo: completa com o anterior; nenhum novo: não envia), assunto editável
+  (`{titulo}` = título do primeiro post) e UTM `newsletter / email / newsletter-semana-AAAA-MM-DD /
+  link-N`. Um resumo por dia: `digestKey` único no banco.
 
 ### 5.3 Rastreio: o que conta
 

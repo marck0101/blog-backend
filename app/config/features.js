@@ -13,6 +13,7 @@ const FEATURES = {
   suggestions: true, // Caixinha de sugestões dos leitores (/sugestoes e o link no rodapé)
   paths: true, // Leitura em caminhos: posts com escolhas mostram um caminho por vez (P-28)
   polls: true, // Enquetes anônimas de 1 clique dentro dos posts
+  newsletterMidPost: false, // Caixa de inscrição no meio do post (depois da Resposta direta). Nasce desligada: ligar depois de escrever a promessa
   adminTutorial: false, // Modo tutorial do painel (global): menu em grupos com descrição, "?" e Comece aqui. Desligado = painel clássico
 };
 
