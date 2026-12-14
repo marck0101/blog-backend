@@ -2,6 +2,12 @@
 
 Formato livre, mais recente primeiro. Mudança de regra de negócio também vai em `docs/SISTEMA.md`.
 
+## 14/12/2026 · P-20261214-39 · links internos, "quem escreve" e FAQ
+
+- Links internos no corpo de 8 posts (só `content.html`, sem mudar o sentido): Embedding em Dashboards com IA, Fred Brooks e De dev a gestor; Calendário/lixeira/newsletter em SSR/SSG/SPA, Perguntas sobre blogs e QA; Do zero ao ar em QA, Monólito e Blog rápido e seguro. Os arquivos aqui NÃO chegam ao banco sozinhos: aplicar com `scripts/update-published.js` (dry run primeiro).
+- FAQ "Quem escreve os artigos?" (`app/config/siteFaq.js`): "gestor de tráfego com base em desenvolvimento, de Santa Rosa/RS". `FAQ_HASH` atualizado em `tests/site/faq.test.mjs` (e no front). Linha de abertura do `/llms-full.txt` (`llms.service.js`): "gestor de tráfego e desenvolvedor".
+- Fixar na vitrine Embedding e Do zero ao ar é ação do painel (dado `pinnedOrder` no banco; não há config em código). Ver instruções no relatório da sprint.
+
 ## 14/12/2026 · Posts publicados ainda não conferidos no Search Console
 
 - **Campo `searchConsoleConferidoEm`** no post (`null` = não conferido). Só rota própria grava; o `PUT /api/posts/:id` descarta.

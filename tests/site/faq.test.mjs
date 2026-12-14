@@ -8,7 +8,7 @@ const { BLOG_FAQ, SEASONS_FAQ } = require("../../app/config/siteFaq");
 
 // Hash do conteúdo do FAQ. O MESMO valor está em src/seo/site.test.js do front (blog-front):
 // mudou o texto, atualize a reserva do front e este hash nos dois repositórios.
-export const FAQ_HASH = "d0691d37ae41d34cac632e82a1442637cab7ab6b05d1f388aeefe462a332d1d5";
+export const FAQ_HASH = "74c47403de0c02a279bb1d15d8904603c97293bc7a606c3b31578eeade2223d1";
 const hashOf = (blog, seasons) => createHash("sha256").update(JSON.stringify({ blog, seasons })).digest("hex");
 
 describe("GET /api/site/faq (OPS-01: fonte única do FAQ)", () => {

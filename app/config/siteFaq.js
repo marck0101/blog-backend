@@ -11,7 +11,7 @@ module.exports = {
     },
     {
       "question": "Quem escreve os artigos?",
-      "answer": "Marcos Henrique Corrêa, desenvolvedor full stack e gestor de tráfego. Ele entrou no marketing como dev e hoje combina as duas áreas: estratégia de mídia paga e implementação técnica de rastreamento, dashboards e sistemas."
+      "answer": "Marcos Henrique Corrêa, gestor de tráfego com base em desenvolvimento, de Santa Rosa/RS. Ele entrou no marketing como dev e hoje combina as duas áreas: estratégia de mídia paga e implementação técnica de rastreamento, dashboards e sistemas."
     },
     {
       "question": "O que são as seasons do blog?",
