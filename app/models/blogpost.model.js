@@ -167,6 +167,9 @@ const BlogPostSchema = new mongoose.Schema(
     // FAQ). Na primeira publicação vale publishedAt. Não confundir com updatedAt, que
     // muda em qualquer gravação. Alimenta o lastmod do sitemap (app/utils/contentDate.js).
     contentUpdatedAt: { type: Date, default: null },
+    // Quando o Marcos conferiu o post no Search Console (inspeção de URL / indexação).
+    // null = ainda não conferido. Só o painel grava (rota própria), nunca o PUT do post.
+    searchConsoleConferidoEm: { type: Date, default: null },
 
     // Post no LinkedIn (perfil pessoal), preparado junto com o artigo.
     // Sai na publicação: texto + imagem próprios, link do artigo no 1º comentário.

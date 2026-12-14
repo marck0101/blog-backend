@@ -8,7 +8,8 @@ const showcase = require("../controllers/posts/post.showcase.controller");
 const auth = require("../middlewares/auth.middleware");
 const { requireAllowedOrigin } = require("../middlewares/auth.middleware");
 const { validate } = require("../validation/validate");
-const { postBody, pinnedBody, highlightBody, removeImageBody, engageBody } = require("../validation/posts.schemas");
+const { postBody, pinnedBody, highlightBody, removeImageBody, engageBody, searchConsoleBody, postIdParams } = require("../validation/posts.schemas");
+const searchConsole = require("../controllers/posts/post.searchConsole.controller");
 
 /**
  * ================= BLOG PÚBLICO =================
@@ -36,6 +37,8 @@ router.get("/heatmap", auth, adminPosts.heatmap);
 router.get("/today-planned", auth, adminPosts.todayPlanned);
 router.get("/showcase", auth, showcase.showcase);
 router.get("/tags", auth, adminPosts.tags);
+router.get("/search-console/pendentes", auth, searchConsole.pendentes);
+router.patch("/:id/search-console", auth, validate({ params: postIdParams, body: searchConsoleBody }), searchConsole.marcar);
 router.put("/showcase/pinned", auth, validate({ body: pinnedBody }), showcase.setPinned);
 router.patch("/:id/highlight", auth, validate({ body: highlightBody }), showcase.setHighlight);
 

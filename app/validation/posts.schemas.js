@@ -94,4 +94,8 @@ const engageBody = z.object({
   channel: text(30).optional(),
 });
 
-module.exports = { postBody, pinnedBody, highlightBody, removeImageBody, engageBody };
+// Marcar/desmarcar o post como conferido no Search Console (padrão: conferido)
+const searchConsoleBody = z.object({ conferido: z.boolean().optional() });
+const postIdParams = z.object({ id });
+
+module.exports = { postBody, pinnedBody, highlightBody, removeImageBody, engageBody, searchConsoleBody, postIdParams };
