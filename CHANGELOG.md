@@ -36,6 +36,11 @@ Formato livre, mais recente primeiro. Mudança de regra de negócio também vai 
 - **Rotas:** `GET /api/settings/features` passa a devolver também `newsletterBox` (mesma memória de 30 s e mesmo cache); `PATCH /api/settings/newsletter-box` (admin) edita o texto.
 - **Testes:** `tests/settings/newsletterBox.test.mjs`.
 
+## 05/12/2026 · Tabela no texto do post sem style
+
+- **Sanitização da tabela** (P-20261203-06; par: blog-front, editor com TipTap Table): `table`, `thead`, `tbody`, `tr`, `th` e `td` continuam aceitas, agora **sem `style`**. O TipTap grava largura de coluna e `min-width`, mas o visual do post publicado vem do CSS do front.
+- A célula guarda só `colspan`/`rowspan` (de 1 a 99) e o `th` guarda `scope`. `colgroup`/`col` saem: o editor os recria ao abrir.
+- Testes em `tests/security/sanitize-html.test.mjs`: HTML do TipTap, tabela escrita à mão, ataques e ida e volta pela API.
 ## 06/12/2026 · SEG-BB-01/02 · Limite de tentativas atômico e por conta no 2FA
 
 - **Rajada simultânea:** login, esqueci a senha e 2º fator conferiam o contador (`blockedFor`) e só somavam depois (`hit`). Pedidos ao mesmo tempo liam o contador antes de qualquer soma e passavam todos (30 senhas erradas simultâneas eram todas conferidas). Agora cada tentativa soma primeiro e só passa quem ficou dentro do limite (`limiter.consume`, uma atualização só no banco). O `hit` usa a mesma operação (o upsert em duas etapas podia voltar o contador a 1).

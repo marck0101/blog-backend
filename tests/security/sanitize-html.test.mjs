@@ -178,3 +178,56 @@ describe("sanitizeHtml: avisos do sanitize-html 2.17", () => {
     expect(out).not.toMatch(/onerror|javascript:|<meta|<noscript|<svg|<textarea/i);
   });
 });
+
+// P-20261203-06 (Sprint 03): tabela do editor (TipTap Table) e dos imports
+describe("sanitizeHtml: tabela", () => {
+  // O que o TipTap grava: style de largura na tabela, colgroup/col e colspan/rowspan em toda célula
+  const tiptap =
+    '<table style="min-width: 75px"><colgroup><col style="min-width: 25px"><col style="min-width: 25px"></colgroup><tbody>' +
+    '<tr><th colspan="1" rowspan="1"><p>Faixa</p></th><th colspan="2" rowspan="1"><p>Tokens por mês</p></th></tr>' +
+    '<tr><td colspan="1" rowspan="1"><p>Pequena</p></td><td colspan="1" rowspan="1"><p>até 1 milhão</p></td><td colspan="1" rowspan="1"><p><strong>uso</strong></p></td></tr>' +
+    "</tbody></table>";
+
+  it("mantém linhas, colunas, cabeçalho e mesclagem; tira style e colgroup", () => {
+    const clean = sanitizeHtml(tiptap);
+    expect(clean).toBe(
+      "<table><tbody>" +
+        '<tr><th colspan="1" rowspan="1"><p>Faixa</p></th><th colspan="2" rowspan="1"><p>Tokens por mês</p></th></tr>' +
+        '<tr><td colspan="1" rowspan="1"><p>Pequena</p></td><td colspan="1" rowspan="1"><p>até 1 milhão</p></td><td colspan="1" rowspan="1"><p><strong>uso</strong></p></td></tr>' +
+        "</tbody></table>"
+    );
+    expect(sanitizeHtml(clean)).toBe(clean);
+  });
+
+  it("tabela escrita à mão (thead/tbody, th com scope) passa igual", () => {
+    const html = '<table><thead><tr><th scope="col">A</th><th scope="row">B</th></tr></thead><tbody><tr><td>1</td><td>2</td></tr></tbody></table>';
+    expect(sanitizeHtml(html)).toBe(html);
+  });
+
+  it.each([
+    ["style em qualquer tag da tabela", '<table style="background:url(https://evil.example)"><tbody style="color:red"><tr style="x"><td style="text-align:center">a</td></tr></tbody></table>'],
+    ["evento", '<table onclick="alert(1)"><tr><td onmouseover="alert(1)">a</td></tr></table>'],
+    ["colspan inválido", '<table><tr><td colspan="0">a</td><td colspan="100">b</td><td rowspan="1;x">c</td></tr></table>'],
+    ["scope inválido ou em td", '<table><tr><th scope="x&quot;y">a</th><td scope="col">b</td></tr></table>'],
+    ["atributos de layout antigos", '<table border="1" width="100%" class="x" id="t"><tr><td width="50" class="y" align="center">a</td></tr></table>'],
+  ])("tira %s", (_, html) => {
+    const clean = sanitizeHtml(html);
+    expect(clean).not.toMatch(/style=|on\w+=|evil|alert|colspan="(0|100)"|rowspan="1;|scope="x|<td scope|border=|width=|class=|id=|align=/);
+    expect(clean).toMatch(/<table>/);
+  });
+
+  it("a API guarda a tabela do editor sem style", async () => {
+    const admin = await asAdmin();
+    const created = await admin.post("/api/posts").send({ title: "Tabela", category: "design", content: tiptap });
+    expect(created.status).toBe(201);
+    const saved = await models.BlogPost.findById(created.body._id).lean();
+    expect(saved.content).toBe(sanitizeHtml(tiptap));
+    expect(saved.content).toContain('<th colspan="2" rowspan="1"><p>Tokens por mês</p></th>');
+    expect(saved.content).not.toContain("style=");
+
+    // Abrir e salvar de novo pelo painel não muda nada
+    const again = await admin.put(`/api/posts/${created.body._id}`).send({ content: saved.content });
+    expect(again.status).toBe(200);
+    expect((await models.BlogPost.findById(created.body._id).lean()).content).toBe(saved.content);
+  });
+});
