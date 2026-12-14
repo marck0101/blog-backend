@@ -200,14 +200,22 @@ function postUrl(postUrn) {
   return postUrn ? `https://www.linkedin.com/feed/update/${postUrn}/` : null;
 }
 
-// Comentário como membro: a rota versionada (/rest/socialActions) é só para
-// parceiros aprovados (403 partnerApiSocialActions); com "Share on LinkedIn"
-// vale a /v2, sem LinkedIn-Version. A /rest fica como segunda tentativa.
-async function createComment(account, postUrn, text) {
-  const path = `/socialActions/${encodeURIComponent(postUrn)}/comments`;
-  const body = { actor: account.personUrn, object: postUrn, message: { text } };
+// Esperas antes de repetir o comentário na /v2 quando ela responde 404: logo
+// depois de criado, o post às vezes ainda não "existe" como activity para a
+// /v2 (desde 04/12/2026 o comentário falhava assim, com o post já no ar).
+// LINKEDIN_COMMENT_RETRY_MS="2000,5000" muda as esperas (os testes usam 0).
+function commentRetryDelays() {
+  const raw = process.env.LINKEDIN_COMMENT_RETRY_MS ?? "2000,5000";
+  return raw
+    .split(",")
+    .map((s) => Number(s.trim()))
+    .filter((n) => Number.isFinite(n) && n >= 0);
+}
 
-  const res = await fetch(`${API}/v2${path}`, {
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+async function postV2Comment(account, path, body) {
+  return fetch(`${API}/v2${path}`, {
     method: "POST",
     headers: {
       Authorization: `Bearer ${account.accessToken}`,
@@ -217,6 +225,22 @@ async function createComment(account, postUrn, text) {
     body: JSON.stringify(body),
     signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
   });
+}
+
+// Comentário como membro: a rota versionada (/rest/socialActions) é só para
+// parceiros aprovados (403 partnerApiSocialActions); com "Share on LinkedIn"
+// vale a /v2, sem LinkedIn-Version. A /rest fica como segunda tentativa.
+async function createComment(account, postUrn, text) {
+  const path = `/socialActions/${encodeURIComponent(postUrn)}/comments`;
+  const body = { actor: account.personUrn, object: postUrn, message: { text } };
+
+  let res = await postV2Comment(account, path, body);
+  // 404 = post ainda não disponível para comentário; espera e tenta de novo
+  for (const delay of commentRetryDelays()) {
+    if (res.status !== 404) break;
+    await wait(delay);
+    res = await postV2Comment(account, path, body);
+  }
   if (res.ok) {
     const created = await res.json().catch(() => ({}));
     return res.headers.get("x-restli-id") || created.$URN || created.id || "created";
@@ -321,6 +345,41 @@ async function retryShare(postId, { force = false } = {}) {
   return shareArticle(postId);
 }
 
+// Janela da nova tentativa automática do comentário (rotina diária)
+const COMMENT_RETRY_WINDOW_MS = 3 * 86400000;
+
+/**
+ * Rotina diária: o post saiu no LinkedIn, mas o comentário com o link falhou.
+ * Tenta de novo só o comentário (shareArticle não recria o post quando há
+ * postUrn), para tentativas dos últimos 3 dias. Nunca cria post novo.
+ */
+async function retryFailedComments(now = new Date()) {
+  const pending = await BlogPost.find({
+    published: true,
+    deletedAt: null,
+    "linkedin.enabled": true,
+    "linkedin.status": "failed",
+    "linkedin.postUrn": { $nin: [null, ""] },
+    // fora os que acabaram de falhar nesta mesma rodada (menos de 10 min)
+    "linkedin.attemptedAt": {
+      $gte: new Date(now.getTime() - COMMENT_RETRY_WINDOW_MS),
+      $lte: new Date(now.getTime() - 10 * 60 * 1000),
+    },
+  })
+    .select("_id title")
+    .lean();
+
+  const result = { retried: [], errors: [] };
+  for (const post of pending) {
+    try {
+      if (await shareArticle(post._id)) result.retried.push(post.title);
+    } catch (err) {
+      result.errors.push(`comentário do LinkedIn de "${post.title}": ${err.message}`);
+    }
+  }
+  return result;
+}
+
 // Falha no LinkedIn não pode impedir a publicação nem o email
 async function safeShareArticle(post) {
   if (!post?.linkedin?.enabled) return;
@@ -341,6 +400,7 @@ module.exports = {
   shareArticle,
   safeShareArticle,
   retryShare,
+  retryFailedComments,
   postUrl,
   commentText,
   toLittleText,
