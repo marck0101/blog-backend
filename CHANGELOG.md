@@ -36,6 +36,11 @@ Formato livre, mais recente primeiro. Mudança de regra de negócio também vai 
 - **Rotas:** `GET /api/settings/features` passa a devolver também `newsletterBox` (mesma memória de 30 s e mesmo cache); `PATCH /api/settings/newsletter-box` (admin) edita o texto.
 - **Testes:** `tests/settings/newsletterBox.test.mjs`.
 
+## 06/12/2026 · SEG-BB-01/02 · Limite de tentativas atômico e por conta no 2FA
+
+- **Rajada simultânea:** login, esqueci a senha e 2º fator conferiam o contador (`blockedFor`) e só somavam depois (`hit`). Pedidos ao mesmo tempo liam o contador antes de qualquer soma e passavam todos (30 senhas erradas simultâneas eram todas conferidas). Agora cada tentativa soma primeiro e só passa quem ficou dentro do limite (`limiter.consume`, uma atualização só no banco). O `hit` usa a mesma operação (o upsert em duas etapas podia voltar o contador a 1).
+- **2º fator por conta:** além de 5 por IP, no máximo 10 códigos por conta a cada 15 min (`mfa-conta`, chave em HMAC como a do IP). Trocar de IP não zera mais. Código certo zera os dois contadores.
+- **Testes:** `tests/security/ratelimit-atomico.test.mjs`.
 ## 06/12/2026 · SEG-BB-06/07 · Segredo do cron e state do LinkedIn
 
 - **Cron (`/api/cron/daily`):** o `CRON_SECRET` passa a ser comparado em tempo constante (`crypto.timingSafeEqual`), como o `pullAuth` do `/api/r`. O `!==` parava no primeiro caractere diferente.
