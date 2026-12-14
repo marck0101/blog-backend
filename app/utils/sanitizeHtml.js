@@ -2,7 +2,7 @@ const sanitize = require("sanitize-html");
 
 // HTML de post e de envio: só o que o editor (TipTap) e os imports de
 // content/ produzem. Script, eventos (onerror=…), iframe, formulário e
-// javascript: somem. Se o editor ganhar um recurso novo (tabela, vídeo…), a
+// javascript: somem. Se o editor ganhar um recurso novo (vídeo…), a
 // tag entra aqui, com teste em tests/security/sanitize-html.test.mjs.
 // Leitura em caminhos: id e data-path-* só com [a-z0-9-]{1,40}; o resto some
 const PATH_VALUE = /^[a-z0-9-]{1,40}$/;
@@ -11,6 +11,22 @@ const keepPathAttrs = (names) => (tagName, attribs) => {
     if (name in attribs && !PATH_VALUE.test(attribs[name])) delete attribs[name];
   }
   return { tagName, attribs };
+};
+// Tabela (P-20261203-06): sem style (o TipTap grava min-width/largura de
+// coluna; o estilo do post publicado vem do CSS do front). Célula guarda só
+// mesclagem (colspan/rowspan de 1 a 99) e o scope do cabeçalho.
+const SPAN_VALUE = /^[1-9]\d?$/;
+const SCOPE_VALUE = /^(col|row|colgroup|rowgroup)$/;
+const TABLE_TAGS = ["table", "thead", "tbody", "tr", "th", "td"];
+const tableTag = (tagName, attribs) => {
+  const kept = {};
+  if (tagName === "th" || tagName === "td") {
+    for (const name of ["colspan", "rowspan"]) {
+      if (typeof attribs[name] === "string" && SPAN_VALUE.test(attribs[name])) kept[name] = attribs[name];
+    }
+    if (tagName === "th" && typeof attribs.scope === "string" && SCOPE_VALUE.test(attribs.scope)) kept.scope = attribs.scope;
+  }
+  return { tagName, attribs: kept };
 };
 // Enquete (R-POLL-04): marcador <div data-poll="chave"></div> (ver o div em transformTags)
 const POLL_KEY = /^[a-z0-9-]{3,60}$/;
@@ -35,6 +51,8 @@ const OPTIONS = {
     div: ["data-poll", "data-path-choice", "data-path-step"],
     h2: ["id"],
     h3: ["id"],
+    th: ["colspan", "rowspan", "scope"],
+    td: ["colspan", "rowspan"],
     "*": ["style"],
   },
   // style só com o que o editor usa: alinhamento e tamanho de imagem
@@ -52,6 +70,7 @@ const OPTIONS = {
   allowProtocolRelative: false,
   // Link que abre em outra aba não dá acesso à página do blog (window.opener)
   transformTags: {
+    ...Object.fromEntries(TABLE_TAGS.map((tag) => [tag, tableTag])),
     section: keepPathAttrs(["id", "data-path", "data-path-branch", "data-path-end"]),
     // div só sobrevive como marcador de enquete (data-poll) ou como escolha/passo
     // da leitura em caminhos; qualquer outro div perde a tag e o texto fica
