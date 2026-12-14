@@ -83,6 +83,18 @@ describe("publica os agendados vencidos", () => {
     expect(summary.linkedin).not.toContain("Com LinkedIn");
   });
 
+  it("comentário do LinkedIn que falhou ontem com o post no ar: a rotina tenta de novo (sem conta, vai para erros)", async () => {
+    await createPost({
+      title: "Comentário pendente",
+      status: "published",
+      published: true,
+      linkedin: { enabled: true, text: "x", status: "failed", postUrn: "urn:li:share:1", attemptedAt: ago(DAY / 2) },
+    });
+    const summary = await runDailyJobs();
+    expect(summary.linkedinComments).toEqual([]);
+    expect(summary.errors.some((e) => e.includes('comentário do LinkedIn de "Comentário pendente"'))).toBe(true);
+  });
+
   it("pela rota do cron: publica e devolve o resumo", async () => {
     await createPost({ title: "Pela rota", status: "planned", plannedAt: ago(DAY) });
     const res = await api().get("/api/cron/daily").set("Authorization", "Bearer cron-de-teste");

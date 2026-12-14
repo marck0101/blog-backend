@@ -2,6 +2,40 @@
 
 Formato livre, mais recente primeiro. Mudança de regra de negócio também vai em `docs/SISTEMA.md`.
 
+## 08/12/2026 · R-LI-08 · Comentário do LinkedIn com o post recém-criado
+
+- **Problema:** desde 04/12 o post saía no LinkedIn, mas o comentário com o link falhava (`/v2` 404 e `/rest` 403 `partnerApiSocialActions.CREATE`), e o post ficava sem link.
+- **Correção:** 404 na `/v2` é tratado como "post ainda não disponível": espera 2 s e 5 s e repete antes de cair na `/rest`. Esperas configuráveis em `LINKEDIN_COMMENT_RETRY_MS` (padrão `2000,5000`).
+- **Rotina diária:** `retryFailedComments` refaz só o comentário dos posts com `status: failed` e `postUrn` gravado, tentados há mais de 10 min e menos de 3 dias. Resumo ganha `linkedinComments`.
+- Não muda escopo nem conexão. Se o 404 persistir depois disso, o problema não é tempo: ver a ponte (P-20261207-07).
+
+## 07/12/2026 · R-SUB-10 · Motivo do cancelamento e saldo mensal da newsletter
+
+- **Motivo:** `Subscriber.unsubscribeReason` (`email` | `painel` | `limpeza`). Link e botão do Gmail gravam `email`; o painel grava `painel` (ou `limpeza` se pedido no corpo). Reativar limpa.
+- **Correção:** cancelar pelo painel não gravava `unsubscribedAt`; a saída só aparecia nas Métricas pela data de alteração. Agora grava a data na troca de status (e não mexe se já estava cancelado).
+- **Origem:** a inscrição aceita `utmContent` e `utmTerm`. Métricas (`/overview`) ganham `sources.byUtmSourceMedium` e `audience.unsubscribedByReason`.
+- **Saldo mensal:** `GET /api/metrics/subscribers/monthly?months=12` (1 a 24): por mês, entradas, saídas por motivo e saldo líquido.
+- Sem migração: cadastros antigos ficam com motivo `null` (aparece como `sem-registro`).
+
+## 07/12/2026 · R-EMAIL-14/15 · Resumo semanal e limite de 1 e-mail por dia
+
+- **Limite diário (R-EMAIL-14):** aviso de post e resumo respeitam 1 e-mail automático por dia por assinante. Trava atômica (`Subscriber.lastAutoEmailDay`); quem já recebeu fica `skipped` (novo status de destinatário, contado em `stats().skipped`).
+- **Modo semanal (R-EMAIL-15):** `NewsletterSettings` (`mode`: `post` | `semanal`, `digestSubject`, `digestWeekday`, `digestLinks` 2–3). `GET/PATCH /api/newsletter/settings` (admin). Padrão continua `post`: nada muda até ligar.
+- **Resumo:** `digest.service.runWeeklyDigest`, chamado pela rotina diária depois de publicar os agendados. Um por dia (`Campaign.digestKey` único), tipo de envio `digest`, links com UTM do Padrão de UTM.
+- Não precisa de variável nova. Índice novo em `campaigns` (`digestKey`, único e esparso), criado pelo Mongoose.
+
+## 07/12/2026 · Caixa de inscrição no meio do post (configuração)
+
+- **Recurso `newsletterMidPost`** (P-20261207-08, item 1; par: blog-front): liga e desliga em Recursos. Nasce **desligado**, para o Marcos escrever a promessa antes.
+- **Texto da caixa em `SiteSettings.newsletterBox`:**
+  - `promessa`: o que a pessoa recebe (10 a 160 caracteres);
+  - `isca` (opcional, até 120): material entregue na inscrição;
+  - `iscaUrl`: link https do material, obrigatório quando há isca.
+
+  Sem nada salvo, vale a promessa padrão.
+- **Rotas:** `GET /api/settings/features` passa a devolver também `newsletterBox` (mesma memória de 30 s e mesmo cache); `PATCH /api/settings/newsletter-box` (admin) edita o texto.
+- **Testes:** `tests/settings/newsletterBox.test.mjs`.
+
 ## 07/12/2026 · Índice duplicado do assinante
 
 - `Subscriber`: sai o `schema.index({ email: 1 })`, repetido com o `unique: true` do campo. Acaba o aviso "Duplicate schema index" do Mongoose; o índice único `email_1` no banco não muda.

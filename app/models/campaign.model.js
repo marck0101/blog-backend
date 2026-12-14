@@ -8,7 +8,8 @@ const RecipientSchema = new mongoose.Schema(
     email: { type: String, required: true },
     status: {
       type: String,
-      enum: ["pending", "sent", "failed"],
+      // skipped: limite de 1 e-mail automático por dia (já recebeu outro hoje)
+      enum: ["pending", "sent", "failed", "skipped"],
       default: "pending",
     },
     error: String,
@@ -53,12 +54,16 @@ const CampaignSchema = new mongoose.Schema(
     // na hora do envio, o email ganha o botão "Ler no blog".
     post: { type: mongoose.Schema.Types.ObjectId, ref: "BlogPost", default: null },
 
-    // "post-notification" = aviso automático de post novo
+    // "post-notification" = aviso automático de post novo; "digest" = resumo semanal
     kind: {
       type: String,
-      enum: ["custom", "post-notification"],
+      enum: ["custom", "post-notification", "digest"],
       default: "custom",
     },
+
+    // Resumo semanal: um por dia de envio ("resumo-AAAA-MM-DD"). Índice único =
+    // trava contra a rotina rodar duas vezes ao mesmo tempo.
+    digestKey: { type: String, default: undefined },
 
     status: {
       type: String,
@@ -81,6 +86,7 @@ const CampaignSchema = new mongoose.Schema(
 );
 
 CampaignSchema.index({ kind: 1, post: 1 });
+CampaignSchema.index({ digestKey: 1 }, { unique: true, sparse: true });
 
 // Busca "este email recebeu quais envios?"
 CampaignSchema.index({ "recipients.email": 1 });
@@ -104,6 +110,7 @@ CampaignSchema.methods.stats = function () {
     pending: 0,
     sent: 0,
     failed: 0,
+    skipped: 0,
     opened: 0,
     clicked: 0,
     unsubscribed: 0,
@@ -141,15 +148,16 @@ CampaignSchema.statics.trackedStatsSince = async function (since) {
         pending: countWhere({ $eq: ["$$r.status", "pending"] }),
         sent: countWhere({ $eq: ["$$r.status", "sent"] }),
         failed: countWhere({ $eq: ["$$r.status", "failed"] }),
+        skipped: countWhere({ $eq: ["$$r.status", "skipped"] }),
         opened: countWhere(hasDate("openedAt")),
         clicked: countWhere(hasDate("clickedAt")),
         unsubscribed: countWhere(hasDate("unsubscribedAt")),
       },
     },
   ]);
-  return rows.map(({ total, pending, sent, failed, opened, clicked, unsubscribed, tracking, ...c }) => ({
+  return rows.map(({ total, pending, sent, failed, skipped, opened, clicked, unsubscribed, tracking, ...c }) => ({
     ...c,
-    stats: withRates({ total, pending, sent, failed, opened, clicked, unsubscribed }, tracking),
+    stats: withRates({ total, pending, sent, failed, skipped, opened, clicked, unsubscribed }, tracking),
   }));
 };
 
