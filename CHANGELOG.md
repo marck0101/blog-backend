@@ -40,6 +40,18 @@ Formato livre, mais recente primeiro. Mudança de regra de negócio também vai 
 
 - **Testes novos:** `listSort` (ordenação das listas do painel), `subscription.service` (inscrição pública, R-SUB-02/03), `escapeHtml` e os três templates de e-mail, `tags` e `ttlCache`. Ficam em `tests/utils/`.
 - **Correção achada pelos testes:** `unsubscribeUrl` da campanha e `userName`/`resetUrl` do e-mail de senha passam por `escapeHtml`, como os demais campos (achado pelos testes novos; risco baixo, valores vêm do servidor).
+## 06/12/2026 · Relatório de links internos pendentes
+
+- **Script `scripts/links-pendentes.mjs`** (só leitura): lista posts agendados que citam um post publicado sem linkar e posts de um tema que não linkam o pilar. Gera `links-pendentes-AAAA-MM-DD.md` em `C:\dev\saidas\blog` (`--out` muda). Lê pela API pública ou, com `--db`, pelo banco (só `find`); os agendados só aparecem com `--db`.
+- Lógica pura em `scripts/lib/linksPendentes.mjs`; testes com dados inventados em `tests/scripts/links-pendentes.test.mjs`. Como rodar em `docs/OPERACAO.md`.
+## 06/12/2026 · Testes: cobertura dos módulos menos testados
+
+- Testes novos, sem mudança de código da app (só `tests/`):
+  - `tests/security/auth-flow.test.mjs`: login com Google (start, callback, vínculo do `sub`), 2º fator (setup, enable, verify, códigos de recuperação, replay do código), `/session`, `/me`, logout e esqueci/redefinir senha; e `google-auth.service` (state, nonce, troca do code com `fetch` falso);
+  - `tests/posts/upload.test.mjs`: `POST /api/upload/cover` (sem arquivo, sem Firebase, formato, 5 MB, sucesso) e `coverImage.service` com bucket falso e `sharp` de verdade;
+  - `tests/metrics/postStats.test.mjs`: `recordEvent`, `viewsSince`, `weeklyHighlights`, `contentPerformance`;
+  - `tests/config/indexnow-ping.test.mjs` (`pingIndexNow`/`pingPost` com `fetch` falso) e `tests/utils/sanitize.test.mjs`.
+- Linhas: `auth.routes` 42% → 94%, `google-auth.service` 22% → 100%, `upload.routes` 35% → 100%, `coverImage.service` 37% → 100%, `postStats.service` 66% → 100%, `indexnow.service` 50% → 96%, `sanitize` 43% → 100%, `upload.middleware` 67% → 100%. Total de linhas 78,9% → 83,0%.
 
 ## 03/12/2026 · R-LIST-01 · Nome de público sem diferenciar acento
 
