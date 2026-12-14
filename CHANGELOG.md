@@ -2,6 +2,16 @@
 
 Formato livre, mais recente primeiro. Mudança de regra de negócio também vai em `docs/SISTEMA.md`.
 
+## 14/12/2026 · Conferência automática de indexação (API de Inspeção de URL)
+
+- **Cliente:** `app/services/google/urlInspection.js` (mesma conta de serviço do GA4/Search Console, escopo só leitura). `googlePost` passou a devolver o `status` HTTP no erro e a aceitar `timeoutMs`.
+- **Serviço:** `app/services/searchConsoleInspection.service.js`: mapeamento de estado (indexado, detectado, rastreado, erro, outro), seletor de lote por prioridade com cursor, regra dos 7 dias e sugestões de link interno.
+- **Post:** novo subdocumento `searchConsole` (estado, coverageState, lastCrawlTime, ultimaChecagemEm, ultimaTentativaEm, primeiraVezNaoIndexadoEm, conferidoOrigem `auto|manual`, erro). Mesmo `searchConsoleConferidoEm` de antes; o PUT do post continua descartando.
+- **Cron diário:** nova etapa 3c roda um lote (`GSC_INSPECTION_LIMIT`, padrão 200; orçamento ~45 s; 429 para limpo). Resumo ganha `searchConsole` e `searchConsoleChecked`. Sem credencial, a etapa é pulada.
+- **Rotas (admin):** `GET /api/posts/search-console/status` e `POST /api/posts/search-console/conferir-agora`. O `PATCH` manual agora grava `conferidoOrigem: "manual"`.
+- Sem migração. Variáveis novas (todas opcionais): `GSC_INSPECTION_LIMIT`, `GSC_INSPECTION_BUDGET_MS`, `GSC_INSPECTION_PAUSE_MS`, `GSC_RECHECK_DAYS`. Pré-requisitos do Marcos no README.
+- **Testes:** `tests/searchConsole/inspecao.test.mjs` (só mocks, zero rede).
+
 ## 14/12/2026 · P-20261214-39 · links internos, "quem escreve" e FAQ
 
 - Links internos no corpo de 8 posts (só `content.html`, sem mudar o sentido): Embedding em Dashboards com IA, Fred Brooks e De dev a gestor; Calendário/lixeira/newsletter em SSR/SSG/SPA, Perguntas sobre blogs e QA; Do zero ao ar em QA, Monólito e Blog rápido e seguro. Os arquivos aqui NÃO chegam ao banco sozinhos: aplicar com `scripts/update-published.js` (dry run primeiro).

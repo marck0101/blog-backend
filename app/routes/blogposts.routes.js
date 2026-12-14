@@ -38,6 +38,8 @@ router.get("/today-planned", auth, adminPosts.todayPlanned);
 router.get("/showcase", auth, showcase.showcase);
 router.get("/tags", auth, adminPosts.tags);
 router.get("/search-console/pendentes", auth, searchConsole.pendentes);
+router.get("/search-console/status", auth, searchConsole.status);
+router.post("/search-console/conferir-agora", auth, searchConsole.conferirAgora);
 router.patch("/:id/search-console", auth, validate({ params: postIdParams, body: searchConsoleBody }), searchConsole.marcar);
 router.put("/showcase/pinned", auth, validate({ body: pinnedBody }), showcase.setPinned);
 router.patch("/:id/highlight", auth, validate({ body: highlightBody }), showcase.setHighlight);

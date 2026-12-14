@@ -60,9 +60,33 @@ Todas estão em [.env.example](.env.example), com explicação. Resumo:
 | `CRON_SECRET` | Protege a rotina diária (`/api/cron/daily`) | Rotina diária desligada (503) |
 | `LINKEDIN_CLIENT_ID`, `LINKEDIN_CLIENT_SECRET`, `LINKEDIN_REDIRECT_URI` | Post automático no LinkedIn | LinkedIn indisponível |
 | `FIREBASE_STORAGE_BUCKET` + credencial | Upload de imagens | Upload indisponível (503) |
+| `GOOGLE_SERVICE_ACCOUNT_JSON` (ou `GOOGLE_SERVICE_ACCOUNT_FILE` no local) | Conta de serviço do Google (só leitura): desempenho e inspeção de URL | Coleta de desempenho e conferência automática desligadas |
+| `GSC_SITE_URL` | Propriedade do Search Console (`sc-domain:marck0101.com.br`) | Inspeção usa `sc-domain:marck0101.com.br` |
+| `GSC_INSPECTION_LIMIT` | Teto de URLs inspecionadas por execução (1 a 1000) | 200 (a API aceita 2.000/dia e 600/min por site) |
+| `GSC_INSPECTION_BUDGET_MS` | Orçamento de tempo do lote (1000 a 55000) | 45000 (a função da Vercel Hobby tem 60 s) |
+| `GSC_INSPECTION_PAUSE_MS` | Pausa entre chamadas (0 a 5000) | 250 |
+| `GSC_RECHECK_DAYS` | A cada quantos dias reconferir post já indexado (14 a 30) | 21 |
 | `TRACKING_SECRET` | Assina links rastreados dos emails | Usa `JWT_SECRET` |
 | `REDIRECT_SECRET` | Confere os links `/r/<token>` do prospect0101 (32+ caracteres) | Todo `/r` volta para o blog, sem registrar |
 | `REDIRECT_PULL_TOKEN` | Bearer do `GET /api/r/clicks` (prospect0101 puxa os cliques) | Rota fechada (503) |
+
+## Conferência automática no Search Console
+
+A rotina diária (`/api/cron/daily`) e o botão "Conferir agora (próximo lote)" de `/admin/search-console`
+consultam a API de Inspeção de URL (`POST https://searchconsole.googleapis.com/v1/urlInspection/index:inspect`,
+escopo `webmasters.readonly`, propriedade `sc-domain:marck0101.com.br`). Só leitura: não pede indexação e não edita posts.
+
+- Post indexado vira "conferido" sozinho (origem `auto`). Se deixar de estar indexado, a conferência automática é reaberta; a manual fica.
+- Estados: indexado, detectado (não indexado), rastreado (não indexado), erro (nunca confere nem apaga o último estado válido) e outro (texto bruto).
+- Prioridade do lote: nunca checados, depois não indexados, depois indexados mais antigos (a cada `GSC_RECHECK_DAYS`). Cada rodada guarda um cursor em `SiteSettings.searchConsoleCursor`; 429 ou falta de tempo param limpo e o dia seguinte continua de onde parou.
+- Tela: "Não indexados há mais de 7 dias" com 3 a 5 sugestões de link interno (só sugestão).
+
+Passos do Marcos (uma vez; nada disso é feito pelo código):
+
+1. Ativar a "Google Search Console API" no projeto do Google Cloud da conta de serviço.
+2. No Search Console, propriedade `marck0101.com.br`: Configurações, Usuários e permissões, adicionar o e-mail (`client_email`) da conta de serviço como usuário (permissão "Restrito" basta).
+3. Na Vercel (backend): `GOOGLE_SERVICE_ACCOUNT_JSON` e `GSC_SITE_URL` (já descritas em `docs/OPERACAO.md`); as `GSC_INSPECTION_*` e `GSC_RECHECK_DAYS` são opcionais.
+4. A primeira execução real é do Marcos (os testes usam só mocks).
 
 ## Scripts (`scripts/`)
 
