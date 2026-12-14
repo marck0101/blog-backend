@@ -36,6 +36,10 @@ Formato livre, mais recente primeiro. Mudança de regra de negócio também vai 
 - **Rotas:** `GET /api/settings/features` passa a devolver também `newsletterBox` (mesma memória de 30 s e mesmo cache); `PATCH /api/settings/newsletter-box` (admin) edita o texto.
 - **Testes:** `tests/settings/newsletterBox.test.mjs`.
 
+## 06/12/2026 · Relatório de links internos pendentes
+
+- **Script `scripts/links-pendentes.mjs`** (só leitura): lista posts agendados que citam um post publicado sem linkar e posts de um tema que não linkam o pilar. Gera `links-pendentes-AAAA-MM-DD.md` em `C:\dev\saidas\blog` (`--out` muda). Lê pela API pública ou, com `--db`, pelo banco (só `find`); os agendados só aparecem com `--db`.
+- Lógica pura em `scripts/lib/linksPendentes.mjs`; testes com dados inventados em `tests/scripts/links-pendentes.test.mjs`. Como rodar em `docs/OPERACAO.md`.
 ## 06/12/2026 · Testes: cobertura dos módulos menos testados
 
 - Testes novos, sem mudança de código da app (só `tests/`):
