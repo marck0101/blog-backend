@@ -2,6 +2,13 @@
 
 Formato livre, mais recente primeiro. Mudança de regra de negócio também vai em `docs/SISTEMA.md`.
 
+## 14/12/2026 · Posts publicados ainda não conferidos no Search Console
+
+- **Campo `searchConsoleConferidoEm`** no post (`null` = não conferido). Só rota própria grava; o `PUT /api/posts/:id` descarta.
+- **Rotas (admin):** `GET /api/posts/search-console/pendentes` lista os publicados, fora da lixeira, ainda sem conferência (mais recentes primeiro); `PATCH /api/posts/:id/search-console` com `{ "conferido": true | false }` (padrão `true`) marca ou desmarca. Não mexe em `updatedAt` nem em `contentUpdatedAt`.
+- Sem migração: posts antigos não têm o campo e entram como pendentes. O aviso ao IndexNow na publicação já existia (PR #65) e não mudou.
+- **Testes:** `tests/posts/searchConsole.test.mjs`.
+
 ## 08/12/2026 · R-LI-08 · Comentário do LinkedIn com o post recém-criado
 
 - **Problema:** desde 04/12 o post saía no LinkedIn, mas o comentário com o link falhava (`/v2` 404 e `/rest` 403 `partnerApiSocialActions.CREATE`), e o post ficava sem link.
