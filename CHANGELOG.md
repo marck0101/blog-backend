@@ -2,6 +2,12 @@
 
 Formato livre, mais recente primeiro. Mudança de regra de negócio também vai em `docs/SISTEMA.md`.
 
+## 14/12/2026 · Capa do post em JPEG para o LinkedIn (og:image)
+
+- **Rota nova:** `GET /api/posts/slug/:slug/og.jpg` devolve a capa do post em JPEG 1200x630 (cache de CDN). O LinkedIn não gera prévia de link com og:image em WebP, e o painel salva as capas em WebP. Só baixa imagem do bucket do próprio blog; capa de fora ou falha ao converter redireciona para a capa original, e post sem capa vai para `cover.png`. Rascunho e slug inexistente dão 404.
+- **Par:** blog-front, mesmo nome de branch (`og:image` passa a apontar para esta rota quando a capa é `.webp`).
+- **Testes:** `tests/posts/ogImage.test.mjs`.
+
 ## 14/12/2026 · Conferência automática de indexação (API de Inspeção de URL)
 
 - **Cliente:** `app/services/google/urlInspection.js` (mesma conta de serviço do GA4/Search Console, escopo só leitura). `googlePost` passou a devolver o `status` HTTP no erro e a aceitar `timeoutMs`.
