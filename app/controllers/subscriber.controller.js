@@ -111,6 +111,7 @@ exports.unsubscribe = async (req, res, next) => {
     if (subscriber.status !== "unsubscribed") {
       subscriber.status = "unsubscribed";
       subscriber.unsubscribedAt = new Date();
+      subscriber.unsubscribeReason = "email";
       const campaign = campaignParam(req.query.c) || campaignParam(req.body.c);
       if (campaign) {
         subscriber.unsubscribeCampaign = campaign;
@@ -287,10 +288,17 @@ exports.update = async (req, res, next) => {
   try {
     await connectDB();
 
-    const { categories, tier, ...rest } = req.body;
+    const { categories, tier, unsubscribeReason, ...rest } = req.body;
     if (categories !== undefined) {
       const categoryError = categoriesError(categories);
       if (categoryError) return res.status(422).json({ error: categoryError });
+    }
+
+    const current = mongoose.isValidObjectId(req.params.id)
+      ? await Subscriber.findById(req.params.id, "status").lean()
+      : null;
+    if (!current) {
+      return res.status(404).json({ error: "Assinante não encontrado" });
     }
 
     // name, notes, status como vieram; plano novo reinicia o "membro desde" (R-SUB-05)
@@ -299,6 +307,13 @@ exports.update = async (req, res, next) => {
     if (tier !== undefined) {
       patch.tier = tier;
       patch.memberSince = tier === "member" ? new Date() : null;
+    }
+    // R-SUB-10: cancelar pelo painel grava quando e por quê; reativar limpa os dois
+    if (rest.status === "unsubscribed" && current.status !== "unsubscribed") {
+      patch.unsubscribedAt = new Date();
+      patch.unsubscribeReason = unsubscribeReason || "painel";
+    } else if (rest.status === "active" && current.status !== "active") {
+      Object.assign(patch, { unsubscribedAt: null, unsubscribeReason: null, unsubscribeCampaign: null });
     }
 
     const subscriber = await Subscriber.findByIdAndUpdate(
