@@ -10,7 +10,7 @@ const { forgetPublic } = require("../../app/routes/settings.routes");
 beforeEach(() => forgetPublic());
 
 // Tudo ligado, menos o modo tutorial do painel, que nasce desligado
-const ALL_ON = { skins: true, terminalOffer: true, toc: true, readingProgress: true, readingHistory: true, suggestions: true, paths: true, polls: true, adminTutorial: false };
+const ALL_ON = { skins: true, terminalOffer: true, toc: true, readingProgress: true, readingHistory: true, suggestions: true, paths: true, polls: true, newsletterMidPost: false, adminTutorial: false };
 
 // Recursos do blog ligados/desligados pelo painel
 describe("recursos do blog", () => {

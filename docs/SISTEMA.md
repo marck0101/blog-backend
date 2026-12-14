@@ -460,6 +460,16 @@ Na seção "Email" do editor:
   Gmail/Yahoo, RFC 8058). Cancelar pelo link de um envio atribui a saída àquele envio.
 - **R-EMAIL-13** Conteúdo para membros (`audience.type = members`) ganha selo de conteúdo
   exclusivo no template.
+- **R-EMAIL-14** No máximo **1 e-mail automático por dia** por assinante (aviso de post e
+  resumo semanal; dia de Brasília). Trava atômica em `Subscriber.lastAutoEmailDay`: quem já
+  recebeu hoje fica como `skipped` no envio. Envio que falha devolve a vaga. Envio manual
+  (`custom`) não usa nem respeita a trava.
+- **R-EMAIL-15** Modo da newsletter (`NewsletterSettings`, painel em `/api/newsletter/settings`):
+  `post` (padrão, um aviso por post) ou `semanal` (nenhum aviso por post; um resumo no dia da
+  semana escolhido, dentro da rotina diária). O resumo leva 2 ou 3 posts publicados desde o
+  último resumo (só 1 novo: completa com o anterior; nenhum novo: não envia), assunto editável
+  (`{titulo}` = título do primeiro post) e UTM `newsletter / email / newsletter-semana-AAAA-MM-DD /
+  link-N`. Um resumo por dia: `digestKey` único no banco.
 
 ### 5.3 Rastreio: o que conta
 
@@ -501,6 +511,13 @@ Arquivos: `app/models/subscriber.model.js`, `app/controllers/subscriber.controll
   existe "Cancelar inscrição", que mantém o cadastro.
 - **R-SUB-08** Exportação CSV com os mesmos filtros da lista (separador `;`, BOM UTF-8, e
   células que começam com `= + - @` viram texto — não executam fórmula no Excel).
+- **R-SUB-10** Todo cancelamento grava **quando** (`unsubscribedAt`) e **por onde**
+  (`unsubscribeReason`): `email` (link ou botão do provedor), `painel` (admin, a pedido) ou
+  `limpeza` (admin tirou e-mail inválido ou inativo; `PATCH /api/subscribers/:id` com
+  `unsubscribeReason: "limpeza"`). Reativar (painel ou formulário) limpa os dois. Cancelado
+  antes do campo aparece como `sem-registro` nas Métricas. Origem da inscrição guarda também
+  `utmContent` e `utmTerm`. Saldo líquido mensal: `GET /api/metrics/subscribers/monthly?months=12`
+  (entradas, saídas por motivo, saldo).
 
 ### 6.2 Públicos de um envio
 
@@ -564,6 +581,10 @@ Fixar o comentário **só dá pelo app do LinkedIn** (a API não permite) — fa
 - **R-LI-06** Uma conta conectada por vez; conectar de novo substitui a anterior.
 - **R-LI-07** O painel só edita texto, imagem, comentário e liga/desliga. Status, URNs e
   erros são do sistema.
+- **R-LI-08** Comentário logo depois do post: se a `/v2` responder 404 (o post ainda não está
+  disponível para comentário), espera e repete (2 s e 5 s; `LINKEDIN_COMMENT_RETRY_MS`). Se
+  mesmo assim falhar com o post já criado, a rotina diária tenta de novo **só o comentário**
+  por até 3 dias (nunca recria o post).
 
 ---
 
@@ -638,8 +659,9 @@ Arquivo: `app/routes/comment.routes.js`, `pages/Admin/Comments.jsx`, `components
 
 ## 11. Rotina diária (cron)
 
-`vercel.json` → `GET /api/cron/daily` às **12:00 UTC (9h de Brasília)**, protegida por
-`CRON_SECRET`. Código: `app/services/scheduler.service.js`.
+`vercel.json` → `GET /api/cron/daily` na hora das **12h UTC (9h de Brasília)**, protegida por
+`CRON_SECRET`. A Vercel não garante o minuto: no plano Hobby, o cron roda em qualquer momento
+dentro da hora (em 07/12/2026, às 12:53 UTC). Código: `app/services/scheduler.service.js`.
 
 1. Publica os **agendados** com `plannedAt <= agora` (mais antigos primeiro), disparando
    email e LinkedIn de cada um.
