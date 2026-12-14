@@ -87,8 +87,10 @@ describe("GET /api/metrics/overview", () => {
     expect(Object.keys(b)).toEqual(["days", "since", "audience", "sources", "email"]);
     expect(b.days).toBe(30);
     expect(Object.keys(b.audience)).toEqual([
-      "active", "members", "newSubscribers", "unsubscribed", "netGrowth", "growthRate", "churnRate", "weekly",
+      "active", "members", "newSubscribers", "unsubscribed", "unsubscribedByReason", "netGrowth", "growthRate", "churnRate", "weekly",
     ]);
+    // c e d: sem motivo gravado (anteriores ao campo)
+    expect(b.audience.unsubscribedByReason).toEqual({ email: 0, painel: 0, limpeza: 0, "sem-registro": 2 });
     // ativos: a, b, g, h; membros: a; novos no período: a, b, h; cancelados no período: c, d
     expect(b.audience).toMatchObject({ active: 4, members: 1, newSubscribers: 3, unsubscribed: 2, netGrowth: 1 });
     expect(b.audience.growthRate).toBeCloseTo(1 / 3); // base inicial: 4 - 3 + 2 = 3
