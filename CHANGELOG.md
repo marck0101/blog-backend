@@ -41,6 +41,36 @@ Formato livre, mais recente primeiro. Mudança de regra de negócio também vai 
 - **Sanitização da tabela** (P-20261203-06; par: blog-front, editor com TipTap Table): `table`, `thead`, `tbody`, `tr`, `th` e `td` continuam aceitas, agora **sem `style`**. O TipTap grava largura de coluna e `min-width`, mas o visual do post publicado vem do CSS do front.
 - A célula guarda só `colspan`/`rowspan` (de 1 a 99) e o `th` guarda `scope`. `colgroup`/`col` saem: o editor os recria ao abrir.
 - Testes em `tests/security/sanitize-html.test.mjs`: HTML do TipTap, tabela escrita à mão, ataques e ida e volta pela API.
+## 06/12/2026 · SEG-BB-01/02 · Limite de tentativas atômico e por conta no 2FA
+
+- **Rajada simultânea:** login, esqueci a senha e 2º fator conferiam o contador (`blockedFor`) e só somavam depois (`hit`). Pedidos ao mesmo tempo liam o contador antes de qualquer soma e passavam todos (30 senhas erradas simultâneas eram todas conferidas). Agora cada tentativa soma primeiro e só passa quem ficou dentro do limite (`limiter.consume`, uma atualização só no banco). O `hit` usa a mesma operação (o upsert em duas etapas podia voltar o contador a 1).
+- **2º fator por conta:** além de 5 por IP, no máximo 10 códigos por conta a cada 15 min (`mfa-conta`, chave em HMAC como a do IP). Trocar de IP não zera mais. Código certo zera os dois contadores.
+- **Testes:** `tests/security/ratelimit-atomico.test.mjs`.
+## 06/12/2026 · SEG-BB-06/07 · Segredo do cron e state do LinkedIn
+
+- **Cron (`/api/cron/daily`):** o `CRON_SECRET` passa a ser comparado em tempo constante (`crypto.timingSafeEqual`), como o `pullAuth` do `/api/r`. O `!==` parava no primeiro caractere diferente.
+- **State do OAuth do LinkedIn:** assinado e conferido só com HS256. Era o único `jwt.verify` do projeto sem `algorithms` (aceitava HS384/HS512 com o mesmo segredo).
+- **Testes:** `tests/security/segredos-cron-linkedin.test.mjs` (o de tempo constante não é mensurável em teste; os testes travam o comportamento).
+## 07/12/2026 · Índice duplicado do assinante
+
+- `Subscriber`: sai o `schema.index({ email: 1 })`, repetido com o `unique: true` do campo. Acaba o aviso "Duplicate schema index" do Mongoose; o índice único `email_1` no banco não muda.
+- Teste novo (`tests/subscribers/indices.test.mjs`): um só índice de email, único, e email repetido recusado.
+## 06/12/2026 · Testes de módulos sem cobertura
+
+- **Testes novos:** `listSort` (ordenação das listas do painel), `subscription.service` (inscrição pública, R-SUB-02/03), `escapeHtml` e os três templates de e-mail, `tags` e `ttlCache`. Ficam em `tests/utils/`.
+- **Correção achada pelos testes:** `unsubscribeUrl` da campanha e `userName`/`resetUrl` do e-mail de senha passam por `escapeHtml`, como os demais campos (achado pelos testes novos; risco baixo, valores vêm do servidor).
+## 06/12/2026 · Relatório de links internos pendentes
+
+- **Script `scripts/links-pendentes.mjs`** (só leitura): lista posts agendados que citam um post publicado sem linkar e posts de um tema que não linkam o pilar. Gera `links-pendentes-AAAA-MM-DD.md` em `C:\dev\saidas\blog` (`--out` muda). Lê pela API pública ou, com `--db`, pelo banco (só `find`); os agendados só aparecem com `--db`.
+- Lógica pura em `scripts/lib/linksPendentes.mjs`; testes com dados inventados em `tests/scripts/links-pendentes.test.mjs`. Como rodar em `docs/OPERACAO.md`.
+## 06/12/2026 · Testes: cobertura dos módulos menos testados
+
+- Testes novos, sem mudança de código da app (só `tests/`):
+  - `tests/security/auth-flow.test.mjs`: login com Google (start, callback, vínculo do `sub`), 2º fator (setup, enable, verify, códigos de recuperação, replay do código), `/session`, `/me`, logout e esqueci/redefinir senha; e `google-auth.service` (state, nonce, troca do code com `fetch` falso);
+  - `tests/posts/upload.test.mjs`: `POST /api/upload/cover` (sem arquivo, sem Firebase, formato, 5 MB, sucesso) e `coverImage.service` com bucket falso e `sharp` de verdade;
+  - `tests/metrics/postStats.test.mjs`: `recordEvent`, `viewsSince`, `weeklyHighlights`, `contentPerformance`;
+  - `tests/config/indexnow-ping.test.mjs` (`pingIndexNow`/`pingPost` com `fetch` falso) e `tests/utils/sanitize.test.mjs`.
+- Linhas: `auth.routes` 42% → 94%, `google-auth.service` 22% → 100%, `upload.routes` 35% → 100%, `coverImage.service` 37% → 100%, `postStats.service` 66% → 100%, `indexnow.service` 50% → 96%, `sanitize` 43% → 100%, `upload.middleware` 67% → 100%. Total de linhas 78,9% → 83,0%.
 
 ## 03/12/2026 · R-LIST-01 · Nome de público sem diferenciar acento
 
