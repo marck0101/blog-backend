@@ -36,6 +36,11 @@ Formato livre, mais recente primeiro. Mudança de regra de negócio também vai 
 - **Rotas:** `GET /api/settings/features` passa a devolver também `newsletterBox` (mesma memória de 30 s e mesmo cache); `PATCH /api/settings/newsletter-box` (admin) edita o texto.
 - **Testes:** `tests/settings/newsletterBox.test.mjs`.
 
+## 06/12/2026 · SEG-BB-06/07 · Segredo do cron e state do LinkedIn
+
+- **Cron (`/api/cron/daily`):** o `CRON_SECRET` passa a ser comparado em tempo constante (`crypto.timingSafeEqual`), como o `pullAuth` do `/api/r`. O `!==` parava no primeiro caractere diferente.
+- **State do OAuth do LinkedIn:** assinado e conferido só com HS256. Era o único `jwt.verify` do projeto sem `algorithms` (aceitava HS384/HS512 com o mesmo segredo).
+- **Testes:** `tests/security/segredos-cron-linkedin.test.mjs` (o de tempo constante não é mensurável em teste; os testes travam o comportamento).
 ## 07/12/2026 · Índice duplicado do assinante
 
 - `Subscriber`: sai o `schema.index({ email: 1 })`, repetido com o `unique: true` do campo. Acaba o aviso "Duplicate schema index" do Mongoose; o índice único `email_1` no banco não muda.
