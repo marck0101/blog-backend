@@ -36,6 +36,10 @@ Formato livre, mais recente primeiro. Mudança de regra de negócio também vai 
 - **Rotas:** `GET /api/settings/features` passa a devolver também `newsletterBox` (mesma memória de 30 s e mesmo cache); `PATCH /api/settings/newsletter-box` (admin) edita o texto.
 - **Testes:** `tests/settings/newsletterBox.test.mjs`.
 
+## 07/12/2026 · Índice duplicado do assinante
+
+- `Subscriber`: sai o `schema.index({ email: 1 })`, repetido com o `unique: true` do campo. Acaba o aviso "Duplicate schema index" do Mongoose; o índice único `email_1` no banco não muda.
+- Teste novo (`tests/subscribers/indices.test.mjs`): um só índice de email, único, e email repetido recusado.
 ## 06/12/2026 · Testes de módulos sem cobertura
 
 - **Testes novos:** `listSort` (ordenação das listas do painel), `subscription.service` (inscrição pública, R-SUB-02/03), `escapeHtml` e os três templates de e-mail, `tags` e `ttlCache`. Ficam em `tests/utils/`.
