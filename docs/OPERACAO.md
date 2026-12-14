@@ -4,6 +4,46 @@ Regras que não aparecem no código e que, se esquecidas, quebram algo em
 produção. Vale para quem mexe no projeto (pessoa ou agente de IA). As regras
 do front ficam em `Front Admin/blog-panel/docs/OPERACAO.md`.
 
+## Merges e deploys pendentes (07/12/2026)
+
+Passo a passo do que ficou pronto entre 05 e 06/12 e espera o Marcos. Índice de todos os
+repositórios: `C:\dev\saidas\MERGES-PENDENTES-2026-12-07.md`.
+
+**Ordem dos PRs:** #90 → #89 → #91 → #88 → #92 → #93 → este runbook. Todos têm o CI verde
+sozinhos, mas cada um mexe no topo do `CHANGELOG.md`, então a partir do segundo o GitHub acusa
+conflito.
+
+**Caminho curto (recomendado):** o branch `trem/merges-2026-12-07` já tem os 6 PRs mesclados
+nessa ordem, com o CHANGELOG resolvido (as duas seções ficam) e o #89 vindo do
+`pre-rebase/89-sobre-90`. Testes do trem: 975 testes ok (vitest), em 06/12.
+
+1. `git fetch origin` e confira que a `main` não andou desde 06/12 (`git log origin/main -1`).
+   Se andou, mescle a `main` no trem antes.
+2. Abra um PR de `trem/merges-2026-12-07` para a `main` e mescle com **"Create a merge commit"**
+   (não "Squash" nem "Rebase"): assim o GitHub marca os PRs #88 a #93 como mesclados.
+3. Push na `main` publica a API na Vercel. **Não publique entre 08:45 e 10:05:** o cron diário
+   (`/api/cron/daily`, `0 12 * * *` UTC) publica os agendados e dispara e-mail e LinkedIn. A Vercel roda o cron
+   em qualquer minuto dentro da hora (em 07/12, às 09:53 de Brasília). Confira `curl https://api.blog.marck0101.com.br/api/health`.
+4. **Depois** que a API responder, siga para o blog-front (a tabela do editor, front #74, depende
+   do sanitizador do #90 aqui).
+
+**Caminho PR a PR:** mescle na ordem acima; em cada conflito do `CHANGELOG.md`, mantenha as duas
+seções, a mais nova em cima. No #89, use o branch `pre-rebase/89-sobre-90`, que já resolve isso.
+
+**Variáveis que faltam (nenhuma bloqueia o deploy; sem elas, a parte fica desligada):**
+
+- `PAGESPEED_API_KEY`: saúde técnica (PERF-05).
+- `GOOGLE_SERVICE_ACCOUNT_JSON` e as do Search Console/GA4: desempenho (PERF-01/02).
+- `COCKPIT_INGEST_SECRET_BENCHMARK` e `COCKPIT_INGEST_SECRET_REPORTS`: só quando ligar o cockpit
+  no benchmark0101 (#8) e no Sistema-de-Reports (#2); o mesmo valor vai nos dois lados.
+
+**Depois do deploy, nada a rodar:** o #92 (`scripts/links-pendentes.mjs`) é manual e só lê.
+Os conteúdos #88 e #91 são cópias versionadas; o post de verdade é o do painel.
+
+**Como desfazer:** `git revert -m 1 <commit do merge do trem>` e push (a Vercel republica). Mais
+rápido: "Instant Rollback" do deploy anterior no painel da Vercel e depois o revert, para o git
+bater com o que está no ar. Nenhum PR muda o banco nem roda migração.
+
 ## Deploy
 
 - Push na `main` publica sozinho (Vercel, projeto `node-express-mongodb`,
