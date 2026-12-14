@@ -14,7 +14,9 @@
     "backfill:covers": "node scripts/backfill-cover-variants.js",
     "backfill:image-sizes": "cross-env NODE_ENV=production node scripts/backfill-content-image-sizes.js",
     "backfill:content-updated-at": "cross-env NODE_ENV=production node scripts/backfill-content-updated-at.js",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "check:termos": "node scripts/check-termos.mjs",
+    "check:termos:gate": "node scripts/check-termos.mjs --gate"
   },
   "keywords": [
     "nodejs",

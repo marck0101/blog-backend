@@ -25,6 +25,13 @@ Formato livre, mais recente primeiro. Mudança de regra de negócio também vai 
 - Sem migração: posts antigos não têm o campo e entram como pendentes. O aviso ao IndexNow na publicação já existia (PR #65) e não mudou.
 - **Testes:** `tests/posts/searchConsole.test.mjs`.
 
+## 14/12/2026 · P-20261214-31 · Verificador de termos proibidos (`check:termos`)
+
+- **Novo:** `npm run check:termos` (`scripts/check-termos.mjs`) procura "freelanc*", "freela*", "PME/PMEs" e as frases do ticket em posts (`post.json` e `content.html`, inclusive alt) e em templates/páginas públicas. Sem acento nem caixa, com limite de palavra. Mostra arquivo, linha, termo e trecho. Só lê arquivos locais.
+- **Lista e exceções num só lugar:** `config/termos-proibidos.json`. A `allowlist` exige arquivo, trecho e motivo.
+- **Saída:** código 1 com achado em post publicado; rascunho e agendado só avisam (`--estrito` falha também).
+- **Ligação desativada:** `npm run check:termos:gate` está no CI, mas só roda com `CHECK_TERMOS_ATIVO=1` ou `gate.ativo: true`. Ligar depois que o Marcos tratar os achados. Nenhum post foi alterado.
+
 ## 08/12/2026 · R-LI-08 · Comentário do LinkedIn com o post recém-criado
 
 - **Problema:** desde 04/12 o post saía no LinkedIn, mas o comentário com o link falhava (`/v2` 404 e `/rest` 403 `partnerApiSocialActions.CREATE`), e o post ficava sem link.

@@ -1,0 +1,26 @@
+{
+  "_leia": "Lista de termos proibidos no conteúdo público do blog (regras: cofre, 10-padroes/Regras de conteúdo + ticket P-20261214-31). Edite SÓ este arquivo para mudar a lista. Sem diferenciar maiúsculas e acentos; com limite de palavra. Exceções ficam em `allowlist`, cada uma com `arquivo`, `trecho` e `motivo` (obrigatório).",
+  "gate": {
+    "ativo": false,
+    "_leia": "Liga o bloqueio de prebuild/CI (`npm run check:termos:gate`). Só vire true depois que o Marcos tratar os achados. Alternativa sem editar arquivo: variável CHECK_TERMOS_ATIVO=1."
+  },
+  "palavras": ["PME", "PMEs"],
+  "prefixos": ["freelanc", "freela"],
+  "frases": [
+    "estou buscando",
+    "estou em busca",
+    "buscando oportunidade",
+    "aberto a oportunidades",
+    "disponível para projetos",
+    "pequena empresa"
+  ],
+  "fontes": [
+    { "caminho": "content", "tipo": "posts" },
+    { "caminho": "app/templates", "tipo": "publico" },
+    { "caminho": "../blog-front/src", "tipo": "publico", "opcional": true },
+    { "caminho": "../blog-front/api", "tipo": "publico", "opcional": true }
+  ],
+  "extensoes": [".html", ".json", ".js", ".jsx", ".txt", ".xml"],
+  "ignorar": ["assets", ".test.", ".spec.", "e2e", "node_modules", ".next/cache", "dist", "build", "admin", "_modelo", "config/termos-proibidos.json", ".min.js", ".bundle.js"],
+  "allowlist": []
+}
