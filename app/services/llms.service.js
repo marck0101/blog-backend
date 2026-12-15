@@ -29,7 +29,7 @@ const VERCEL_RESPONSE_LIMIT_BYTES = 4.5 * 1024 * 1024;
 
 const LLMS_TITLE = "# Blog do Marcos Henrique Corrêa";
 const LLMS_SUMMARY =
-  "> Artigos práticos em português sobre marketing digital, tráfego pago, growth e tecnologia, escritos por Marcos Henrique Corrêa, desenvolvedor full stack e gestor de tráfego.";
+  "> Artigos práticos em português sobre marketing digital, tráfego pago, growth e tecnologia, escritos por Marcos Henrique Corrêa, gestor de tráfego e desenvolvedor.";
 
 // Markdown de uma linha: sem quebras que quebrariam a lista
 const oneLine = (str = "") => String(str).replace(/\s+/g, " ").trim();
