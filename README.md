@@ -107,7 +107,7 @@ quando o script aceita. Leia o cabeçalho do arquivo antes de rodar.
 Termo permitido de propósito (ex.: citação literal) entra em `allowlist` de `config/termos-proibidos.json`:
 `{ "arquivo": "content/<post>/content.html", "trecho": "texto em volta", "motivo": "por quê" }`.
 O `motivo` é obrigatório (sem ele o verificador falha) e a exceção vale só para aquele arquivo e trecho.
-Rascunho e agendado só avisam; publicado falha (código 1). Bloqueio de CI: `npm run check:termos:gate`, desligado até `CHECK_TERMOS_ATIVO=1`.
+Rascunho e agendado só avisam; publicado falha (código 1). Bloqueio de CI: `npm run check:termos:gate`, ligado (`gate.ativo: true` na config e `CHECK_TERMOS_ATIVO=1` no CI); também roda no `prebuild`.
 
 ## Estrutura
 

@@ -21,11 +21,10 @@ jobs:
       - run: npm ci
       # Banco MongoDB em memória (mongodb-memory-server); nada de DEV/PROD
       - run: npm test
-      # Termos proibidos no conteúdo (P-20261214-31). DESLIGADO por padrão: só roda quando a variável
-      # do repositório CHECK_TERMOS_ATIVO for "1" (Settings > Variables) ou gate.ativo=true em
-      # config/termos-proibidos.json. Ligar só depois que o Marcos tratar os achados.
+      # Termos proibidos no conteúdo (P-20261214-31). LIGADO: termo proibido em post publicado ou
+      # página pública falha o CI. A chave é gate.ativo em config/termos-proibidos.json.
       - run: npm run check:termos:gate
         env:
-          CHECK_TERMOS_ATIVO: ${{ vars.CHECK_TERMOS_ATIVO }}
+          CHECK_TERMOS_ATIVO: "1"
       # Produção sem vulnerabilidade alta ou crítica
       - run: npm audit --omit=dev --audit-level=high

@@ -1,8 +1,8 @@
 {
   "_leia": "Lista de termos proibidos no conteúdo público do blog (regras: cofre, 10-padroes/Regras de conteúdo + ticket P-20261214-31). Edite SÓ este arquivo para mudar a lista. Sem diferenciar maiúsculas e acentos; com limite de palavra. Exceções ficam em `allowlist`, cada uma com `arquivo`, `trecho` e `motivo` (obrigatório).",
   "gate": {
-    "ativo": false,
-    "_leia": "Liga o bloqueio de prebuild/CI (`npm run check:termos:gate`). Só vire true depois que o Marcos tratar os achados. Alternativa sem editar arquivo: variável CHECK_TERMOS_ATIVO=1."
+    "ativo": true,
+    "_leia": "Bloqueio de prebuild/CI (`npm run check:termos:gate`), LIGADO desde 15/12/2026: termo proibido em post publicado ou página pública derruba o build. Para exceção pontual use `allowlist` com motivo; não desligue."
   },
   "palavras": ["PME", "PMEs"],
   "prefixos": ["freelanc", "freela"],
