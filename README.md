@@ -97,9 +97,17 @@ quando o script aceita. Leia o cabeçalho do arquivo antes de rodar.
 |---|---|
 | `import-draft.js` / `import-season.js` | Importar artigo ou season de `content/` como rascunho |
 | `sanitize-content.js` | Relatório (e limpeza) de HTML perigoso já gravado |
+| `check-termos.mjs` | `npm run check:termos`: procura termos proibidos nos posts e páginas (só lê). Lista em `config/termos-proibidos.json` |
 | `reset-2fa.js` | Emergência: perdeu o celular **e** os códigos de recuperação |
 | `seed-dev.js` | Popular o banco local com dados de teste |
 | `backfill-*.js`, `fix-*.js`, `migrate-*.js` | Correções pontuais já aplicadas; mantidos como registro |
+
+### Exceções do `check:termos`
+
+Termo permitido de propósito (ex.: citação literal) entra em `allowlist` de `config/termos-proibidos.json`:
+`{ "arquivo": "content/<post>/content.html", "trecho": "texto em volta", "motivo": "por quê" }`.
+O `motivo` é obrigatório (sem ele o verificador falha) e a exceção vale só para aquele arquivo e trecho.
+Rascunho e agendado só avisam; publicado falha (código 1). Bloqueio de CI: `npm run check:termos:gate`, desligado até `CHECK_TERMOS_ATIVO=1`.
 
 ## Estrutura
 
