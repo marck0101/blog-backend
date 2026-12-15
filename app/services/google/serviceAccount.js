@@ -86,17 +86,25 @@ async function getAccessToken(scopes) {
   return body.access_token;
 }
 
-/** POST JSON autenticado numa API do Google, com mensagem de erro legível */
-async function googlePost(url, scopes, payload) {
+/**
+ * POST JSON autenticado numa API do Google, com mensagem de erro legível.
+ * O erro carrega `status` (HTTP) para quem precisa tratar 403/429 de forma própria.
+ * `timeoutMs` opcional encurta a espera (padrão 20 s).
+ */
+async function googlePost(url, scopes, payload, { timeoutMs = TIMEOUT_MS } = {}) {
   const token = await getAccessToken(scopes);
   const res = await fetch(url, {
     method: "POST",
     headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
     body: JSON.stringify(payload),
-    signal: AbortSignal.timeout(TIMEOUT_MS),
+    signal: AbortSignal.timeout(timeoutMs),
   });
   const body = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(body.error?.message || `HTTP ${res.status}`);
+  if (!res.ok) {
+    const err = new Error(body.error?.message || `HTTP ${res.status}`);
+    err.status = res.status;
+    throw err;
+  }
   return body;
 }
 

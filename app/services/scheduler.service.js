@@ -7,6 +7,7 @@ const { collectAlerts, sendAlerts } = require("./alerts.service");
 const { pingPost } = require("./indexnow.service");
 const { collectPerformance } = require("./google/collect");
 const { runPageSpeed, BUDGET_MS } = require("./technicalHealth.service");
+const { runBatch: runSearchConsoleInspection } = require("./searchConsoleInspection.service");
 
 /**
  * Rotina diária (cron da Vercel):
@@ -106,6 +107,18 @@ async function runDailyJobs(now = new Date()) {
   } catch (err) {
     summary.pagespeed = "falhou";
     summary.errors.push(`PageSpeed: ${err.message}`);
+  }
+
+  // 3c. Inspeção de URL do Search Console: um lote por dia (teto GSC_INSPECTION_LIMIT),
+  // com o resto do orçamento de tempo; o cursor no banco retoma no dia seguinte.
+  try {
+    const gsc = await runSearchConsoleInspection({ deadline: startedAt + BUDGET_MS + 10_000 });
+    summary.searchConsole = gsc.status;
+    summary.searchConsoleChecked = gsc.checked;
+    if (gsc.errors.length) summary.errors.push(`Search Console (inspeção): ${gsc.errors.length} URL(s) com erro, ex.: ${gsc.errors[0]}`);
+  } catch (err) {
+    summary.searchConsole = "falhou";
+    summary.errors.push(`Search Console (inspeção): ${err.message}`);
   }
 
   // 4. Resumo de pendências por email para o admin, só se houver alguma (SEC-07)

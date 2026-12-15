@@ -27,6 +27,8 @@ const SiteSettingsSchema = new mongoose.Schema(
       ),
       default: undefined,
     },
+    // Cursor da inspeção de URL do Search Console (rodada atual, última execução, cota)
+    searchConsoleCursor: { type: mongoose.Schema.Types.Mixed, default: undefined },
     updatedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
   },
   { timestamps: true }

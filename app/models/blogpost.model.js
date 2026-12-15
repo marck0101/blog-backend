@@ -170,6 +170,18 @@ const BlogPostSchema = new mongoose.Schema(
     // Quando o Marcos conferiu o post no Search Console (inspeção de URL / indexação).
     // null = ainda não conferido. Só o painel grava (rota própria), nunca o PUT do post.
     searchConsoleConferidoEm: { type: Date, default: null },
+    // Inspeção de URL automática (app/services/searchConsoleInspection.service.js).
+    // Só o cron e o painel gravam; o PUT do post descarta. "erro" nunca apaga o último estado válido.
+    searchConsole: {
+      estado: { type: String, enum: ["indexado", "detectado", "rastreado", "outro"], default: undefined },
+      coverageState: { type: String, default: undefined },
+      lastCrawlTime: { type: Date, default: null },
+      ultimaChecagemEm: { type: Date, default: null }, // última checagem que devolveu estado válido
+      ultimaTentativaEm: { type: Date, default: null }, // última tentativa, com ou sem erro
+      primeiraVezNaoIndexadoEm: { type: Date, default: null },
+      conferidoOrigem: { type: String, enum: ["auto", "manual", null], default: null },
+      erro: { type: new mongoose.Schema({ mensagem: String, em: Date }, { _id: false }), default: null },
+    },
 
     // Post no LinkedIn (perfil pessoal), preparado junto com o artigo.
     // Sai na publicação: texto + imagem próprios, link do artigo no 1º comentário.
