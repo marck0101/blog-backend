@@ -62,6 +62,7 @@ Todas estão em [.env.example](.env.example), com explicação. Resumo:
 | `FIREBASE_STORAGE_BUCKET` + credencial | Upload de imagens | Upload indisponível (503) |
 | `GOOGLE_SERVICE_ACCOUNT_JSON` (ou `GOOGLE_SERVICE_ACCOUNT_FILE` no local) | Conta de serviço do Google (só leitura): desempenho e inspeção de URL | Coleta de desempenho e conferência automática desligadas |
 | `GSC_SITE_URL` | Propriedade do Search Console (`sc-domain:marck0101.com.br`) | Inspeção usa `sc-domain:marck0101.com.br` |
+| `GSC_INSPECTION_ATIVO` | Liga a conferência automática (só o valor `1`) | Desligada |
 | `GSC_INSPECTION_LIMIT` | Teto de URLs inspecionadas por execução (1 a 1000) | 200 (a API aceita 2.000/dia e 600/min por site) |
 | `GSC_INSPECTION_BUDGET_MS` | Orçamento de tempo do lote (1000 a 55000) | 45000 (a função da Vercel Hobby tem 60 s) |
 | `GSC_INSPECTION_PAUSE_MS` | Pausa entre chamadas (0 a 5000) | 250 |
@@ -86,7 +87,9 @@ Passos do Marcos (uma vez; nada disso é feito pelo código):
 1. Ativar a "Google Search Console API" no projeto do Google Cloud da conta de serviço.
 2. No Search Console, propriedade `marck0101.com.br`: Configurações, Usuários e permissões, adicionar o e-mail (`client_email`) da conta de serviço como usuário (permissão "Restrito" basta).
 3. Na Vercel (backend): `GOOGLE_SERVICE_ACCOUNT_JSON` e `GSC_SITE_URL` (já descritas em `docs/OPERACAO.md`); as `GSC_INSPECTION_*` e `GSC_RECHECK_DAYS` são opcionais.
-4. A primeira execução real é do Marcos (os testes usam só mocks).
+4. Por último, ligar a função: `GSC_INSPECTION_ATIVO=1` na Vercel (backend). **Vem desligada**: sem essa variável o cron e o "Conferir agora" devolvem `desligado` e não chamam a API, mesmo com a credencial do GA4 já presente.
+
+A primeira execução real é do Marcos (os testes usam só mocks).
 
 ## Scripts (`scripts/`)
 
@@ -107,7 +110,7 @@ quando o script aceita. Leia o cabeçalho do arquivo antes de rodar.
 Termo permitido de propósito (ex.: citação literal) entra em `allowlist` de `config/termos-proibidos.json`:
 `{ "arquivo": "content/<post>/content.html", "trecho": "texto em volta", "motivo": "por quê" }`.
 O `motivo` é obrigatório (sem ele o verificador falha) e a exceção vale só para aquele arquivo e trecho.
-Rascunho e agendado só avisam; publicado falha (código 1). Bloqueio de CI: `npm run check:termos:gate`, desligado até `CHECK_TERMOS_ATIVO=1`.
+Rascunho e agendado só avisam; publicado falha (código 1). Bloqueio de CI: `npm run check:termos:gate`, ligado (`gate.ativo: true` na config e `CHECK_TERMOS_ATIVO=1` no CI); também roda no `prebuild`.
 
 ## Estrutura
 

@@ -7,6 +7,7 @@
     "node": "22.x"
   },
   "scripts": {
+    "prebuild": "npm run check:termos:gate",
     "test": "vitest run",
     "dev": "cross-env PORT=3333 NODE_ENV=development nodemon server.js",
     "start": "cross-env NODE_ENV=production node server.js",

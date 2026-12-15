@@ -161,9 +161,16 @@ describe("gate de prebuild/CI", () => {
 });
 
 describe("conteúdo real do repositório", () => {
-  it("config real é válida e a varredura roda sem erro (os achados são tratados à parte, com o gate desligado)", () => {
+  it("config real é válida e a varredura roda sem erro", () => {
     const { erros, arquivosLidos } = verificar({});
     expect(erros).toEqual([]);
     expect(arquivosLidos).toBeGreaterThan(0);
+  });
+
+  it("gate ligado na config real e o conteúdo publicado passa (CI verde)", () => {
+    expect(CFG_REAL.gate?.ativo).toBe(true);
+    const r = spawnSync(process.execPath, [SCRIPT, "--gate"], { encoding: "utf8", env: { ...process.env, CHECK_TERMOS_ATIVO: "" } });
+    expect(r.status).toBe(0);
+    expect(r.stdout).not.toMatch(/desligado/);
   });
 });
