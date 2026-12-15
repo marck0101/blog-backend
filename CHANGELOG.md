@@ -8,6 +8,7 @@ Formato livre, mais recente primeiro. Mudança de regra de negócio também vai 
 - **Ligado:** `gate.ativo: true` em `config/termos-proibidos.json`, `prebuild` no `package.json` (`npm run check:termos:gate`) e o passo do CI com `CHECK_TERMOS_ATIVO: "1"`. Termo proibido em post publicado ou página pública agora derruba o CI. Exceção pontual: `allowlist` com motivo.
 - **Observação:** este repositório não tem script `build` (a Vercel só sobe a API), então o `prebuild` fica como proteção para quem criar um `build`; o bloqueio efetivo é o CI.
 - **Caso de turismo:** o `content/de-dev-a-gestor...` já está sem CPA em R$ e sem período (commit 237138d); só restam ROAS de cerca de 35x e o nicho. Nenhuma mudança de conteúdo neste commit.
+- **Search Console desligado por padrão:** `runBatch` (cron e "Conferir agora") só roda com `GSC_INSPECTION_ATIVO=1`; sem ela devolve `{ status: "desligado" }` antes de olhar a credencial (a conta de serviço do GA4 não liga a inspeção sozinha). "Conferir agora" responde 200 `desligado` em vez de erro; `/status` ganha `execucao.ativo`. Passo novo do Marcos: `GSC_INSPECTION_ATIVO=1` na Vercel (README). Testes em `tests/searchConsole/inspecao.test.mjs`.
 - **Testes:** `tests/scripts/check-termos.test.mjs` confere que o gate está ligado na config real e que o conteúdo publicado passa.
 
 ## 14/12/2026 · Capa do post em JPEG para o LinkedIn (og:image)

@@ -80,7 +80,8 @@ exports.status = async (req, res, next) => {
       posts: posts.map(({ content, tags, relatedPosts, status, deletedAt, ...p }) => p),
       naoIndexados7Dias: naoIndexados,
       execucao: {
-        configurado: hasCredential(),
+        ativo: inspection.isEnabled(),
+        configurado: inspection.isEnabled() && hasCredential(),
         limitePorLote: cfg.limit,
         ultimaExecucaoEm: cursor.ultimaExecucaoEm || null,
         ultimoResumo: cursor.ultimoResumo || null,
@@ -98,6 +99,7 @@ exports.conferirAgora = async (req, res, next) => {
   running = true;
   try {
     await connectDB();
+    if (!inspection.isEnabled()) return res.json({ status: "desligado", checked: 0, mensagem: "Conferência automática desligada (GSC_INSPECTION_ATIVO diferente de 1)" });
     if (!hasCredential()) return res.status(503).json({ error: "Conta de serviço do Google não configurada" });
     res.json(await inspection.runBatch());
   } catch (err) {

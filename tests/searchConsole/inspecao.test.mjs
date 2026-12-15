@@ -10,10 +10,11 @@ const { BlogPost } = models;
 // Credencial falsa só dentro do teste que a cria
 afterEach(() => {
   process.env.GOOGLE_SERVICE_ACCOUNT_JSON = "";
+  process.env.GSC_INSPECTION_ATIVO = "";
   require("../../app/services/google/serviceAccount").clearTokenCache();
 });
 const DAY = 86400000;
-const CRED = { GOOGLE_SERVICE_ACCOUNT_JSON: "{}" };
+const CRED = { GOOGLE_SERVICE_ACCOUNT_JSON: "{}", GSC_INSPECTION_ATIVO: "1" };
 
 const pub = (o = {}) => createPost({ status: "published", published: true, publishedAt: new Date("2026-11-01T12:00:00Z"), ...o, title: `Post ${o.title || "teste"}` });
 const PASS = { verdict: "PASS", coverageState: "Submitted and indexed", indexingState: "INDEXING_ALLOWED", lastCrawlTime: "2026-12-10T10:00:00Z" };
@@ -140,9 +141,18 @@ describe("cliente da API (fetch mockado)", () => {
 describe("runBatch", () => {
   const opts = (inspect, extra = {}) => ({ inspect, env: { ...process.env, ...CRED, GSC_INSPECTION_PAUSE_MS: "0" }, pause: async () => {}, ...extra });
 
-  it("sem credencial não chama a API", async () => {
+  it("sem a flag GSC_INSPECTION_ATIVO=1 não chama a API, mesmo com credencial", async () => {
+    await pub({ title: "F", slug: "f" });
     const inspect = vi.fn();
-    expect((await svc.runBatch({ inspect, env: { ...process.env, GOOGLE_SERVICE_ACCOUNT_JSON: "", GOOGLE_SERVICE_ACCOUNT_FILE: "" } })).status).toBe("sem-credencial");
+    const env = { ...process.env, GOOGLE_SERVICE_ACCOUNT_JSON: "{}", GSC_INSPECTION_ATIVO: "" };
+    expect((await svc.runBatch({ inspect, env })).status).toBe("desligado");
+    expect((await svc.runBatch({ inspect, env: { ...env, GSC_INSPECTION_ATIVO: "true" } })).status).toBe("desligado");
+    expect(inspect).not.toHaveBeenCalled();
+  });
+
+  it("flag ligada sem credencial não chama a API", async () => {
+    const inspect = vi.fn();
+    expect((await svc.runBatch({ inspect, env: { ...process.env, GSC_INSPECTION_ATIVO: "1", GOOGLE_SERVICE_ACCOUNT_JSON: "", GOOGLE_SERVICE_ACCOUNT_FILE: "" } })).status).toBe("sem-credencial");
     expect(inspect).not.toHaveBeenCalled();
   });
 
@@ -198,11 +208,11 @@ describe("rotas", () => {
   it("cron sem segredo: 401 e nada é inspecionado", async () => {
     expect((await api().get("/api/cron/daily")).status).toBe(401);
   });
-  it("cron com segredo roda a inspeção só com credencial (sem credencial: pulada)", async () => {
+  it("cron com segredo roda a inspeção só com flag e credencial (sem flag: desligado)", async () => {
     await pub({ title: "C", slug: "c" });
     const res = await api().get("/api/cron/daily").set("Authorization", "Bearer cron-de-teste");
     expect(res.status).toBe(200);
-    expect(res.body.searchConsole).toBe("sem-credencial");
+    expect(res.body.searchConsole).toBe("desligado");
   });
   it("cron respeita o teto GSC_INSPECTION_LIMIT", async () => {
     const old = { ...process.env };
@@ -223,7 +233,7 @@ describe("rotas", () => {
       expect(res.body.searchConsoleChecked).toBe(1);
       expect(fetch.mock.calls.filter(([u]) => String(u).includes("urlInspection"))).toHaveLength(1);
     } finally {
-      for (const k of ["GOOGLE_SERVICE_ACCOUNT_JSON", "GSC_INSPECTION_LIMIT", "GSC_INSPECTION_PAUSE_MS"]) process.env[k] = old[k] ?? "";
+      for (const k of ["GOOGLE_SERVICE_ACCOUNT_JSON", "GSC_INSPECTION_ATIVO", "GSC_INSPECTION_LIMIT", "GSC_INSPECTION_PAUSE_MS"]) process.env[k] = old[k] ?? "";
       sa.clearTokenCache();
     }
   });
@@ -239,7 +249,9 @@ describe("rotas", () => {
     expect(st.body.posts).toHaveLength(1);
     expect(st.body.posts[0]).not.toHaveProperty("content");
     expect(st.body.execucao.configurado).toBe(false);
-    expect((await admin.post("/api/posts/search-console/conferir-agora")).status).toBe(503);
+    const off = await admin.post("/api/posts/search-console/conferir-agora");
+    expect(off.status).toBe(200);
+    expect(off.body.status).toBe("desligado");
   });
   it("status lista não indexados há mais de 7 dias com sugestões", async () => {
     const admin = await asAdmin();

@@ -18,6 +18,9 @@ const intEnv = (name, def, min, max, env = process.env) => {
   return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : def;
 };
 
+/** Interruptor explícito da conferência automática: só liga com GSC_INSPECTION_ATIVO=1 (a credencial sozinha não liga). */
+const isEnabled = (env = process.env) => env.GSC_INSPECTION_ATIVO === "1";
+
 function config(env = process.env) {
   return {
     limit: intEnv("GSC_INSPECTION_LIMIT", 200, 1, 1000, env), // bem abaixo dos 2.000/dia da API
@@ -172,6 +175,8 @@ async function runBatch({ inspect = inspectUrl, clock = () => Date.now(), pause 
   const now = new Date(startedAt);
   const summary = { status: "ok", checked: 0, indexed: 0, notIndexed: 0, errors: [], cotaEsgotada: false, restantes: 0 };
 
+  // Desligado por padrão: sem GSC_INSPECTION_ATIVO=1 nada é chamado, mesmo com a credencial do GA4 presente
+  if (!isEnabled(env)) return { ...summary, status: "desligado" };
   if (!hasCredential(env)) return { ...summary, status: "sem-credencial" };
 
   const max = limit ?? cfg.limit;
@@ -233,4 +238,4 @@ async function runBatch({ inspect = inspectUrl, clock = () => Date.now(), pause 
   return summary;
 }
 
-module.exports = { config, mapState, applyOutcome, pickBatch, naoIndexadosHaMaisDe, suggestLinks, runBatch, loadCursor, NOT_INDEXED };
+module.exports = { isEnabled, config, mapState, applyOutcome, pickBatch, naoIndexadosHaMaisDe, suggestLinks, runBatch, loadCursor, NOT_INDEXED };
