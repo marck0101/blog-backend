@@ -2,6 +2,10 @@
 
 Formato livre, mais recente primeiro. Mudança de regra de negócio também vai em `docs/SISTEMA.md`.
 
+## 17/12/2026 · De dev a gestor sem o caso de turismo
+
+- **Conteúdo:** sai o item "ROAS de cerca de 35x para um cliente de turismo" da lista de resultados e da resposta da FAQ, até confirmar de qual conta o número veio e se ele pode ser divulgado (pedido do Marcos, P-20261217-35). Ficam o Hotel Ads e os dashboards. Só o repositório muda: o post no ar continua igual até o conteúdo ser publicado, com o OK do Marcos.
+
 ## 15/12/2026 · Gate do `check:termos` ligado
 
 - **Varredura antes de ligar:** `npm run check:termos` no conteúdo atual (108 arquivos) e nas fontes do blog-front: 0 achado. Nada de conteúdo precisou mudar.
