@@ -9,6 +9,7 @@
   "scripts": {
     "prebuild": "npm run check:termos:gate",
     "test": "vitest run",
+    "audit:producao": "node scripts/audit-producao.mjs",
     "dev": "cross-env PORT=3333 NODE_ENV=development nodemon server.js",
     "start": "cross-env NODE_ENV=production node server.js",
     "prod": "cross-env PORT=3333 NODE_ENV=production nodemon server.js",
