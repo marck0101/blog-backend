@@ -2,6 +2,14 @@
 
 Formato livre, mais recente primeiro. Mudança de regra de negócio também vai em `docs/SISTEMA.md`.
 
+## 23/12/2026 · `npm audit` da CI com lista de avisos aceitos (domutils)
+
+- **O que quebrou:** em 23/12, 6 avisos novos do `domutils` (2 altos, 4 moderados) derrubaram o passo `npm audit --omit=dev --audit-level=high` da CI na `main` e no #115. Nenhum código mudou: o pacote chega pelo `sanitize-html` -> `htmlparser2` 10, o override CommonJS do OPS-03.
+- **Por que não dá para só atualizar:** a correção é o `domutils` 4.1.x, que é só ESM. O `htmlparser2` 10 não aceita essa versão, e o 12 também é só ESM: derruba a API na Vercel (ERR_REQUIRE_ESM, 85526b5).
+- **Por que o risco é baixo:** o `sanitize-html` usa só o `htmlparser2.Parser`, que não importa o `domutils`. As funções dos avisos (find, findAll, removeSubsets, textContent, getFeed...) não rodam. E o `sanitize-html` só recebe conteúdo do painel (posts, revisões e campanhas), depois do login.
+- **O que muda:** a CI roda `scripts/audit-producao.mjs` (`npm run audit:producao`) no lugar do `npm audit` puro. Aviso alto ou crítico fora de `config/audit-aceitos.json` continua derrubando a CI. Cada aceite tem motivo, data para rever (31/01/2027) e o caminho para sair. Vencida a data, a CI volta a falhar.
+- **Testes:** `tests/scripts/audit-producao.test.mjs`.
+
 ## 15/12/2026 · Gate do `check:termos` ligado
 
 - **Varredura antes de ligar:** `npm run check:termos` no conteúdo atual (108 arquivos) e nas fontes do blog-front: 0 achado. Nada de conteúdo precisou mudar.

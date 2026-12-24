@@ -1,0 +1,19 @@
+{
+  "_leia": "Avisos do npm audit (produção) aceitos de propósito. Cada um tem motivo e data para rever; vencida a data, a CI volta a falhar. Aviso novo, fora desta lista, sempre falha. Verificador: scripts/audit-producao.mjs.",
+  "aceitos": [
+    {
+      "pacote": "domutils",
+      "avisos": [
+        "GHSA-42h4-gpjh-8xhf",
+        "GHSA-qx47-vpjg-465w",
+        "GHSA-f3vc-4w2g-4762",
+        "GHSA-5pwf-qwq7-cwxj",
+        "GHSA-pvqx-4ghw-x6gp",
+        "GHSA-67qx-9g9r-35qr"
+      ],
+      "motivo": "Chega só pelo sanitize-html -> htmlparser2 10 (override CommonJS, OPS-03). O sanitize-html usa apenas o htmlparser2.Parser, que não importa o domutils: as funções dos avisos (find, findAll, removeSubsets, textContent, getFeed...) não rodam. E o sanitize-html só recebe conteúdo do painel (posts, revisões e campanhas), depois do login. A correção (domutils 4.1.x) é só ESM e derruba a API na Vercel (ERR_REQUIRE_ESM, 85526b5).",
+      "rever_em": "2027-01-31",
+      "como_sair": "Quando o runtime da Vercel aceitar require() de ESM: tirar o override do htmlparser2, subir o sanitize-html para 2.19+ e tirar esta entrada."
+    }
+  ]
+}
