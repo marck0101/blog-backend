@@ -2,6 +2,8 @@
 
 Revisão de 26/11/2026. Base: o HTML publicado. O `content.html` desta pasta é o publicado com links e SEO; **os números não foram mexidos** porque dependem de você.
 
+> **17/12/2026:** o caso de turismo (ROAS de cerca de 35x) saiu do `content.html` e da FAQ do `post.json` até confirmar de qual conta o número veio e se pode ser divulgado (P-20261217-35). A tabela abaixo é o histórico da revisão de 26/11.
+
 ## Números: precisam de período e fonte (regra 4 do BRAND.md)
 
 | # | Trecho | Problema |
