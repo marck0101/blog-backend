@@ -127,6 +127,8 @@ app.use("/api/metrics", metricsRoutes);
 app.use("/api/comments", require("./routes/comment.routes"));
 app.use("/api/audiences", require("./routes/audience.routes"));
 app.use("/api/admin/audit", require("./routes/audit.routes"));
+// Pré-diagnóstico do blog: depois do CORS global (origens do blog), ver lead.routes.js
+app.use("/api/leads", leadRoutes.blogRouter);
 app.use("/api/admin/leads", leadRoutes.adminRouter);
 app.use("/api/csp-report", require("./routes/csp.routes"));
 app.use("/api/settings", require("./routes/settings.routes"));

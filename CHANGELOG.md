@@ -2,6 +2,19 @@
 
 Formato livre, mais recente primeiro. Mudança de regra de negócio também vai em `docs/SISTEMA.md`.
 
+## 25/12/2026 · T4 · Pedido do pré-diagnóstico pelo formulário do blog
+
+- **Rota nova:** `POST /api/leads/pre-diagnostico` com `negocio` e `cidade` obrigatórios, `contato` (um e-mail ou um WhatsApp/telefone do Brasil com DDD, normalizado para `55` + dígitos), `mensagem` opcional (até 1000) e `source` no formato do `SubscribeForm` mais `ref` (`?ref=lp` da LP) e `from` (`?de=` do post). Grava um `Lead` com `kind: "pedido"` e `leadSource: "pre-diagnostico"`. Responde 201 igual para novo, repetido e robô.
+- **Repetido:** o mesmo contato em até 24 h atualiza o pedido e soma `requests`; depois de 24 h é outro pedido.
+- **Proteções:** `ratelimit.service` (ação `lead-pedido`, 5 por IP em 30 min, separada do kit), honeypot `website`, validação zod.
+- **Aviso:** todo pedido manda e-mail ao Marcos (mesmo canal da caixinha), inclusive o repetido, com negócio, cidade, contato, mensagem e origem. Em teste é mock.
+- **CORS:** a rota fica no `blogRouter`, montado depois do CORS global (origens do blog). O CORS do catálogo agora vale só em `/kit-inativos`. Nada mudou em `config/origins.js` nem no CSRF do painel. A rota não lê cookie.
+- **Painel:** `GET /api/admin/leads?leadSource=pre-diagnostico` lista e `counts` conta os pedidos.
+- **Model:** `Lead` ganha `kind: "pedido"`, `phone`, `business`, `city`, `message`, `source.ref` e `source.from`; e-mail obrigatório só no material. O índice único do kit virou parcial (`lead_material_email_unico`, só `kind: "material"`).
+- **Migração (só se o #117 subir antes deste):** `node scripts/migrate-lead-index.js` e depois `--apply` troca o índice antigo `leadSource_1_email_1` pelo parcial, sem apagar documento.
+- **Regras:** `docs/SISTEMA.md`, seção 28.2 (R-LEAD-08 a 14). **Deploy:** esta API antes do blog-front `feat/form-pre-diagnostico`.
+- **Testes:** `tests/leads/preDiagnostico.test.mjs`.
+
 ## 25/12/2026 · T2 · Pedido do Kit clientes inativos (rota pública para o catálogo)
 
 - **Rota nova:** `POST /api/leads/kit-inativos` (e-mail obrigatório, nome opcional, `newsletter` padrão `false`, `source` no formato do `SubscribeForm`). Grava um `Lead` (`kind: "material"`, `leadSource: "planilha-inativos"`); e-mail repetido não duplica (soma `requests`, atualiza `updatedAt`) e responde 201 igual. `newsletter: true` inscreve pelo `subscribeEmail` com `source.location = "planilha-inativos"`; já inscrito não é erro.
