@@ -450,9 +450,12 @@ Na seção "Email" do editor:
   ainda não receberam o original).
 - **R-EMAIL-09** Botão "Ler no blog" só aparece se o post ligado estiver publicado.
 - **R-EMAIL-10** Links para o próprio blog ganham UTM automaticamente:
-  `utm_source=newsletter`, `utm_medium=email`, `utm_campaign=aviso-post-<slug>` ou
-  `envio-<slug>`, `utm_content=link_texto | botao_ler_no_blog`. Links externos ficam como
-  estão. Link que já tem UTM não é alterado.
+  `utm_source=newsletter`, `utm_medium=email`, `utm_campaign=aviso-post-<slug do post>`
+  (até 100 caracteres), `utm_content=link-texto | botao-rodape` (Padrão de UTM 1.2, desde
+  25/12/2026; o único botão fica depois do texto). Sem post publicado ligado, e em envio
+  avulso, a campaign segue a regra antiga: `aviso-post-` ou `envio-` + slug do assunto.
+  Antes de 25/12 os valores eram `aviso-post-<assunto>`, `link_texto` e `botao_ler_no_blog`.
+  Links externos ficam como estão. Link que já tem UTM não é alterado.
 - **R-EMAIL-11** Rastreio (pixel de abertura + clique) só em envios reais; email de teste
   nunca é rastreado.
 - **R-EMAIL-12** Todo email tem link de cancelamento e os cabeçalhos `List-Unsubscribe` +
@@ -557,8 +560,8 @@ Na seção "LinkedIn" do editor você prepara um post para o **perfil pessoal**:
 - **Texto** próprio (não é o artigo; o feed mostra só o começo, o resto fica no "…mais");
 - **Imagem** própria (vazia usa a capa do artigo);
 - **Comentário** com o link do artigo. `{link}` vira a URL do artigo com UTM
-  (`utm_source=linkedin`, `utm_medium=social`, `utm_campaign=post-<slug>`,
-  `utm_content=comentario`).
+  (`utm_source=linkedin`, `utm_medium=social`, `utm_campaign=post-<slug>` até 100
+  caracteres, `utm_content=comentario-fixado`; antes de 25/12/2026 era `comentario` e corte em 80).
 
 Quando o artigo é publicado (manual ou agendado):
 1. sobe a imagem para o LinkedIn;

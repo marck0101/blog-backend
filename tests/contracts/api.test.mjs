@@ -20,7 +20,7 @@ describe("API devolve o que o front exibe (DUP-05)", () => {
     const got = await admin.get(`/api/posts/${post._id}`);
     expect(got.status).toBe(200);
     expect(got.body.linkedinArticleUrl).toBe(
-      `${base}?utm_source=linkedin&utm_medium=social&utm_campaign=post-meu-artigo&utm_content=comentario`
+      `${base}?utm_source=linkedin&utm_medium=social&utm_campaign=post-meu-artigo&utm_content=comentario-fixado`
     );
 
     const put = await admin.put(`/api/posts/${post._id}`).send({ slug: "Outro Slug" });

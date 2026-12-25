@@ -2,6 +2,16 @@
 
 Formato livre, mais recente primeiro. Mudança de regra de negócio também vai em `docs/SISTEMA.md`.
 
+## 25/12/2026 · UTMs da newsletter e do LinkedIn no Padrão de UTM 1.2 (T5)
+
+- Item T5 da fila de conversão. Fonte: `cerebro/10-padroes/Padrão de UTM.md` (newsletter: `aviso-post-<slug>`, `botao-topo · botao-rodape`; LinkedIn: `comentario-fixado`; campaign até 100 caracteres).
+- **Newsletter (`campaign.service.js`):** o aviso de post passa a usar `utm_campaign=aviso-post-<slug do post>` (antes, slug do assunto do e-mail) e corta em 100 (antes 80), sem hífen no fim. O slug sai do link do post publicado. Sem post publicado ligado, e em envio avulso, fica a regra de antes: `aviso-post-` ou `envio-` + slug do assunto, agora até 100. O resumo semanal (`digest.service.js`) não muda: `newsletter-semana-AAAA-MM-DD` / `link-N`.
+- **utm_content:** botão `botao_ler_no_blog` → `botao-rodape` (o e-mail tem um botão só, depois do texto); links do texto `link_texto` → `link-texto`.
+- **LinkedIn (`utils/slug.js`, `linkedinArticleUrl`):** `utm_content=comentario` → `comentario-fixado`; `utm_campaign=post-<slug>` corta em 100 (antes 80). Mesma mudança no blog-front (`src/utils/linkedin.js`), PR par com o mesmo nome de branch; `tests/contracts/slug-cases.json` igual nos dois, com um caso novo de slug longo (corte em 100) e hash novo.
+- **Histórico:** nenhum painel filtra pelos nomes antigos. As métricas de inscrição agrupam `utmCampaign` pelo texto exato (lista "Campanhas") e não usam `utm_content`; o canal vem de `utm_source`/`utm_medium`, que não mudam. E-mails já enviados guardam os links antigos e seguem contando com o nome antigo. Nenhum dado do banco muda.
+- Só vale para envios e posts do LinkedIn feitos depois do deploy.
+- **Testes:** `tests/email/rules.test.mjs` (R-EMAIL-10: slug no nome, corte em 100, `botao-rodape`, `link-texto`, regra antiga sem post), `tests/linkedin/rules.test.mjs`, `tests/contracts/regras.test.mjs` e `tests/contracts/api.test.mjs` (`comentario-fixado`, corte em 100).
+
 ## 23/12/2026 · `npm audit` da CI com lista de avisos aceitos (domutils)
 
 - **O que quebrou:** em 23/12, 6 avisos novos do `domutils` (2 altos, 4 moderados) derrubaram o passo `npm audit --omit=dev --audit-level=high` da CI na `main` e no #115. Nenhum código mudou: o pacote chega pelo `sanitize-html` -> `htmlparser2` 10, o override CommonJS do OPS-03.

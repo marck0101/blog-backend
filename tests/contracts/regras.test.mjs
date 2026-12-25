@@ -17,7 +17,7 @@ const regrasCases = load("regras-cases.json");
 // Estes arquivos são IDÊNTICOS em src/utils/contracts/ do blog-front (mesmo hash). Mudou um
 // caso: copie o arquivo para o outro repositório e atualize os dois hashes.
 // (O hash é do JSON normalizado: não muda com CRLF/LF do Git no Windows.)
-export const SLUG_CASES_HASH = "36573880188d0f1ac7a145ca70c3c6aff0242d30f371ede7d231e25f052cd64b";
+export const SLUG_CASES_HASH = "9f2b3e7f23314a95f27436886aecd83635e4bd4a343528e9b7aede9af6ab7203";
 export const REGRAS_CASES_HASH = "a25c46d65c0ae7b2dff5131bfc4c36107f50deda3fd264e09dd47f18048d7219";
 const hashOf = (obj) => createHash("sha256").update(JSON.stringify(obj)).digest("hex");
 
@@ -28,6 +28,19 @@ describe("contrato front × back (DUP-05)", () => {
 
   it("link do LinkedIn: cada slug gera a URL com UTM gravada no arquivo", () => {
     for (const { slug, url } of slugCases.linkedinUrl) expect(linkedinArticleUrl(slug), slug).toBe(url);
+  });
+
+  it("link do LinkedIn no Padrão de UTM 1.2: comentario-fixado e campaign com até 100 caracteres", () => {
+    const curto = new URL(linkedinArticleUrl("meu-artigo")).searchParams;
+    expect(curto.get("utm_content")).toBe("comentario-fixado");
+    expect(curto.get("utm_campaign")).toBe("post-meu-artigo");
+
+    const slug = "z".repeat(120);
+    const campaign = new URL(linkedinArticleUrl(slug)).searchParams.get("utm_campaign");
+    expect(campaign).toBe(`post-${slug}`.slice(0, 100));
+    expect(campaign).toHaveLength(100);
+    // 95 caracteres (cabia em 100, era cortado em 80): agora vai inteiro
+    expect(new URL(linkedinArticleUrl("a".repeat(90))).searchParams.get("utm_campaign")).toBe(`post-${"a".repeat(90)}`);
   });
 
   it("tempo de leitura: cada HTML gera os minutos gravados no arquivo", () => {

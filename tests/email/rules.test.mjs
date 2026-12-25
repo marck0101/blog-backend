@@ -458,23 +458,65 @@ describe("UTMs nos links (R-EMAIL-10)", () => {
       utm_source: "newsletter",
       utm_medium: "email",
       utm_campaign: "envio-promocao-de-natal",
-      utm_content: "link_texto",
+      utm_content: "link-texto",
     });
     expect(links[1]).toBe("https://outro.site/p?x=1");
     expect(links[2]).toBe(already);
   });
 
-  it("R-EMAIL-10 aviso de post usa 'aviso-post-<assunto>' e o botão usa utm_content botao_ler_no_blog", async () => {
-    const campaign = new Campaign({ subject: "Novo artigo: Meu Post", kind: "post-notification", content: "<p>a</p>" });
+  it("R-EMAIL-10 aviso de post usa 'aviso-post-<slug do post>' (não o assunto) e o botão usa utm_content botao-rodape", async () => {
+    const campaign = new Campaign({ subject: "Novo artigo: Meu Post", kind: "post-notification", content: `<p><a href="${blogLink("/blog/outro")}">a</a></p>` });
     const links = hrefs(await testHtml(campaign, blogLink("/blog/meu-post")));
     const button = links.find((h) => h.startsWith(blogLink("/blog/meu-post")));
+    const textLink = links.find((h) => h.startsWith(blogLink("/blog/outro")));
 
-    expect(params(button)).toMatchObject({
+    expect(params(button)).toEqual({
       utm_source: "newsletter",
       utm_medium: "email",
-      utm_campaign: "aviso-post-novo-artigo-meu-post",
-      utm_content: "botao_ler_no_blog",
+      utm_campaign: "aviso-post-meu-post",
+      utm_content: "botao-rodape",
     });
+    // Link no texto do mesmo e-mail: mesma campaign, content link-texto
+    expect(params(textLink)).toMatchObject({ utm_campaign: "aviso-post-meu-post", utm_content: "link-texto" });
+  });
+
+  it("R-EMAIL-10 o único botão do e-mail fica depois do texto: por isso botao-rodape", async () => {
+    const campaign = new Campaign({ subject: "Aviso", kind: "post-notification", content: "<p>TEXTO</p>" });
+    const html = await testHtml(campaign, blogLink("/blog/meu-post"));
+    expect(html.indexOf("TEXTO")).toBeLessThan(html.indexOf("utm_content=botao-rodape"));
+    expect(html).not.toContain("botao-topo");
+    expect(html).not.toContain("botao_ler_no_blog");
+    expect(html).not.toContain("link_texto");
+  });
+
+  it("R-EMAIL-10 aviso de post sem link do post (não publicado) cai na regra antiga: 'aviso-post-<assunto>'", async () => {
+    const campaign = new Campaign({ subject: "Novo artigo: Meu Post", kind: "post-notification", content: `<a href="${blogLink("/blog/x")}">a</a>` });
+    const [link] = hrefs(await testHtml(campaign));
+    expect(params(link)).toMatchObject({ utm_campaign: "aviso-post-novo-artigo-meu-post", utm_content: "link-texto" });
+  });
+
+  it("R-EMAIL-10 utm_campaign corta em 100 caracteres e sem hífen no fim", () => {
+    const slug = `${"a".repeat(85)}-${"b".repeat(30)}`;
+    const name = service.utmCampaignName({ kind: "post-notification" }, blogLink(`/blog/${slug}`));
+    expect(name).toBe(`aviso-post-${slug}`.slice(0, 100));
+    expect(name).toHaveLength(100);
+
+    // Corte que cai logo depois de um hífen: o hífen solto sai
+    const slugHifen = `${"c".repeat(88)}-${"d".repeat(20)}`; // "aviso-post-" (11) + 88 = 99, o 100º é "-"
+    const cut = service.utmCampaignName({ kind: "post-notification" }, blogLink(`/blog/${slugHifen}`));
+    expect(cut).toBe(`aviso-post-${"c".repeat(88)}`);
+
+    // Envio avulso: regra de antes (envio- + slug do assunto), agora até 100
+    const avulso = service.utmCampaignName({ kind: "custom", subject: "x".repeat(150) }, blogLink("/blog/ignorado"));
+    expect(avulso).toBe(`envio-${"x".repeat(94)}`);
+  });
+
+  it("R-EMAIL-10 slug do post só sai de link do próprio blog em /blog/<slug>", () => {
+    expect(service.postSlugFromUrl(blogLink("/blog/meu-post"))).toBe("meu-post");
+    expect(service.postSlugFromUrl(blogLink("/blog/meu-post?x=1#y"))).toBe("meu-post");
+    expect(service.postSlugFromUrl(blogLink("/sobre"))).toBe("");
+    expect(service.postSlugFromUrl("https://outro.site/blog/meu-post")).toBe("");
+    expect(service.postSlugFromUrl(null)).toBe("");
   });
 
   it("R-EMAIL-10 em envio real a URL final (dentro do link rastreado) mantém as UTMs", async () => {
@@ -488,7 +530,7 @@ describe("UTMs nos links (R-EMAIL-10)", () => {
 
     const link = hrefs(mailTo(sub.email).html).find((h) => h.includes("/api/t/c/"));
     const target = params(link).u;
-    expect(params(target)).toMatchObject({ utm_source: "newsletter", utm_campaign: "envio-dica", utm_content: "link_texto" });
+    expect(params(target)).toMatchObject({ utm_source: "newsletter", utm_campaign: "envio-dica", utm_content: "link-texto" });
   });
 });
 
