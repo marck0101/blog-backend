@@ -77,4 +77,4 @@ const listQuery = z.object({
   sort: text(30).optional(),
 });
 
-module.exports = { subscribeBody, unsubscribeBody, manualBody, updateBody, listQuery };
+module.exports = { subscribeBody, unsubscribeBody, manualBody, updateBody, listQuery, source };

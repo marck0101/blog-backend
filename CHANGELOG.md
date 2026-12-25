@@ -2,6 +2,16 @@
 
 Formato livre, mais recente primeiro. Mudança de regra de negócio também vai em `docs/SISTEMA.md`.
 
+## 25/12/2026 · T2 · Pedido do Kit clientes inativos (rota pública para o catálogo)
+
+- **Rota nova:** `POST /api/leads/kit-inativos` (e-mail obrigatório, nome opcional, `newsletter` padrão `false`, `source` no formato do `SubscribeForm`). Grava um `Lead` (`kind: "material"`, `leadSource: "planilha-inativos"`); e-mail repetido não duplica (soma `requests`, atualiza `updatedAt`) e responde 201 igual. `newsletter: true` inscreve pelo `subscribeEmail` com `source.location = "planilha-inativos"`; já inscrito não é erro.
+- **Proteções:** mesmo `ratelimit.service` (ação `lead`, 5 por IP em 30 min), honeypot `website`, validação zod. Aviso por e-mail ao Marcos no primeiro pedido (mesmo padrão da caixinha de sugestões).
+- **CORS só nesta rota:** roteador montado antes do CORS global, aceita só `https://servicos.marck0101.com.br`, sem `Access-Control-Allow-Credentials`, com preflight. `app/config/origins.js` não mudou (ele também vale para o CSRF do painel, que só roda em rota com cookie de sessão). As outras rotas continuam recusando o catálogo.
+- **Painel:** `GET /api/admin/leads` (lista + contagem por origem) e `DELETE /api/admin/leads/:id` (exclusão LGPD), com login. Tela no painel ainda não existe.
+- **Regras:** `docs/SISTEMA.md`, seção 28 (R-LEAD-01 a 07). Sem migração; a coleção `leads` e o índice único são criados pelo Mongoose.
+- **Deploy:** esta API antes do PR do catálogo (`feat/kit-clientes-inativos`), que depende da rota.
+- **Testes:** `tests/leads/kitInativos.test.mjs`.
+
 ## 23/12/2026 · `npm audit` da CI com lista de avisos aceitos (domutils)
 
 - **O que quebrou:** em 23/12, 6 avisos novos do `domutils` (2 altos, 4 moderados) derrubaram o passo `npm audit --omit=dev --audit-level=high` da CI na `main` e no #115. Nenhum código mudou: o pacote chega pelo `sanitize-html` -> `htmlparser2` 10, o override CommonJS do OPS-03.

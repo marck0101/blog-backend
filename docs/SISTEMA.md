@@ -1294,3 +1294,44 @@ Coleção `polls` (`app/models/poll.model.js`), rotas em `app/routes/poll.routes
 **R-POLL-04.** **Rotas.** Público: `GET /api/polls/:key` (pergunta, opções, `total`, `percentages`; cache `s-maxage=60`) e `POST /api/polls/:key/vote` com `{ optionId }` (201 com o resultado e `voted`; 404 enquete inexistente, inativa ou recurso desligado; 422 opção inválida). Painel (login): `GET/POST /api/polls/admin`, `PATCH/DELETE /api/polls/admin/:id`. A chave segue `[a-z0-9-]{3,60}` (e `admin` é reservada). Depois de criada, a chave e a **quantidade** de opções não mudam (os votos seguem a posição); dá para editar a pergunta, o texto das opções e ligar/desligar. Criar, editar e excluir entram no registro de ações (`poll.create`, `poll.update`, `poll.delete`). O sanitizador de HTML aceita só `<div data-poll="chave">` com chave nesse formato; qualquer outro `div` e outros `data-*` continuam sendo removidos.
 **R-POLL-05.** **Recurso `polls`** em Recursos do blog (padrão ligado). Desligado: a API pública responde 404 e o post não mostra a enquete.
 **R-POLL-06.** **Texto LGPD** (mostrado ao lado da enquete): "Voto anônimo: guardamos só quantas pessoas escolheram cada opção." Sem dado pessoal, o voto não depende do aceite de cookies. O resultado nunca é apresentado como pesquisa (votos repetidos de quem insiste são possíveis).
+
+---
+
+## 28. Pedido de material do catálogo (Kit clientes inativos)
+
+Arquivos: `app/models/lead.model.js`, `app/routes/lead.routes.js`, `app/validation/leads.schemas.js`.
+Testes: `tests/leads/kitInativos.test.mjs`. Front: catálogo (`catalog0101`), página
+`/produtos/planilha-inativos` em `servicos.marck0101.com.br`.
+
+A pessoa informa o e-mail (nome opcional) para baixar o "Kit clientes inativos" (planilha). O
+arquivo fica no próprio catálogo; a API só registra o pedido. Decisão D1 do Marcos ainda em
+aberto: a implementação segue a recomendação (exigir e-mail, newsletter opcional).
+
+- **R-LEAD-01** `POST /api/leads/kit-inativos` com `{ email, name?, newsletter?, source? }`.
+  `source` tem o mesmo formato da inscrição (`path`, `landingPath`, `referrer`, `utm*`); o
+  `location` e o `post` que vierem são ignorados. Grava um `Lead` com `kind: "material"` e
+  `leadSource: "planilha-inativos"`. Responde **201** com a mesma mensagem para pedido novo,
+  repetido e robô (não revela quem já pediu nem quem assina).
+- **R-LEAD-02** Um registro por e-mail e material (índice único `leadSource + email`). Pedido
+  repetido soma `requests`, atualiza `lastRequestAt` e `updatedAt` (e o nome, se veio). A origem
+  guardada é a do primeiro pedido.
+- **R-LEAD-03** **Newsletter é escolha, nunca condição** (como R-SUG-02). Só `newsletter: true`
+  inscreve, pelo `subscribeEmail` (R-SUB-02/03: quem já assina não muda), com todos os temas e
+  `source.location = "planilha-inativos"`. O lead fica com `newsletter: true` e o `subscriber`.
+  Pedido seguinte sem a caixa não desfaz a inscrição.
+- **R-LEAD-04** Limite: 5 pedidos por IP a cada 30 min (`ratelimit.service`, ação `lead`, IP só
+  como HMAC, R-AUD-08). Campo escondido `website` preenchido: 201 e nada é guardado.
+- **R-LEAD-05** O Marcos recebe e-mail no primeiro pedido de cada pessoa (mesmo padrão da
+  R-SUG-08; sem `GMAIL_USER`, nada sai). Falha no e-mail não perde o lead.
+- **R-LEAD-06** Painel (login): `GET /api/admin/leads?leadSource=&page=` lista (20 por página) e
+  devolve `counts[leadSource] = { total, newsletter }`; `DELETE /api/admin/leads/:id` exclui de vez
+  (pedido de exclusão da LGPD). A inscrição na newsletter, se houver, continua (sai pelo link do
+  e-mail ou em Assinantes).
+- **R-LEAD-07** **CORS só nesta rota.** O roteador público é montado em `app.js` antes do CORS
+  global e aceita apenas `https://servicos.marck0101.com.br` (e pedido sem `Origin`, como o CORS
+  global), métodos `POST` + preflight `OPTIONS`, cabeçalho `Content-Type`, **sem**
+  `Access-Control-Allow-Credentials`. Outra origem: 403. `app/config/origins.js` **não** muda: ele
+  libera o painel no CORS global e na checagem de CSRF (`originAllowed` em `auth.middleware.js`).
+  Essa checagem só roda em rota com cookie de sessão (`auth` e etapas do login); esta rota não lê
+  cookie nem sessão, então não passa por ela, e o catálogo continua recusado em todas as outras
+  rotas. Prévia da Vercel do catálogo não é aceita (não há padrão para isso no projeto).
