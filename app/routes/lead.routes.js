@@ -9,7 +9,7 @@ const CATEGORIES = require("../config/categories");
 const limiter = require("../services/ratelimit.service");
 const { subscribeEmail } = require("../services/subscription.service");
 const { validate } = require("../validation/validate");
-const { kitBody, adminListQuery } = require("../validation/leads.schemas");
+const { kitBody, preDiagBody, adminListQuery } = require("../validation/leads.schemas");
 const transporter = require("../config/mailer");
 const escapeHtml = require("../utils/escapeHtml");
 const { FRONTEND_URL } = require("../config/urls");
@@ -95,8 +95,10 @@ async function upsertLead({ leadSource, email, name, source }) {
 
 /* ================= PÚBLICO (catálogo) ================= */
 
+// O CORS do catálogo vale só no caminho do kit. Outro caminho de /api/leads
+// passa direto para o CORS global (origens do blog) e para o blogRouter.
 const publicRouter = express.Router();
-publicRouter.use(publicCors);
+publicRouter.use("/kit-inativos", publicCors);
 
 publicRouter.post("/kit-inativos", validate({ body: kitBody }), async (req, res, next) => {
   try {
@@ -138,12 +140,120 @@ publicRouter.post("/kit-inativos", validate({ body: kitBody }), async (req, res,
   }
 });
 
+/* ================= PÚBLICO (blog): pré-diagnóstico ================= */
+
+// R-LEAD-10: 5 pedidos por IP a cada 30 min, contador próprio (não divide com o kit)
+const PEDIDO_MAX = 5;
+const PEDIDO_WINDOW_MIN = 30;
+// R-LEAD-09: o mesmo contato dentro desta janela atualiza o pedido em vez de criar outro
+const PEDIDO_REPEAT_HOURS = 24;
+
+const PEDIDO_RECEIVED = { ok: true, message: "Pedido recebido. Eu respondo pelo contato que você deixou." };
+
+const contactLabel = (lead) => (lead.email ? lead.email : `WhatsApp +${lead.phone}`);
+
+// R-LEAD-11: todo pedido avisa o Marcos (é pedido de trabalho), inclusive o
+// repetido. Mesmo canal da caixinha (R-SUG-08); falha no email não perde o pedido.
+async function notifyPedido(lead) {
+  const to = process.env.ADMIN_EMAIL || process.env.GMAIL_USER;
+  if (!to || !process.env.GMAIL_USER) return;
+  const s = lead.source || {};
+  const origin = [
+    s.from && `veio do post ${s.from}`,
+    s.ref && `ref=${s.ref}`,
+    s.utmSource && `utm ${[s.utmSource, s.utmMedium, s.utmCampaign].filter(Boolean).join(" / ")}`,
+    s.referrer && `referrer ${s.referrer}`,
+    s.landingPath && `entrou por ${s.landingPath}`,
+  ].filter(Boolean);
+  const oneLine = (v, max) => String(v || "").replace(/\s+/g, " ").trim().slice(0, max);
+  const repeat = lead.requests > 1 ? ` (repetido, ${lead.requests}º em 24 h)` : "";
+  try {
+    await transporter.sendMail({
+      from: process.env.GMAIL_USER,
+      to,
+      subject: `Novo pedido: pré-diagnóstico de ${oneLine(lead.business, 60)} (${oneLine(lead.city, 40)})${repeat}`,
+      html: `<p>Pedido de pré-diagnóstico pelo blog${escapeHtml(repeat)}.</p>
+<ul>
+<li><strong>Negócio:</strong> ${escapeHtml(lead.business)}</li>
+<li><strong>Cidade:</strong> ${escapeHtml(lead.city)}</li>
+<li><strong>Contato:</strong> ${escapeHtml(contactLabel(lead))}</li>
+</ul>
+${lead.message ? `<blockquote style="border-left:3px solid #ddd;margin:0;padding:0 12px;white-space:pre-line">${escapeHtml(lead.message)}</blockquote>` : ""}
+<p>Origem: ${escapeHtml(origin.join(" · ") || "direto")}</p>
+<p><a href="${FRONTEND_URL}/admin">Abrir o painel</a></p>`,
+    });
+  } catch (err) {
+    console.error("[LEADS] aviso de pedido:", err.message);
+  }
+}
+
+// R-LEAD-09: mesmo contato nas últimas 24 h atualiza o pedido; senão cria outro
+async function savePedido({ leadSource, contact, business, city, message, source }) {
+  const now = new Date();
+  const since = new Date(now.getTime() - PEDIDO_REPEAT_HOURS * 60 * 60 * 1000);
+  const key = contact.email ? { email: contact.email } : { phone: contact.phone };
+  const updated = await Lead.findOneAndUpdate(
+    { leadSource, kind: "pedido", ...key, lastRequestAt: { $gte: since } },
+    {
+      $set: { business, city, lastRequestAt: now, ...(message ? { message } : {}) },
+      $inc: { requests: 1 },
+    },
+    { sort: { lastRequestAt: -1 }, returnDocument: "after" }
+  );
+  if (updated) return updated;
+  return Lead.create({
+    kind: "pedido",
+    leadSource,
+    ...key,
+    business,
+    city,
+    message: message || "",
+    source,
+    requests: 1,
+    lastRequestAt: now,
+  });
+}
+
+// Montado em app.js DEPOIS do CORS global: vale a lista do blog (config/origins.js),
+// como a caixinha de sugestões. Não lê cookie nem sessão (R-LEAD-12).
+const blogRouter = express.Router();
+
+blogRouter.post("/pre-diagnostico", validate({ body: preDiagBody }), async (req, res, next) => {
+  try {
+    await connectDB();
+
+    const wait = await limiter.consume("lead-pedido", req, PEDIDO_MAX, PEDIDO_WINDOW_MIN);
+    if (wait) return limiter.tooMany(res, wait);
+
+    const { negocio, cidade, contato, mensagem, source, website } = req.body;
+
+    // Armadilha preenchida: responde como sucesso e não guarda nada
+    if (website) return res.status(201).json(PEDIDO_RECEIVED);
+
+    // location e post não vêm do navegador: o caminho é sempre o da página
+    const { location, post, ...origin } = source || {};
+    const lead = await savePedido({
+      leadSource: "pre-diagnostico",
+      contact: contato,
+      business: negocio,
+      city: cidade,
+      message: mensagem,
+      source: { ...origin, path: "/pre-diagnostico" },
+    });
+
+    await notifyPedido(lead);
+    res.status(201).json(PEDIDO_RECEIVED);
+  } catch (err) {
+    next(err);
+  }
+});
+
 /* ================= PAINEL ================= */
 
 const adminRouter = express.Router();
 adminRouter.use(auth);
 
-// ?leadSource=planilha-inativos&page=1 (sem leadSource: todos)
+// ?leadSource=planilha-inativos|pre-diagnostico&page=1 (sem leadSource: todos)
 adminRouter.get("/", validate({ query: adminListQuery }), async (req, res, next) => {
   try {
     await connectDB();
@@ -192,4 +302,4 @@ adminRouter.delete("/:id", async (req, res, next) => {
   }
 });
 
-module.exports = { publicRouter, adminRouter, LEAD_ORIGINS };
+module.exports = { publicRouter, blogRouter, adminRouter, LEAD_ORIGINS };
