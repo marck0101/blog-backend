@@ -19,13 +19,15 @@ function slugFromTitle(title) {
 }
 
 // Link do artigo que o LinkedIn comenta, com UTM. O canonical do artigo é sem
-// UTM, então não cria URL duplicada no Google.
+// UTM, então não cria URL duplicada no Google. Padrão de UTM 1.2: o link vai no
+// comentário fixado do post (`utm_content=comentario-fixado`) e a campaign tem
+// até 100 caracteres.
 function linkedinArticleUrl(slug) {
   const u = new URL(`${SITE_URL}/blog/${slug}`);
   u.searchParams.set("utm_source", "linkedin");
   u.searchParams.set("utm_medium", "social");
-  u.searchParams.set("utm_campaign", `post-${slug}`.slice(0, 80));
-  u.searchParams.set("utm_content", "comentario");
+  u.searchParams.set("utm_campaign", `post-${slug}`.slice(0, 100));
+  u.searchParams.set("utm_content", "comentario-fixado");
   return u.toString();
 }
 

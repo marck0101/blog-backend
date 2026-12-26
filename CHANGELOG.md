@@ -2,6 +2,47 @@
 
 Formato livre, mais recente primeiro. Mudança de regra de negócio também vai em `docs/SISTEMA.md`.
 
+## 25/12/2026 · T4 · Pedido do pré-diagnóstico pelo formulário do blog
+
+- **Rota nova:** `POST /api/leads/pre-diagnostico` com `negocio` e `cidade` obrigatórios, `contato` (um e-mail ou um WhatsApp/telefone do Brasil com DDD, normalizado para `55` + dígitos), `mensagem` opcional (até 1000) e `source` no formato do `SubscribeForm` mais `ref` (`?ref=lp` da LP) e `from` (`?de=` do post). Grava um `Lead` com `kind: "pedido"` e `leadSource: "pre-diagnostico"`. Responde 201 igual para novo, repetido e robô.
+- **Repetido:** o mesmo contato em até 24 h atualiza o pedido e soma `requests`; depois de 24 h é outro pedido.
+- **Proteções:** `ratelimit.service` (ação `lead-pedido`, 5 por IP em 30 min, separada do kit), honeypot `website`, validação zod.
+- **Aviso:** todo pedido manda e-mail ao Marcos (mesmo canal da caixinha), inclusive o repetido, com negócio, cidade, contato, mensagem e origem. Em teste é mock.
+- **CORS:** a rota fica no `blogRouter`, montado depois do CORS global (origens do blog). O CORS do catálogo agora vale só em `/kit-inativos`. Nada mudou em `config/origins.js` nem no CSRF do painel. A rota não lê cookie.
+- **Painel:** `GET /api/admin/leads?leadSource=pre-diagnostico` lista e `counts` conta os pedidos.
+- **Model:** `Lead` ganha `kind: "pedido"`, `phone`, `business`, `city`, `message`, `source.ref` e `source.from`; e-mail obrigatório só no material. O índice único do kit virou parcial (`lead_material_email_unico`, só `kind: "material"`).
+- **Migração (só se o #117 subir antes deste):** `node scripts/migrate-lead-index.js` e depois `--apply` troca o índice antigo `leadSource_1_email_1` pelo parcial, sem apagar documento.
+- **Regras:** `docs/SISTEMA.md`, seção 28.2 (R-LEAD-08 a 14). **Deploy:** esta API antes do blog-front `feat/form-pre-diagnostico`.
+- **Testes:** `tests/leads/preDiagnostico.test.mjs`.
+
+## 25/12/2026 · T2 · Pedido do Kit clientes inativos (rota pública para o catálogo)
+
+- **Rota nova:** `POST /api/leads/kit-inativos` (e-mail obrigatório, nome opcional, `newsletter` padrão `false`, `source` no formato do `SubscribeForm`). Grava um `Lead` (`kind: "material"`, `leadSource: "planilha-inativos"`); e-mail repetido não duplica (soma `requests`, atualiza `updatedAt`) e responde 201 igual. `newsletter: true` inscreve pelo `subscribeEmail` com `source.location = "planilha-inativos"`; já inscrito não é erro.
+- **Proteções:** mesmo `ratelimit.service` (ação `lead`, 5 por IP em 30 min), honeypot `website`, validação zod. Aviso por e-mail ao Marcos no primeiro pedido (mesmo padrão da caixinha de sugestões).
+- **CORS só nesta rota:** roteador montado antes do CORS global, aceita só `https://servicos.marck0101.com.br`, sem `Access-Control-Allow-Credentials`, com preflight. `app/config/origins.js` não mudou (ele também vale para o CSRF do painel, que só roda em rota com cookie de sessão). As outras rotas continuam recusando o catálogo.
+- **Painel:** `GET /api/admin/leads` (lista + contagem por origem) e `DELETE /api/admin/leads/:id` (exclusão LGPD), com login. Tela no painel ainda não existe.
+- **Regras:** `docs/SISTEMA.md`, seção 28 (R-LEAD-01 a 07). Sem migração; a coleção `leads` e o índice único são criados pelo Mongoose.
+- **Deploy:** esta API antes do PR do catálogo (`feat/kit-clientes-inativos`), que depende da rota.
+- **Testes:** `tests/leads/kitInativos.test.mjs`.
+
+## 25/12/2026 · UTMs da newsletter e do LinkedIn no Padrão de UTM 1.2 (T5)
+
+- Item T5 da fila de conversão. Fonte: `cerebro/10-padroes/Padrão de UTM.md` (newsletter: `aviso-post-<slug>`, `botao-topo · botao-rodape`; LinkedIn: `comentario-fixado`; campaign até 100 caracteres).
+- **Newsletter (`campaign.service.js`):** o aviso de post passa a usar `utm_campaign=aviso-post-<slug do post>` (antes, slug do assunto do e-mail) e corta em 100 (antes 80), sem hífen no fim. O slug sai do link do post publicado. Sem post publicado ligado, e em envio avulso, fica a regra de antes: `aviso-post-` ou `envio-` + slug do assunto, agora até 100. O resumo semanal (`digest.service.js`) não muda: `newsletter-semana-AAAA-MM-DD` / `link-N`.
+- **utm_content:** botão `botao_ler_no_blog` → `botao-rodape` (o e-mail tem um botão só, depois do texto); links do texto `link_texto` → `link-texto`.
+- **LinkedIn (`utils/slug.js`, `linkedinArticleUrl`):** `utm_content=comentario` → `comentario-fixado`; `utm_campaign=post-<slug>` corta em 100 (antes 80). Mesma mudança no blog-front (`src/utils/linkedin.js`), PR par com o mesmo nome de branch; `tests/contracts/slug-cases.json` igual nos dois, com um caso novo de slug longo (corte em 100) e hash novo.
+- **Histórico:** nenhum painel filtra pelos nomes antigos. As métricas de inscrição agrupam `utmCampaign` pelo texto exato (lista "Campanhas") e não usam `utm_content`; o canal vem de `utm_source`/`utm_medium`, que não mudam. E-mails já enviados guardam os links antigos e seguem contando com o nome antigo. Nenhum dado do banco muda.
+- Só vale para envios e posts do LinkedIn feitos depois do deploy.
+- **Testes:** `tests/email/rules.test.mjs` (R-EMAIL-10: slug no nome, corte em 100, `botao-rodape`, `link-texto`, regra antiga sem post), `tests/linkedin/rules.test.mjs`, `tests/contracts/regras.test.mjs` e `tests/contracts/api.test.mjs` (`comentario-fixado`, corte em 100).
+
+## 23/12/2026 · `npm audit` da CI com lista de avisos aceitos (domutils)
+
+- **O que quebrou:** em 23/12, 6 avisos novos do `domutils` (2 altos, 4 moderados) derrubaram o passo `npm audit --omit=dev --audit-level=high` da CI na `main` e no #115. Nenhum código mudou: o pacote chega pelo `sanitize-html` -> `htmlparser2` 10, o override CommonJS do OPS-03.
+- **Por que não dá para só atualizar:** a correção é o `domutils` 4.1.x, que é só ESM. O `htmlparser2` 10 não aceita essa versão, e o 12 também é só ESM: derruba a API na Vercel (ERR_REQUIRE_ESM, 85526b5).
+- **Por que o risco é baixo:** o `sanitize-html` usa só o `htmlparser2.Parser`, que não importa o `domutils`. As funções dos avisos (find, findAll, removeSubsets, textContent, getFeed...) não rodam. E o `sanitize-html` só recebe conteúdo do painel (posts, revisões e campanhas), depois do login.
+- **O que muda:** a CI roda `scripts/audit-producao.mjs` (`npm run audit:producao`) no lugar do `npm audit` puro. Aviso alto ou crítico fora de `config/audit-aceitos.json` continua derrubando a CI. Cada aceite tem motivo, data para rever (31/01/2027) e o caminho para sair. Vencida a data, a CI volta a falhar.
+- **Testes:** `tests/scripts/audit-producao.test.mjs`.
+
 ## 17/12/2026 · De dev a gestor sem o caso de turismo
 
 - **Conteúdo:** sai o item "ROAS de cerca de 35x para um cliente de turismo" da lista de resultados e da resposta da FAQ, até confirmar de qual conta o número veio e se ele pode ser divulgado (pedido do Marcos, P-20261217-35). Ficam o Hotel Ads e os dashboards. Só o repositório muda: o post no ar continua igual até o conteúdo ser publicado, com o OK do Marcos.

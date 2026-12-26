@@ -121,10 +121,30 @@ async function resolvePostUrl(campaign) {
 
 // UTMs nos links para o blog: sem eles, quem chega pelo email aparece como
 // tráfego "direto" no GA4. Links para outros sites ficam como estão.
-function utmCampaignName(campaign) {
-  const prefix = campaign.kind === "post-notification" ? "aviso-post" : "envio";
-  const slug = slugFromTitle(campaign.subject);
-  return `${prefix}-${slug}`.slice(0, 80).replace(/-+$/, "");
+// Padrão de UTM 1.2 (newsletter): campaign `aviso-post-<slug do post>`, até 100
+// caracteres. Sem post (envio avulso) ou sem o link do post, fica a regra antiga:
+// `aviso-post-` ou `envio-` + slug do assunto.
+const UTM_CAMPAIGN_MAX = 100;
+const UTM_CONTENT_BOTAO = "botao-rodape"; // o único botão do e-mail fica depois do texto
+const UTM_CONTENT_LINK = "link-texto";
+
+// Slug do post a partir do link dele (`<SITE_URL>/blog/<slug>`)
+function postSlugFromUrl(postUrl) {
+  if (!postUrl || !postUrl.startsWith(`${SITE_URL}/blog/`)) return "";
+  try {
+    const parts = new URL(postUrl).pathname.split("/").filter(Boolean);
+    return parts[0] === "blog" && parts.length === 2 ? decodeURIComponent(parts[1]) : "";
+  } catch {
+    return "";
+  }
+}
+
+function utmCampaignName(campaign, postUrl) {
+  const isPost = campaign.kind === "post-notification";
+  const prefix = isPost ? "aviso-post" : "envio";
+  const postSlug = isPost ? postSlugFromUrl(postUrl) : "";
+  const slug = postSlug || slugFromTitle(campaign.subject);
+  return `${prefix}-${slug}`.slice(0, UTM_CAMPAIGN_MAX).replace(/-+$/, "");
 }
 
 function withUtm(url, campaignName, content) {
@@ -145,7 +165,7 @@ function withUtm(url, campaignName, content) {
 function contentWithUtm(html, campaignName) {
   return (html || "").replace(/href="([^"]+)"/g, (match, href) => {
     const decoded = href.replace(/&amp;/g, "&");
-    const tagged = withUtm(decoded, campaignName, "link_texto");
+    const tagged = withUtm(decoded, campaignName, UTM_CONTENT_LINK);
     return tagged === decoded ? match : `href="${tagged.replace(/&/g, "&amp;")}"`;
   });
 }
@@ -154,10 +174,10 @@ function buildMail(campaign, subscriber, postUrl) {
   // Teste (sem _id de assinante) não rastreia: não suja as métricas
   const tracked = campaign.tracking && campaign._id && subscriber._id;
   const unsub = unsubscribeUrl(subscriber.token, tracked ? campaign._id : null);
-  const utmName = utmCampaignName(campaign);
+  const utmName = utmCampaignName(campaign, postUrl);
 
   let content = contentWithUtm(campaign.content, utmName);
-  let buttonUrl = withUtm(postUrl, utmName, "botao_ler_no_blog");
+  let buttonUrl = withUtm(postUrl, utmName, UTM_CONTENT_BOTAO);
   if (tracked) {
     content = tracking.trackLinks(content, campaign._id, subscriber._id);
     if (buttonUrl) buttonUrl = tracking.clickUrl(campaign._id, subscriber._id, buttonUrl);
@@ -347,4 +367,6 @@ module.exports = {
   sendTest,
   processCampaign,
   notifyNewPost,
+  utmCampaignName,
+  postSlugFromUrl,
 };

@@ -84,19 +84,23 @@
   "linkedinUrl": [
     {
       "slug": "como-criar-um-site-rapido",
-      "url": "https://blog.marck0101.com.br/blog/como-criar-um-site-rapido?utm_source=linkedin&utm_medium=social&utm_campaign=post-como-criar-um-site-rapido&utm_content=comentario"
+      "url": "https://blog.marck0101.com.br/blog/como-criar-um-site-rapido?utm_source=linkedin&utm_medium=social&utm_campaign=post-como-criar-um-site-rapido&utm_content=comentario-fixado"
     },
     {
       "slug": "pre-diagnostico",
-      "url": "https://blog.marck0101.com.br/blog/pre-diagnostico?utm_source=linkedin&utm_medium=social&utm_campaign=post-pre-diagnostico&utm_content=comentario"
+      "url": "https://blog.marck0101.com.br/blog/pre-diagnostico?utm_source=linkedin&utm_medium=social&utm_campaign=post-pre-diagnostico&utm_content=comentario-fixado"
     },
     {
       "slug": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-      "url": "https://blog.marck0101.com.br/blog/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa?utm_source=linkedin&utm_medium=social&utm_campaign=post-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa&utm_content=comentario"
+      "url": "https://blog.marck0101.com.br/blog/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa?utm_source=linkedin&utm_medium=social&utm_campaign=post-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa&utm_content=comentario-fixado"
     },
     {
       "slug": "post-com-slug-longo-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
-      "url": "https://blog.marck0101.com.br/blog/post-com-slug-longo-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx?utm_source=linkedin&utm_medium=social&utm_campaign=post-post-com-slug-longo-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx&utm_content=comentario"
+      "url": "https://blog.marck0101.com.br/blog/post-com-slug-longo-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx?utm_source=linkedin&utm_medium=social&utm_campaign=post-post-com-slug-longo-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx&utm_content=comentario-fixado"
+    },
+    {
+      "slug": "post-longo-yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+      "url": "https://blog.marck0101.com.br/blog/post-longo-yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy?utm_source=linkedin&utm_medium=social&utm_campaign=post-post-longo-yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy&utm_content=comentario-fixado"
     }
   ]
 }

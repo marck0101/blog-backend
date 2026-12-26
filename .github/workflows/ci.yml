@@ -26,5 +26,6 @@ jobs:
       - run: npm run check:termos:gate
         env:
           CHECK_TERMOS_ATIVO: "1"
-      # Produção sem vulnerabilidade alta ou crítica
-      - run: npm audit --omit=dev --audit-level=high
+      # Produção sem vulnerabilidade alta ou crítica, fora os avisos aceitos com motivo e data
+      # (config/audit-aceitos.json); aviso novo ou aceite vencido derruba a CI
+      - run: node scripts/audit-producao.mjs
