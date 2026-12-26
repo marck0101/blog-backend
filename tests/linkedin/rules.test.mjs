@@ -88,7 +88,7 @@ describe("R-LI-01 link no comentário, não no post", () => {
     expect(url.searchParams.get("utm_source")).toBe("linkedin");
     expect(url.searchParams.get("utm_medium")).toBe("social");
     expect(url.searchParams.get("utm_campaign")).toBe("post-meu-artigo");
-    expect(url.searchParams.get("utm_content")).toBe("comentario");
+    expect(url.searchParams.get("utm_content")).toBe("comentario-fixado");
   });
 
   it("comentário vazio usa o texto padrão; sem {link} nem URL, acrescenta o link", async () => {
