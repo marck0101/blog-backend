@@ -13,6 +13,7 @@ const trackingRoutes = require("./routes/tracking.routes");
 const redirectRoutes = require("./routes/redirect.routes");
 const metricsRoutes = require("./routes/metrics.routes");
 const sitemapRoutes = require("./routes/sitemap.routes");
+const leadRoutes = require("./routes/lead.routes");
 const CATEGORIES = require("./config/categories");
 const SITE_FAQ = require("./config/siteFaq");
 const allowedOrigins = require("./config/origins");
@@ -53,6 +54,11 @@ app.use(express.urlencoded({ extended: false }));
  * CORS (DEV + PROD)
  * ===============================
  */
+// Pedido de material do catálogo (servicos.marck0101.com.br): CORS próprio, sem
+// credenciais, montado antes do global para o catálogo não entrar em
+// config/origins.js (que também vale para o CSRF do painel). Ver lead.routes.js.
+app.use("/api/leads", leadRoutes.publicRouter);
+
 app.use(
   cors({
     origin(origin, callback) {
@@ -121,6 +127,9 @@ app.use("/api/metrics", metricsRoutes);
 app.use("/api/comments", require("./routes/comment.routes"));
 app.use("/api/audiences", require("./routes/audience.routes"));
 app.use("/api/admin/audit", require("./routes/audit.routes"));
+// Pré-diagnóstico do blog: depois do CORS global (origens do blog), ver lead.routes.js
+app.use("/api/leads", leadRoutes.blogRouter);
+app.use("/api/admin/leads", leadRoutes.adminRouter);
 app.use("/api/csp-report", require("./routes/csp.routes"));
 app.use("/api/settings", require("./routes/settings.routes"));
 app.use("/api/newsletter", require("./routes/newsletter.routes"));

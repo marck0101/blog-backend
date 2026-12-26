@@ -1297,3 +1297,94 @@ Coleção `polls` (`app/models/poll.model.js`), rotas em `app/routes/poll.routes
 **R-POLL-04.** **Rotas.** Público: `GET /api/polls/:key` (pergunta, opções, `total`, `percentages`; cache `s-maxage=60`) e `POST /api/polls/:key/vote` com `{ optionId }` (201 com o resultado e `voted`; 404 enquete inexistente, inativa ou recurso desligado; 422 opção inválida). Painel (login): `GET/POST /api/polls/admin`, `PATCH/DELETE /api/polls/admin/:id`. A chave segue `[a-z0-9-]{3,60}` (e `admin` é reservada). Depois de criada, a chave e a **quantidade** de opções não mudam (os votos seguem a posição); dá para editar a pergunta, o texto das opções e ligar/desligar. Criar, editar e excluir entram no registro de ações (`poll.create`, `poll.update`, `poll.delete`). O sanitizador de HTML aceita só `<div data-poll="chave">` com chave nesse formato; qualquer outro `div` e outros `data-*` continuam sendo removidos.
 **R-POLL-05.** **Recurso `polls`** em Recursos do blog (padrão ligado). Desligado: a API pública responde 404 e o post não mostra a enquete.
 **R-POLL-06.** **Texto LGPD** (mostrado ao lado da enquete): "Voto anônimo: guardamos só quantas pessoas escolheram cada opção." Sem dado pessoal, o voto não depende do aceite de cookies. O resultado nunca é apresentado como pesquisa (votos repetidos de quem insiste são possíveis).
+
+---
+
+## 28. Pedidos por formulário público (Kit clientes inativos e pré-diagnóstico)
+
+Arquivos: `app/models/lead.model.js`, `app/routes/lead.routes.js`, `app/validation/leads.schemas.js`,
+`scripts/migrate-lead-index.js`. Testes: `tests/leads/kitInativos.test.mjs` e
+`tests/leads/preDiagnostico.test.mjs`. Front: catálogo (`catalog0101`), página
+`/produtos/planilha-inativos` em `servicos.marck0101.com.br` (kit); blog-front, página
+`/pre-diagnostico` (pré-diagnóstico).
+
+### 28.1 Kit clientes inativos (material)
+
+A pessoa informa o e-mail (nome opcional) para baixar o "Kit clientes inativos" (planilha). O
+arquivo fica no próprio catálogo; a API só registra o pedido. Decisão D1 do Marcos ainda em
+aberto: a implementação segue a recomendação (exigir e-mail, newsletter opcional).
+
+- **R-LEAD-01** `POST /api/leads/kit-inativos` com `{ email, name?, newsletter?, source? }`.
+  `source` tem o mesmo formato da inscrição (`path`, `landingPath`, `referrer`, `utm*`); o
+  `location` e o `post` que vierem são ignorados. Grava um `Lead` com `kind: "material"` e
+  `leadSource: "planilha-inativos"`. Responde **201** com a mesma mensagem para pedido novo,
+  repetido e robô (não revela quem já pediu nem quem assina).
+- **R-LEAD-02** Um registro por e-mail e material (índice único `leadSource + email`, parcial: só
+  `kind: "material"`, nome `lead_material_email_unico`). Pedido
+  repetido soma `requests`, atualiza `lastRequestAt` e `updatedAt` (e o nome, se veio). A origem
+  guardada é a do primeiro pedido.
+- **R-LEAD-03** **Newsletter é escolha, nunca condição** (como R-SUG-02). Só `newsletter: true`
+  inscreve, pelo `subscribeEmail` (R-SUB-02/03: quem já assina não muda), com todos os temas e
+  `source.location = "planilha-inativos"`. O lead fica com `newsletter: true` e o `subscriber`.
+  Pedido seguinte sem a caixa não desfaz a inscrição.
+- **R-LEAD-04** Limite: 5 pedidos por IP a cada 30 min (`ratelimit.service`, ação `lead`, IP só
+  como HMAC, R-AUD-08). Campo escondido `website` preenchido: 201 e nada é guardado.
+- **R-LEAD-05** O Marcos recebe e-mail no primeiro pedido de cada pessoa (mesmo padrão da
+  R-SUG-08; sem `GMAIL_USER`, nada sai). Falha no e-mail não perde o lead.
+- **R-LEAD-06** Painel (login): `GET /api/admin/leads?leadSource=&page=` lista (20 por página) e
+  devolve `counts[leadSource] = { total, newsletter }`; `DELETE /api/admin/leads/:id` exclui de vez
+  (pedido de exclusão da LGPD). A inscrição na newsletter, se houver, continua (sai pelo link do
+  e-mail ou em Assinantes).
+- **R-LEAD-07** **CORS só nesta rota** (só no caminho `/kit-inativos`, ver R-LEAD-12). O roteador público é montado em `app.js` antes do CORS
+  global e aceita apenas `https://servicos.marck0101.com.br` (e pedido sem `Origin`, como o CORS
+  global), métodos `POST` + preflight `OPTIONS`, cabeçalho `Content-Type`, **sem**
+  `Access-Control-Allow-Credentials`. Outra origem: 403. `app/config/origins.js` **não** muda: ele
+  libera o painel no CORS global e na checagem de CSRF (`originAllowed` em `auth.middleware.js`).
+  Essa checagem só roda em rota com cookie de sessão (`auth` e etapas do login); esta rota não lê
+  cookie nem sessão, então não passa por ela, e o catálogo continua recusado em todas as outras
+  rotas. Prévia da Vercel do catálogo não é aceita (não há padrão para isso no projeto).
+
+### 28.2 Pré-diagnóstico (pedido de trabalho)
+
+A pessoa pede o pré-diagnóstico gratuito pelo formulário curto de `/pre-diagnostico`, abaixo do
+WhatsApp (que continua sendo a primeira opção). É um pedido de trabalho: o Marcos responde pelo
+contato deixado.
+
+- **R-LEAD-08** `POST /api/leads/pre-diagnostico` com `{ negocio, cidade, contato, mensagem?,
+  source?, website? }`. `negocio` (site ou nome) e `cidade` obrigatórios, 2+ caracteres (cortados em
+  200 e 100). `contato` é **um** contato: com `@`, tem de ser e-mail válido (vira `email`,
+  minúsculo); sem `@`, tem de ser telefone do Brasil com DDD, celular (9 + 8 dígitos) ou fixo (2 a 5
+  + 7 dígitos), com ou sem `+55`/`0` (vira `phone`, só dígitos com `55` na frente). `mensagem` até
+  1000 caracteres (mais que isso: 422). `source` no formato do `SubscribeForm` mais `ref` (`?ref=`
+  do link, a LP manda `lp`) e `from` (`?de=`, post do blog de onde a pessoa veio); `location` e
+  `post` são ignorados e `path` é sempre `/pre-diagnostico`. Grava um `Lead` com `kind: "pedido"` e
+  `leadSource: "pre-diagnostico"`. Responde **201** com a mesma mensagem para pedido novo, repetido e
+  robô. Erro de formato: 422 com a mensagem para a pessoa.
+- **R-LEAD-09** **Pedido repetido:** o mesmo contato (mesmo e-mail ou mesmo telefone normalizado)
+  dentro de 24 h atualiza o pedido mais recente: troca negócio e cidade, troca a mensagem só se veio
+  uma, soma `requests` e atualiza `lastRequestAt`; a origem guardada é a do primeiro. Depois de 24 h
+  é um pedido novo (outro registro). Não há índice único para o pedido: dois envios no mesmo
+  instante podem virar dois registros, e o painel mostra os dois.
+- **R-LEAD-10** Limite: 5 pedidos por IP a cada 30 min (`ratelimit.service`, ação `lead-pedido`,
+  contador separado do kit). Campo escondido `website` preenchido: 201, nada guardado, ninguém avisado.
+- **R-LEAD-11** **Todo pedido avisa o Marcos** por e-mail (mesmo canal da R-SUG-08 e da R-LEAD-05),
+  inclusive o repetido, que leva "(repetido, Nº em 24 h)" no assunto. O aviso traz negócio, cidade,
+  contato, mensagem e origem (post, `ref`, UTM, referrer, página de entrada), tudo escapado. Sem
+  `GMAIL_USER`, nada sai. Falha no e-mail não perde o pedido.
+- **R-LEAD-12** **CORS e sessão.** O caminho é montado em `app.js` **depois** do CORS global (roteador
+  `blogRouter`): valem as origens do blog de `app/config/origins.js`, como na caixinha de sugestões.
+  O CORS do catálogo (R-LEAD-07) passou a valer só no caminho `/kit-inativos`, então o catálogo e
+  qualquer outra origem levam 403 no pré-diagnóstico, e o blog leva 403 no kit. A rota não lê
+  cookie nem sessão: o pedido chega ao painel sem depender de cookie do visitante, e um cookie de
+  sessão inválido é ignorado. A checagem de CSRF (`originAllowed`) só roda em rota com sessão e não
+  se aplica aqui; nada nela mudou.
+- **R-LEAD-13** Painel: o mesmo `GET /api/admin/leads` (R-LEAD-06) lista os pedidos
+  (`?leadSource=pre-diagnostico` filtra) e `counts["pre-diagnostico"]` conta; cada item traz
+  `business`, `city`, `email` ou `phone`, `message`, `source`, `requests`. `DELETE` exclui de vez
+  (pedido de exclusão da LGPD). Tela no painel ainda não existe.
+- **R-LEAD-14** **Índice.** O índice único do kit é parcial (`kind: "material"`), porque o pedido pode
+  não ter e-mail e pode se repetir. Se o PR do kit (#117) foi para produção antes, o índice antigo
+  `leadSource_1_email_1` (único para todo documento) continua no banco e o segundo pedido por WhatsApp
+  daria 500: rode `node scripts/migrate-lead-index.js` (dry run) e depois `--apply`, que cria o novo e
+  só então apaga o antigo, sem apagar documento. Se os dois PRs subirem juntos, o script diz "nada a
+  fazer".
