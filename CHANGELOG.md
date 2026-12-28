@@ -2,6 +2,12 @@
 
 Formato livre, mais recente primeiro. Mudança de regra de negócio também vai em `docs/SISTEMA.md`.
 
+## 28/12/2026 · Cópia do post do Google Ads igual à de produção
+
+- **Arquivo:** `content/midia-paga-na-pratica/01-google-ads-do-zero.html` ainda era o rascunho antigo, com "[A COMPLETAR" e sem a versão revisada. Agora é o `content.html` exportado de produção por `scripts/export-posts.js --prod` (só leitura), já com a frase do B1 (P-20261221-14) no fim do primeiro parágrafo da seção 2: link interno, sem UTM, para o guia `trafego-pago-negocios-locais-medir-antes-de-escalar`.
+- **`season.json`:** resumo, tags, resposta direta e FAQ deste post iguais aos de produção. Os outros posts da season não mudaram.
+- **Banco:** nada muda com este PR. A frase foi gravada em produção em 28/12, só no campo `content`, com a versão anterior no histórico de revisões; status e datas mantidos.
+
 ## 25/12/2026 · T4 · Pedido do pré-diagnóstico pelo formulário do blog
 
 - **Rota nova:** `POST /api/leads/pre-diagnostico` com `negocio` e `cidade` obrigatórios, `contato` (um e-mail ou um WhatsApp/telefone do Brasil com DDD, normalizado para `55` + dígitos), `mensagem` opcional (até 1000) e `source` no formato do `SubscribeForm` mais `ref` (`?ref=lp` da LP) e `from` (`?de=` do post). Grava um `Lead` com `kind: "pedido"` e `leadSource: "pre-diagnostico"`. Responde 201 igual para novo, repetido e robô.

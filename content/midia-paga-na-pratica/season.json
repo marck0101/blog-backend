@@ -40,32 +40,32 @@
       "file": "01-google-ads-do-zero.html",
       "title": "Como criar uma campanha no Google Ads do zero",
       "slug": "como-criar-campanha-google-ads-do-zero",
-      "excerpt": "A lógica que vale para qualquer campanha no Google Ads: escolher objetivo, meta de conversão e tipo de campanha sem aceitar o padrão.",
+      "excerpt": "Objetivo, meta de conversão e tipo de campanha, nessa ordem: o fluxo para criar qualquer campanha no Google Ads sem aceitar o padrão.",
       "category": "trafego",
       "cluster": "trafego-pago-medido",
       "tags": [
-        "google ads",
+        "google-ads",
         "campanha",
-        "metas de conversão",
-        "lances inteligentes"
+        "metas-de-conversao",
+        "lances-inteligentes"
       ],
-      "directAnswer": "Para criar uma campanha no Google Ads do zero, siga sempre a mesma ordem: objetivo, meta de conversão, tipo de campanha e só depois lance, orçamento e anúncios. Deixe marcada apenas a meta principal, escolha o tipo de propósito e troque o nome e o orçamento sugeridos pelos seus. Antes de publicar, peça a revisão de alguém mais sênior da conta.",
+      "directAnswer": "Para criar uma campanha no Google Ads do zero, siga sempre a mesma ordem: objetivo, meta de conversão, tipo de campanha e só depois lance, orçamento e anúncios. Deixe selecionada na campanha só a meta que importa, escolha o tipo de propósito e troque o nome e o orçamento sugeridos pelos seus. Antes de publicar, peça a revisão de alguém mais sênior da conta.",
       "faq": [
         {
           "question": "Posso criar uma campanha no Google Ads sem objetivo?",
-          "answer": "Pode. A campanha funciona do mesmo jeito, mas o Google deixa de mostrar as recomendações ligadas ao objetivo. Vale para quem já sabe o que configurar."
+          "answer": "Em alguns tipos de campanha, sim. Ela funciona do mesmo jeito, mas o Google deixa de mostrar as recomendações ligadas ao objetivo. Vale para quem já sabe o que configurar."
         },
         {
-          "question": "Por que deixar só uma meta de conversão marcada?",
-          "answer": "Porque os lances automáticos otimizam para todas as metas marcadas. Metas secundárias, como clique em botão, fazem o Google buscar ações que valem menos que a venda ou o lead."
+          "question": "Por que deixar só uma meta de conversão selecionada na campanha?",
+          "answer": "Porque os lances automáticos otimizam para as ações principais de todas as metas selecionadas. Se uma meta de visualização de página fica junto com a de contato, o Google passa a buscar visitas baratas em vez de clientes."
         },
         {
           "question": "Qual tipo de campanha escolher para começar?",
-          "answer": "Para serviço ou negócio local, Pesquisa costuma ser o começo mais seguro, porque aparece para quem já procura o que você vende. Performance Max exige uma conversão confiável para funcionar bem."
+          "answer": "Para serviço ou negócio local, Pesquisa costuma ser o começo mais seguro, porque aparece para quem já procura o que você vende. Performance Max precisa de uma conversão confiável para funcionar bem."
         },
         {
           "question": "Preciso aceitar o orçamento que o Google sugere?",
-          "answer": "Não. Use o valor aprovado na planilha de verba. A sugestão da plataforma não conhece a margem do produto nem o plano do cliente."
+          "answer": "Não. Use o valor aprovado na planilha de verba. A sugestão da plataforma não conhece a margem do serviço nem o plano do negócio."
         }
       ]
     },
