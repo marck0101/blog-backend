@@ -202,6 +202,7 @@ describe("páginas e temas", () => {
   it("tema (e season) usa a maior data de conteúdo dos seus posts, não o updatedAt", async () => {
     await models.Season.create({ slug: "serie-a", title: "Série A" });
     await pub({ slug: "t1", cluster: "dashboards-e-bi", season: "serie-a", publishedAt: new Date("2026-01-10T12:00:00Z") });
+    await pub({ slug: "t0", cluster: "dashboards-e-bi", season: "serie-a", publishedAt: new Date("2026-01-01T12:00:00Z") });
     const t2 = await pub({ slug: "t2", cluster: "dashboards-e-bi", season: "serie-a", publishedAt: new Date("2026-02-10T12:00:00Z"), contentUpdatedAt: new Date("2026-06-01T12:00:00Z") });
     const outro = await pub({ slug: "t3", cluster: "seguranca-na-diretoria", publishedAt: new Date("2026-03-01T12:00:00Z") });
     await touchUpdatedAt(t2, "2026-11-26T12:00:00Z");
@@ -213,6 +214,23 @@ describe("páginas e temas", () => {
     expect(lastmod(temas, `${SITE}/seasons/serie-a`)).toBe("2026-06-01");
     expect(lastmod(temas, `${SITE}/seasons`)).toBe("2026-06-01");
     expect(temas).not.toContain("/temas/trafego-pago-medido");
+  });
+
+  it("season com menos de 3 posts publicados fica fora; com 3 entra (rascunho não conta)", async () => {
+    await models.Season.create({ slug: "rasa", title: "Rasa" });
+    await models.Season.create({ slug: "cheia", title: "Cheia" });
+    await pub({ slug: "r1", cluster: "dashboards-e-bi", season: "rasa" });
+    await pub({ slug: "r2", cluster: "dashboards-e-bi", season: "rasa" });
+    await createPost({ slug: "r3-rascunho", cluster: "dashboards-e-bi", season: "rasa" });
+    for (const s of ["c1", "c2", "c3"]) await pub({ slug: s, cluster: "dashboards-e-bi", season: "cheia" });
+
+    const temas = await xml("/sitemap-temas.xml");
+    expect(temas).not.toContain(`${SITE}/seasons/rasa<`);
+    expect(temas).toContain(`<loc>${SITE}/seasons/cheia</loc>`);
+    expect(temas).toContain(`<loc>${SITE}/seasons</loc>`);
+    // os posts da season rasa continuam no sitemap de posts
+    const posts = await xml("/sitemap-posts.xml");
+    expect(posts).toContain(`<loc>${SITE}/blog/r1</loc>`);
   });
 
   it("rascunho e lixeira ficam fora dos filhos", async () => {
