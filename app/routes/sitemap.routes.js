@@ -7,6 +7,7 @@ const CATEGORIES = require("../config/categories");
 const CLUSTERS = require("../config/clusters");
 const { contentDate } = require("../utils/contentDate");
 const { indexNowKey } = require("../services/indexnow.service");
+const { MIN_POSTS_TO_INDEX_SEASON } = require("../config/seasonIndex");
 
 const SITE_URL = "https://blog.marck0101.com.br";
 
@@ -67,7 +68,9 @@ const urlsetXml = (entries) => `<?xml version="1.0" encoding="UTF-8"?>
 /**
  * Entradas de cada sitemap filho, já com o lastmod real (Date ou null).
  * Temas e seasons só entram se têm post publicado; a data deles é a do post
- * mais recente (por data de conteúdo).
+ * mais recente (por data de conteúdo). Cada season só entra com pelo menos
+ * MIN_POSTS_TO_INDEX_SEASON posts publicados: página rasa fica fora (e leva
+ * noindex,follow no prerender do front).
  */
 async function sitemapSections() {
   await connectDB();
@@ -89,7 +92,10 @@ async function sitemapSections() {
   };
 
   const seasonLastmod = latestBy("season");
+  const seasonCount = new Map();
+  for (const p of posts) if (p.season) seasonCount.set(p.season, (seasonCount.get(p.season) || 0) + 1);
   const seasons = await Season.find({ slug: { $in: [...seasonLastmod.keys()] } }, { slug: 1 }).lean();
+  const indexableSeasons = seasons.filter((x) => seasonCount.get(x.slug) >= MIN_POSTS_TO_INDEX_SEASON);
   const clusterLastmod = latestBy("cluster");
 
   const paginas = [
@@ -105,7 +111,7 @@ async function sitemapSections() {
     ...(seasons.length
       ? [
           { loc: `${SITE_URL}/seasons`, lastmod: maxDate(seasons.map((x) => seasonLastmod.get(x.slug))) },
-          ...seasons.map((x) => ({ loc: `${SITE_URL}/seasons/${x.slug}`, lastmod: seasonLastmod.get(x.slug) })),
+          ...indexableSeasons.map((x) => ({ loc: `${SITE_URL}/seasons/${x.slug}`, lastmod: seasonLastmod.get(x.slug) })),
         ]
       : []),
   ];
