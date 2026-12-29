@@ -9,6 +9,13 @@ Formato livre, mais recente primeiro. Mudança de regra de negócio também vai 
 - **Custo:** uma consulta `findOne` a mais por chamada de `/api/posts/public/:id/related`, com projeção de card.
 - **Banco:** nada muda. Nenhum post é editado; o efeito aparece no próximo prerender de cada post.
 
+## 29/12/2026 · S5 · Totais do blog para o Dashboard-GH
+
+- **Rota nova:** `GET /api/stats/summary` (Bearer `STATS_PULL_TOKEN`; sem a variável, 503). Devolve posts por status (publicados, agendados, rascunhos), a data do último publicado e do próximo agendado, e inscritos (ativos, novos em 7 e 30 dias, cancelados em 30 dias, origem dos novos em 30 dias). Contrato em `docs/OPERACAO.md`, "Totais para o Dashboard-GH".
+- **Privacidade:** só contagens e datas; nunca e-mail, nome, IP, id de inscrito, título nem slug.
+- **Deploy:** criar `STATS_PULL_TOKEN` na Vercel do backend e o mesmo valor no `.env` do Dashboard-GH. Até lá a rota responde 503 e nada muda no blog.
+- **Testes:** `tests/stats/summary.test.mjs`.
+
 ## 28/12/2026 · Cópia do post do Google Ads igual à de produção
 
 - **Arquivo:** `content/midia-paga-na-pratica/01-google-ads-do-zero.html` ainda era o rascunho antigo, com "[A COMPLETAR" e sem a versão revisada. Agora é o `content.html` exportado de produção por `scripts/export-posts.js --prod` (só leitura), já com a frase do B1 (P-20261221-14) no fim do primeiro parágrafo da seção 2: link interno, sem UTM, para o guia `trafego-pago-negocios-locais-medir-antes-de-escalar`.

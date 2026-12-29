@@ -173,6 +173,31 @@ Variáveis (Vercel do backend; mesmos valores no `.env` do prospect0101): `REDIR
 caracteres) e `REDIRECT_PULL_TOKEN` (24+). O domínio `marck0101.com.br/r/*` chega aqui pelo rewrite
 `/r/:token` do `vercel.json` do front (branch `feat/redirecionador` do blog-front).
 
+## Totais para o Dashboard-GH
+
+`GET /api/stats/summary` com `Authorization: Bearer <STATS_PULL_TOKEN>` devolve só contagens e datas,
+para o card do blog no Dashboard-GH (tela Sistemas). Sem a variável a rota fica fechada (503); token
+errado, 401. Respostas com `X-Robots-Tag: noindex, nofollow` e `Cache-Control: no-store`.
+
+```json
+{
+  "gerado_em": "<ISO>",
+  "posts": { "publicados": 0, "agendados": 0, "rascunhos": 0,
+             "ultimo_publicado_em": "<ISO>|null", "proximo_agendado_em": "<ISO>|null" },
+  "inscritos": { "ativos": 0, "novos_7d": 0, "novos_30d": 0, "cancelados_30d": 0,
+                 "por_origem_30d": { "<source.location>": 0 } }
+}
+```
+
+- `novos_*`: inscrições criadas na janela, em qualquer status (mesma regra de `/api/metrics/overview`).
+- `cancelados_30d`: `unsubscribedAt` na janela; cancelados antes do campo existir usam `updatedAt`.
+- `por_origem_30d`: `source.location` das inscrições novas; vazio vira `sem_registro`.
+- Nunca sai e-mail, nome, IP, id de inscrito, título nem slug de post. Só `countDocuments`,
+  `findOne` de um campo de data e um `aggregate` de contagem.
+
+Variável: `STATS_PULL_TOKEN` (24+ caracteres) na Vercel do backend, com o mesmo valor no `.env` do
+Dashboard-GH.
+
 ## Desempenho (Google) — PERF-01/02
 
 A rotina diária (`/api/cron/daily`) busca no GA4 e no Search Console os últimos 7 dias e grava em
