@@ -2,6 +2,13 @@
 
 Formato livre, mais recente primeiro. Mudança de regra de negócio também vai em `docs/SISTEMA.md`.
 
+## 29/12/2026 · Continue lendo com lugar para o post novo (R-VIT-04b)
+
+- **Problema (P-20261229-01 e -08):** o desempate do "Continue lendo" é por leituras, e post recém-publicado tem 0. Os posts novos quase nunca apareciam no fim dos outros posts, que é o link interno dentro do `<article>` pré-renderizado que os buscadores seguem. Em 29/12, `como-saber-se-o-cliente-veio-do-anuncio-whatsapp` e `dashboard-para-negocio-local-o-que-medir` tinham 0 links de dentro do texto de outro post.
+- **Regra nova:** se o post mais novo do mesmo tema (cluster; sem cluster, a mesma categoria), publicado nos últimos 30 dias, não entrou na lista, ele fica com o último lugar automático. Os escolhidos à mão no editor nunca saem; o próprio post nunca se sugere; sem lugar automático, nada muda.
+- **Custo:** uma consulta `findOne` a mais por chamada de `/api/posts/public/:id/related`, com projeção de card.
+- **Banco:** nada muda. Nenhum post é editado; o efeito aparece no próximo prerender de cada post.
+
 ## 29/12/2026 · S5 · Totais do blog para o Dashboard-GH
 
 - **Rota nova:** `GET /api/stats/summary` (Bearer `STATS_PULL_TOKEN`; sem a variável, 503). Devolve posts por status (publicados, agendados, rascunhos), a data do último publicado e do próximo agendado, e inscritos (ativos, novos em 7 e 30 dias, cancelados em 30 dias, origem dos novos em 30 dias). Contrato em `docs/OPERACAO.md`, "Totais para o Dashboard-GH".

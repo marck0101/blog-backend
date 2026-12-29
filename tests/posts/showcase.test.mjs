@@ -182,24 +182,26 @@ describe("últimos 7 dias (R-VIT-03)", () => {
 
 describe("continue lendo (R-VIT-04)", () => {
   const related = (post) => get(`/api/posts/public/${post._id}/related`);
+  // Publicado há 90 dias: fora da janela do "post novo" (R-VIT-04b)
+  const old = (overrides = {}) => published({ publishedAt: daysFromToday(-90), ...overrides });
 
   it("3 da mesma categoria, mais lidos primeiro, nunca o próprio post", async () => {
-    const current = await published({ title: "Atual", category: "design", views: 1000 });
-    await published({ title: "D-10", category: "design", views: 10 });
-    await published({ title: "D-50", category: "design", views: 50 });
-    await published({ title: "D-30", category: "design", views: 30 });
-    await published({ title: "D-5", category: "design", views: 5 });
-    await published({ title: "T-999", category: "tecnologia", views: 999 });
+    const current = await old({ title: "Atual", category: "design", views: 1000 });
+    await old({ title: "D-10", category: "design", views: 10 });
+    await old({ title: "D-50", category: "design", views: 50 });
+    await old({ title: "D-30", category: "design", views: 30 });
+    await old({ title: "D-5", category: "design", views: 5 });
+    await old({ title: "T-999", category: "tecnologia", views: 999 });
 
     expect(titles(await related(current))).toEqual(["D-50", "D-30", "D-10"]);
   });
 
   it("se faltar, completa com os mais lidos das outras categorias", async () => {
-    const current = await published({ title: "Atual", category: "design" });
-    await published({ title: "D-1", category: "design", views: 1 });
-    await published({ title: "T-5", category: "tecnologia", views: 5 });
-    await published({ title: "C-9", category: "carreira", views: 9 });
-    await published({ title: "G-2", category: "growth", views: 2 });
+    const current = await old({ title: "Atual", category: "design" });
+    await old({ title: "D-1", category: "design", views: 1 });
+    await old({ title: "T-5", category: "tecnologia", views: 5 });
+    await old({ title: "C-9", category: "carreira", views: 9 });
+    await old({ title: "G-2", category: "growth", views: 2 });
 
     expect(titles(await related(current))).toEqual(["D-1", "C-9", "T-5"]);
   });
@@ -214,6 +216,81 @@ describe("continue lendo (R-VIT-04)", () => {
   it("post em rascunho ou inexistente: 404", async () => {
     const draft = await createPost();
     expect((await api().get(`/api/posts/public/${draft._id}/related`)).status).toBe(404);
+  });
+
+  describe("lugar do post novo (R-VIT-04b)", () => {
+    const TEMA = "trafego-pago-medido";
+    const OUTRO = "dashboards-e-bi";
+
+    it("o mais novo do mesmo tema, com 0 leituras, fica com o último lugar", async () => {
+      const current = await old({ title: "Atual", category: "design", cluster: TEMA });
+      await old({ title: "D-50", category: "design", cluster: TEMA, views: 50 });
+      await old({ title: "D-30", category: "design", cluster: TEMA, views: 30 });
+      await old({ title: "D-10", category: "design", cluster: TEMA, views: 10 });
+      await published({ title: "Novo", category: "design", cluster: TEMA, views: 0, publishedAt: daysFromToday(-2) });
+
+      expect(titles(await related(current))).toEqual(["D-50", "D-30", "Novo"]);
+    });
+
+    it("se o novo já entrou pela afinidade, não repete", async () => {
+      const current = await old({ title: "Atual", category: "design", cluster: TEMA });
+      await old({ title: "D-50", category: "design", cluster: TEMA, views: 50 });
+      await published({ title: "Novo", category: "design", cluster: TEMA, views: 0, publishedAt: daysFromToday(-2) });
+
+      expect(titles(await related(current))).toEqual(["D-50", "Novo"]);
+    });
+
+    it("entre dois novos do tema, vale o publicado por último", async () => {
+      const current = await old({ title: "Atual", category: "design", cluster: TEMA });
+      for (const v of [50, 30, 10]) await old({ title: `D-${v}`, category: "design", cluster: TEMA, views: v });
+      await published({ title: "Novo 5d", category: "design", cluster: TEMA, publishedAt: daysFromToday(-5) });
+      await published({ title: "Novo 1d", category: "design", cluster: TEMA, publishedAt: daysFromToday(-1) });
+
+      expect(titles(await related(current))).toEqual(["D-50", "D-30", "Novo 1d"]);
+    });
+
+    it("post novo de outro tema não ganha o lugar", async () => {
+      const current = await old({ title: "Atual", category: "design", cluster: TEMA });
+      for (const v of [50, 30, 10]) await old({ title: `D-${v}`, category: "design", cluster: TEMA, views: v });
+      await published({ title: "Novo de outro tema", category: "tecnologia", cluster: OUTRO, publishedAt: daysFromToday(-1) });
+
+      expect(titles(await related(current))).toEqual(["D-50", "D-30", "D-10"]);
+    });
+
+    it("com mais de 30 dias já não é novo", async () => {
+      const current = await old({ title: "Atual", category: "design", cluster: TEMA });
+      for (const v of [50, 30, 10]) await old({ title: `D-${v}`, category: "design", cluster: TEMA, views: v });
+      await published({ title: "Velho", category: "design", cluster: TEMA, views: 0, publishedAt: daysFromToday(-31) });
+
+      expect(titles(await related(current))).toEqual(["D-50", "D-30", "D-10"]);
+    });
+
+    it("sem tema, vale a mesma categoria", async () => {
+      const current = await old({ title: "Atual", category: "design" });
+      for (const v of [50, 30, 10]) await old({ title: `D-${v}`, category: "design", views: v });
+      await published({ title: "Novo", category: "design", publishedAt: daysFromToday(-3) });
+
+      expect(titles(await related(current))).toEqual(["D-50", "D-30", "Novo"]);
+    });
+
+    it("os escolhidos à mão nunca saem; o novo toma só o lugar automático", async () => {
+      const a = await old({ title: "Mão A", category: "design", cluster: TEMA });
+      const b = await old({ title: "Mão B", category: "design", cluster: TEMA });
+      const c = await old({ title: "Mão C", category: "design", cluster: TEMA });
+      await published({ title: "Novo", category: "design", cluster: TEMA, publishedAt: daysFromToday(-1) });
+      const cheio = await old({ title: "Atual cheio", category: "design", cluster: TEMA, relatedPosts: [a._id, b._id, c._id] });
+      expect(titles(await related(cheio))).toEqual(["Mão A", "Mão B", "Mão C"]);
+
+      await old({ title: "D-50", category: "design", cluster: TEMA, views: 50 });
+      const dois = await old({ title: "Atual dois", category: "design", cluster: TEMA, relatedPosts: [a._id, b._id] });
+      expect(titles(await related(dois))).toEqual(["Mão A", "Mão B", "Novo"]);
+    });
+
+    it("o próprio post novo não se sugere", async () => {
+      await old({ title: "D-50", category: "design", cluster: TEMA, views: 50 });
+      const novo = await published({ title: "Novo", category: "design", cluster: TEMA, publishedAt: daysFromToday(-1) });
+      expect(titles(await related(novo))).toEqual(["D-50"]);
+    });
   });
 });
 
