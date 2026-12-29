@@ -2,6 +2,14 @@
 
 Formato livre, mais recente primeiro. Mudança de regra de negócio também vai em `docs/SISTEMA.md`.
 
+## 29/12/2026 · Auditorias fora da contagem de leituras
+
+- **Problema (P-20261229-14):** a auditoria de indexação de 21/12 (user-agent `auditoria-indexacao/1.0`) e o Lighthouse de 24/12 somaram 81 das 125 leituras de 30 dias. O `BOT_UA` não tinha nenhum padrão para esses user-agents.
+- **Regra nova:** `audit` entra no `BOT_UA` de `app/utils/userAgent.js`. Vale para leituras de post, aberturas e cliques de e-mail e cliques do redirecionador (todos usam `isBot`).
+- **Lighthouse:** a versão em uso (13.6) manda um user-agent de celular comum (moto g power), sem `Lighthouse`, então não dá para filtrar por aqui; os scripts locais bloqueiam o POST de leitura.
+- **Banco:** nada muda; o dado antigo não foi corrigido.
+- **Testes:** `tests/posts/views.test.mjs` (2 casos novos).
+
 ## 29/12/2026 · Continue lendo com lugar para o post novo (R-VIT-04b)
 
 - **Problema (P-20261229-01 e -08):** o desempate do "Continue lendo" é por leituras, e post recém-publicado tem 0. Os posts novos quase nunca apareciam no fim dos outros posts, que é o link interno dentro do `<article>` pré-renderizado que os buscadores seguem. Em 29/12, `como-saber-se-o-cliente-veio-do-anuncio-whatsapp` e `dashboard-para-negocio-local-o-que-medir` tinham 0 links de dentro do texto de outro post.
