@@ -124,6 +124,8 @@ app.use("/api/t", trackingRoutes);
 app.use("/r", redirectRoutes.publicRouter);
 app.use("/api/r", redirectRoutes.pullRouter);
 app.use("/api/metrics", metricsRoutes);
+// Totais agregados para o Dashboard-GH (Bearer STATS_PULL_TOKEN)
+app.use("/api/stats", require("./routes/stats.routes"));
 app.use("/api/comments", require("./routes/comment.routes"));
 app.use("/api/audiences", require("./routes/audience.routes"));
 app.use("/api/admin/audit", require("./routes/audit.routes"));
