@@ -603,6 +603,10 @@ Arquivos: `app/services/postStats.service.js`, `pages/Admin/Showcase.jsx`.
 - **R-VIT-03** "Últimos 7 dias" inclui hoje e usa o fuso de Brasília.
 - **R-VIT-04 Continue lendo** (fim do post): 3 posts da mesma categoria, mais lidos
   primeiro; se faltar, completa com os mais lidos das outras. Nunca o próprio post.
+- **R-VIT-04b Lugar do post novo** no Continue lendo: se o post mais novo do mesmo tema
+  (cluster; sem cluster, a categoria), publicado nos últimos 30 dias, não entrou, ele fica com o
+  último lugar automático. Os escolhidos à mão nunca saem. Motivo: post novo tem 0 leituras e
+  ficava sem link interno de dentro do texto dos outros posts.
 - **R-ENG-01** Favoritar, desfavoritar, compartilhar (por canal) e "visita por link
   compartilhado" são **anônimos**: só somam contadores do post. Limite de 60 eventos por IP
   a cada 10 min.

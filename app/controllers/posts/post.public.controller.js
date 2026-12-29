@@ -174,10 +174,14 @@ exports.findSeasonEpisodes = async (req, res, next) => {
  * 1. as escolhidas à mão no editor (relatedPosts), na ordem do autor
  * 2. o resto por afinidade: cada tag em comum vale 3, mesma categoria 1,
  *    mesma season 1; empate (e zero afinidade) vai pelos mais lidos
+ * 3. o post mais novo do mesmo tema (últimos 30 dias) toma o último lugar
+ *    automático se não entrou (R-VIT-04b)
  * Só publicados, nunca o próprio post. Também entra no HTML pré-renderizado:
  * são os links internos que os buscadores seguem a partir do artigo.
  */
 const CARD_PROJECTION = Object.fromEntries(CARD_FIELDS.split(" ").map((f) => [f, 1]));
+// Janela do "post novo" que ganha um lugar no Continue lendo (R-VIT-04b)
+const FRESH_DAYS = 30;
 
 async function relatedFor(current) {
   const base = { published: true, deletedAt: null };
@@ -212,14 +216,32 @@ async function relatedFor(current) {
     { $project: CARD_PROJECTION },
   ]);
 
-  return [...manual, ...auto];
+  // Lugar do post novo (R-VIT-04b): o desempate por leituras esconde quem acabou
+  // de sair (0 leituras), e o "Continue lendo" é o link interno que os buscadores
+  // seguem. Se o post mais novo do mesmo tema (cluster; sem cluster, a categoria),
+  // publicado nos últimos FRESH_DAYS dias, não entrou, ele fica com o último lugar
+  // automático. Os escolhidos à mão nunca saem.
+  const themeMatch = current.cluster ? { cluster: current.cluster } : current.category ? { category: current.category } : null;
+  if (!themeMatch || auto.length === 0) return [...manual, ...auto];
+  const fresh = await BlogPost.findOne({
+    ...base,
+    ...themeMatch,
+    _id: { $nin: exclude },
+    publishedAt: { $gte: new Date(Date.now() - FRESH_DAYS * 24 * 60 * 60 * 1000) },
+  })
+    .sort({ publishedAt: -1, _id: -1 })
+    .select(CARD_FIELDS)
+    .lean();
+  if (!fresh || auto.some((p) => String(p._id) === String(fresh._id))) return [...manual, ...auto];
+
+  return [...manual, ...auto.slice(0, -1), fresh];
 }
 
 exports.findRelated = async (req, res, next) => {
   try {
     await connectDB();
     const current = await BlogPost.findOne({ _id: req.params.id, published: true, deletedAt: null })
-      .select("_id category season tags relatedPosts")
+      .select("_id category cluster season tags relatedPosts")
       .lean();
     if (!current) return res.status(404).json({ error: "Post não encontrado" });
 

@@ -2,6 +2,13 @@
 
 Formato livre, mais recente primeiro. Mudança de regra de negócio também vai em `docs/SISTEMA.md`.
 
+## 29/12/2026 · Continue lendo com lugar para o post novo (R-VIT-04b)
+
+- **Problema (P-20261229-01 e -08):** o desempate do "Continue lendo" é por leituras, e post recém-publicado tem 0. Os posts novos quase nunca apareciam no fim dos outros posts, que é o link interno dentro do `<article>` pré-renderizado que os buscadores seguem. Em 29/12, `como-saber-se-o-cliente-veio-do-anuncio-whatsapp` e `dashboard-para-negocio-local-o-que-medir` tinham 0 links de dentro do texto de outro post.
+- **Regra nova:** se o post mais novo do mesmo tema (cluster; sem cluster, a mesma categoria), publicado nos últimos 30 dias, não entrou na lista, ele fica com o último lugar automático. Os escolhidos à mão no editor nunca saem; o próprio post nunca se sugere; sem lugar automático, nada muda.
+- **Custo:** uma consulta `findOne` a mais por chamada de `/api/posts/public/:id/related`, com projeção de card.
+- **Banco:** nada muda. Nenhum post é editado; o efeito aparece no próximo prerender de cada post.
+
 ## 28/12/2026 · Cópia do post do Google Ads igual à de produção
 
 - **Arquivo:** `content/midia-paga-na-pratica/01-google-ads-do-zero.html` ainda era o rascunho antigo, com "[A COMPLETAR" e sem a versão revisada. Agora é o `content.html` exportado de produção por `scripts/export-posts.js --prod` (só leitura), já com a frase do B1 (P-20261221-14) no fim do primeiro parágrafo da seção 2: link interno, sem UTM, para o guia `trafego-pago-negocios-locais-medir-antes-de-escalar`.
