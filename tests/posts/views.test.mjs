@@ -34,6 +34,8 @@ describe("leitura de post", () => {
     ["pré-visualização do LinkedIn", "LinkedInBot/1.0 (compatible; Mozilla/5.0)"],
     ["navegador sem interface", "Mozilla/5.0 HeadlessChrome/130.0"],
     ["sem user-agent", ""],
+    ["nossa auditoria de indexação", "Mozilla/5.0 (compatible; auditoria-indexacao/1.0)"],
+    ["outra auditoria nossa", "Mozilla/5.0 (Windows NT 10.0) Chrome/130.0 audit-lighthouse/1.0"],
   ])("%s não conta", async (_, ua) => {
     const post = await published();
     expect((await view(post._id, ua)).status).toBe(204);

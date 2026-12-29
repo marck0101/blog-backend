@@ -744,6 +744,13 @@ uma pessoa abriu o post**, contado **uma vez por post por sessão** (recarregar 
 Não contam robôs (pelo user-agent), o prerender e o seu navegador de autor (o mesmo critério
 do GA4: `?notrack=1` ou ter entrado no painel).
 
+As nossas auditorias também não contam: desde 29/12/2026 qualquer user-agent com `audit`
+(ex.: `auditoria-indexacao/1.0`) é tratado como robô. Antes disso, a auditoria de indexação
+de 21/12/2026 entrou como leitura (54 no dia) e o Lighthouse de 24/12/2026, que usa um
+user-agent de celular comum sem `Lighthouse` (versão 13.6), também. Por isso os scripts
+com navegador bloqueiam o POST de leitura (`/api/posts/public/:id/engage`); ver
+`C:\dev\saidas\blog\_tools\LEIA-ME-medicao.md`. O dado antigo no banco não foi corrigido.
+
 **Antes da BIZ-02** o número somava robôs e o prerender, contava o autor e perdia as visitas
 servidas pelo cache da CDN. **Não compare números de antes e depois da data do deploy**: o
 total histórico de cada post (`views`) mistura os dois critérios; os "últimos 7 dias" ficam
